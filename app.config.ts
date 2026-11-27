@@ -34,7 +34,7 @@ const config: ExpoConfig = {
   ios: {
     supportsTablet: true,
     bundleIdentifier: APP_IDENTITY.iosBundleIdentifier,
-    buildNumber: '14',
+    buildNumber: '15',
     usesAppleSignIn: true,
     associatedDomains: UNIVERSAL_LINK_HOSTS.map((host) => `applinks:${host}`),
     infoPlist: {
@@ -48,7 +48,7 @@ const config: ExpoConfig = {
       monochromeImage: './assets/branding/monochrome-icon.png',
     },
     package: APP_IDENTITY.androidPackage,
-    versionCode: 6,
+    versionCode: 7,
     predictiveBackGestureEnabled: false,
     softwareKeyboardLayoutMode: 'resize',
     intentFilters: [
