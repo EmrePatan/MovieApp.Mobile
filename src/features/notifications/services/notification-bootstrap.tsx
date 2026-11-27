@@ -237,16 +237,15 @@ export function NotificationBootstrapProvider({
       return;
     }
 
-    const syncPushDevice = () => {
-      void ensurePushDeviceRegisteredAsync().catch((error: unknown) => {
+    const syncPushDevice = (devicePushToken?: Notifications.DevicePushToken) => {
+      void ensurePushDeviceRegisteredAsync({ devicePushToken }).catch((error: unknown) => {
         console.warn('[Push] Device registration failed', error);
       });
     };
 
+    // Subscribe first so a token that rotates during the sign-in registration is not missed.
+    const tokenSubscription = Notifications.addPushTokenListener(syncPushDevice);
     syncPushDevice();
-    const tokenSubscription = Notifications.addPushTokenListener(() => {
-      syncPushDevice();
-    });
 
     return () => {
       tokenSubscription.remove();
