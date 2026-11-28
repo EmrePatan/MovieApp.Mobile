@@ -66,6 +66,22 @@ function createNotificationResponse(
   } as NotificationResponse;
 }
 
+describe('library import push', () => {
+  it('opens the import screen when tapped', async () => {
+    resetNotificationBootstrapStateForTests();
+    const navigate = jest.fn();
+    const invalidateNotifications = jest.fn();
+
+    await processNotificationResponse(
+      createNotificationResponse({ type: 'library-import', jobId: 'job' }, 'import-push'),
+      { isAuthenticated: true, navigate, invalidateNotifications },
+    );
+
+    expect(navigate).toHaveBeenCalledWith('/profile/import');
+    expect(invalidateNotifications).toHaveBeenCalled();
+  });
+});
+
 describe('notification push bootstrap', () => {
   beforeEach(() => {
     jest.clearAllMocks();

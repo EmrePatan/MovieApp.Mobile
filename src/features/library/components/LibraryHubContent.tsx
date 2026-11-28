@@ -379,6 +379,8 @@ export function LibraryHubContent({
       message={emptyCopy.message}
       actionLabel={t('library.hub.browseDiscoverAction')}
       onAction={handleBrowseDiscover}
+      secondaryActionLabel={t('libraryImport.title')}
+      onSecondaryAction={() => router.push('/profile/import')}
     />
   );
 

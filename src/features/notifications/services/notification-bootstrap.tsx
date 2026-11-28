@@ -105,6 +105,13 @@ export async function processNotificationResponse(
   }
 
   const data = response.notification.request.content.data as Record<string, unknown> | undefined;
+  if (data?.type === 'library-import') {
+    lastProcessedNotificationResponseKey = responseKey;
+    options.invalidateNotifications();
+    options.navigate('/profile/import');
+    return;
+  }
+
   if (data?.type === 'direct-message') {
     const conversationId = data.conversationId == null ? '' : String(data.conversationId).trim();
     inFlightNotificationResponseKeys.add(responseKey);
@@ -181,6 +188,8 @@ export function NotificationBootstrapProvider({
     void queryClient.invalidateQueries({ queryKey: ['notifications'] });
     void queryClient.invalidateQueries({ queryKey: ['messages'] });
     void queryClient.invalidateQueries({ queryKey: ['social', 'notifications'] });
+    // A background import may have moved on while the app was away or just announced it.
+    void queryClient.invalidateQueries({ queryKey: ['library-import'] });
   }, [queryClient]);
 
   const navigate = useCallback(
