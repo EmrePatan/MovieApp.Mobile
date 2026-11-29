@@ -6,8 +6,11 @@ import {
   confirmImportJob,
   deleteImportJob,
   retryImportJob,
+  searchImportRowMatches,
+  setImportRowMatch,
   startImportJob,
   type ImportJob,
+  type ImportMatchCandidate,
 } from './import-api';
 import { ImportFileError, pickImportFiles, prefersDayFirstDates } from './pick-import-files';
 import { IMPORT_JOB_QUERY_KEY, useImportJob } from './useImportJob';
@@ -75,8 +78,13 @@ export function useLibraryImport() {
         const language = api.getAcceptLanguageTag()?.split(',')[0] ?? 'en-US';
         return startImportJob(files, prefersDayFirstDates(), language);
       }),
-    confirm: (jobId: string) => action.mutate(() => confirmImportJob(jobId)),
+    confirm: (jobId: string, excludeRowIds?: string[]) =>
+      action.mutate(() => confirmImportJob(jobId, excludeRowIds)),
     retry: (jobId: string) => action.mutate(() => retryImportJob(jobId)),
+    rematch: (jobId: string, rowId: string, candidate: ImportMatchCandidate) =>
+      action.mutate(() => setImportRowMatch(jobId, rowId, candidate)),
+    searchMatches: (jobId: string, rowId: string, query?: string) =>
+      searchImportRowMatches(jobId, rowId, query),
     remove: (jobId: string) =>
       action.mutate(async () => {
         await deleteImportJob(jobId);

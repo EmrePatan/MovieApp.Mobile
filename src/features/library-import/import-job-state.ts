@@ -1,4 +1,11 @@
-import type { ImportJob, ImportJobStatus, ImportUnmatchedRow } from './import-api';
+import type {
+  ImportJob,
+  ImportJobStatus,
+  ImportReadyRow,
+  ImportUnmatchedRow,
+} from './import-api';
+
+export const IMPORT_JOB_QUERY_KEY = ['library-import', 'current'] as const;
 
 export const IMPORT_JOB_POLL_MS = 3_000;
 
@@ -29,4 +36,25 @@ export function describeUnmatchedRow(row: ImportUnmatchedRow): string {
   }
 
   return row.year ? `${row.title} (${row.year})` : row.title;
+}
+
+export function describeReadySource(row: ImportReadyRow): string {
+  if (row.episodeTitle) {
+    return `${row.title} · S${row.seasonNumber} · ${row.episodeTitle}`;
+  }
+
+  return row.year ? `${row.title} (${row.year})` : row.title;
+}
+
+export function describeReadyMatch(row: ImportReadyRow): string {
+  const season =
+    row.matchSeasonNumber != null && row.matchEpisodeNumber != null
+      ? ` · S${row.matchSeasonNumber}E${row.matchEpisodeNumber}`
+      : '';
+  return row.matchYear ? `${row.matchTitle} (${row.matchYear})${season}` : `${row.matchTitle}${season}`;
+}
+
+/** Rows kept for confirm after the user toggled some off. */
+export function countSelectedReady(ready: number, excludedIds: ReadonlySet<string>): number {
+  return Math.max(0, ready - excludedIds.size);
 }

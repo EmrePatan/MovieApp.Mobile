@@ -1,6 +1,8 @@
 import { ApiError } from '@/api/errors';
 import type { ImportJob } from '@/features/library-import/import-api';
 import {
+  countSelectedReady,
+  describeReadyMatch,
   describeUnmatchedRow,
   didImportJustFinish,
   IMPORT_JOB_POLL_MS,
@@ -19,16 +21,19 @@ function job(overrides: Partial<ImportJob>): ImportJob {
     status: 'matching',
     total: 200,
     processed: 50,
+    pending: 150,
     ready: 0,
     imported: 0,
     alreadyInLibrary: 0,
     failed: 0,
     skipped: 0,
+    rejected: 0,
     addedWatched: 0,
     addedRatings: 0,
     addedToWatchlist: 0,
     notFound: 0,
     notFoundRows: [],
+    readyRows: [],
     ...overrides,
   };
 }
@@ -54,11 +59,41 @@ describe('import job state', () => {
   });
 
   it('describes unmatched films and episodes', () => {
-    const base = { title: 'Dark', year: null, seasonNumber: null, episodeTitle: null };
+    const base = {
+      id: 'row',
+      title: 'Dark',
+      year: null,
+      seasonNumber: null,
+      episodeTitle: null,
+    };
     expect(describeUnmatchedRow({ ...base, year: 2017 })).toBe('Dark (2017)');
     expect(describeUnmatchedRow({ ...base, seasonNumber: 1, episodeTitle: 'Secrets' })).toBe(
       'Dark · S1 · Secrets',
     );
+  });
+
+  it('counts selected ready rows after exclusions', () => {
+    expect(countSelectedReady(5, new Set(['a', 'b']))).toBe(3);
+    expect(countSelectedReady(1, new Set(['a', 'b']))).toBe(0);
+  });
+
+  it('describes the catalog match the user will import', () => {
+    expect(
+      describeReadyMatch({
+        id: '1',
+        title: 'Heat',
+        year: 1995,
+        seasonNumber: null,
+        episodeTitle: null,
+        matchKind: 'movie',
+        matchTitle: 'Heat',
+        matchYear: 1995,
+        matchExternalId: 'x',
+        matchSeasonNumber: null,
+        matchEpisodeNumber: null,
+        yearMismatch: false,
+      }),
+    ).toBe('Heat (1995)');
   });
 });
 

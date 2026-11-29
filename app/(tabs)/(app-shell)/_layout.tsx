@@ -1,6 +1,8 @@
 import { Stack } from 'expo-router';
 import { BrowseQuickActionsProvider } from '@/features/browse-quick-actions/BrowseQuickActionsProvider';
 import { ratedDetailStackScreenOptions } from '@/features/details/shared/navigation/detail-stack-options';
+import { LibraryImportIntroModal } from '@/features/library-import/LibraryImportIntroModal';
+import { LibraryImportJobSync } from '@/features/library-import/LibraryImportJobSync';
 import { WatchHistoryHint } from '@/features/watch-history/components/WatchHistoryHint';
 import { colors } from '@/theme/colors';
 
@@ -53,6 +55,8 @@ export default function AppShellLayout() {
       <Stack.Screen name="collection" />
     </Stack>
     <WatchHistoryHint />
+    <LibraryImportJobSync />
+    <LibraryImportIntroModal />
     </BrowseQuickActionsProvider>
   );
 }

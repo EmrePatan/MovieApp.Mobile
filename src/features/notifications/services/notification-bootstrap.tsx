@@ -6,6 +6,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/auth/useAuth';
 import { ensurePushDeviceRegisteredAsync } from '@/features/follows/services/push-device-service';
 import { markSocialNotificationRead } from '@/features/social/api/social-api';
+import { invalidateCachesAfterLibraryImport } from '@/features/library-import/invalidate-after-library-import';
 import { markNotificationRead } from '../api/notifications-api';
 import { buildNotificationRoute } from '../utils/notification-navigation';
 
@@ -88,6 +89,7 @@ export async function processNotificationResponse(
     isAuthenticated: boolean;
     navigate: (route: string) => void;
     invalidateNotifications: () => void;
+    invalidateLibraryAfterImport?: () => void;
   },
 ): Promise<void> {
   const responseKey = getNotificationResponseKey(response);
@@ -108,6 +110,8 @@ export async function processNotificationResponse(
   if (data?.type === 'library-import') {
     lastProcessedNotificationResponseKey = responseKey;
     options.invalidateNotifications();
+    // Import may have finished in the background; refresh library/watchlist caches too.
+    options.invalidateLibraryAfterImport?.();
     options.navigate('/profile/import');
     return;
   }
@@ -192,6 +196,10 @@ export function NotificationBootstrapProvider({
     void queryClient.invalidateQueries({ queryKey: ['library-import'] });
   }, [queryClient]);
 
+  const invalidateLibraryAfterImport = useCallback(() => {
+    void invalidateCachesAfterLibraryImport(queryClient);
+  }, [queryClient]);
+
   const navigate = useCallback(
     (route: string) => {
       router.push(route);
@@ -205,9 +213,10 @@ export function NotificationBootstrapProvider({
         isAuthenticated,
         navigate,
         invalidateNotifications,
+        invalidateLibraryAfterImport,
       });
     },
-    [isAuthenticated, invalidateNotifications, navigate],
+    [isAuthenticated, invalidateLibraryAfterImport, invalidateNotifications, navigate],
   );
 
   useEffect(() => {
