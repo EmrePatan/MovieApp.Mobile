@@ -117,9 +117,19 @@ export default function ProfileScreen() {
             subtitle={t('extras.notificationPrefsSubtitle')}
             onPress={() => router.push('/profile/notifications')}
           />
+          <ProfileMenuRow
+            label={t('extras.connectionsTitle')}
+            subtitle={t('extras.connectionsSubtitle')}
+            onPress={() => router.push('/profile/connections')}
+          />
         </ProfileSection>
 
         <ProfileSection title={t('extras.libraryActivity')}>
+          <ProfileMenuRow
+            label={t('libraryImport.title')}
+            subtitle={t('libraryImport.menuSubtitle')}
+            onPress={() => router.push('/profile/import')}
+          />
           <ProfileMenuRow
             label={t('extras.watchHistoryTitle')}
             subtitle={t('extras.watchHistorySubtitle')}

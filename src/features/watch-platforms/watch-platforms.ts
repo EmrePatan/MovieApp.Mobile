@@ -1,10 +1,14 @@
+import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/api/client';
 import { useAuth } from '@/auth/useAuth';
 import type { DiscoveryWatchProvider } from '@/features/discovery/watch-provider-types';
+import { useRegionalPreference } from '@/features/regions/hooks/useRegionalPreference';
 
 export interface WatchPlatforms {
   providerIds: number[];
+  /** Country the server watches for arrivals. Absent on servers without that feature. */
+  region?: string | null;
 }
 
 const PATH = '/api/watch-platforms';
@@ -67,17 +71,41 @@ export function useWatchPlatforms() {
   });
 }
 
+/**
+ * The server needs the region to tell the user when a watchlisted title reaches their platforms.
+ * It is re-sent when the selection predates that feature or the region setting changed.
+ */
+export function useSyncWatchPlatformRegion() {
+  const { region, isHydrated } = useRegionalPreference();
+  const saved = useWatchPlatforms().data;
+  const { mutate } = useUpdateWatchPlatforms();
+  const providerIds = saved?.providerIds;
+  const savedRegion = saved?.region;
+  const isStale =
+    isHydrated && savedRegion !== undefined && !!providerIds?.length && savedRegion !== region;
+
+  useEffect(() => {
+    if (isStale && providerIds) {
+      mutate({ providerIds });
+    }
+    // Only a change of region should retry; a failed save must not loop.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isStale, region]);
+}
+
 /** Optimistic. Saves run one at a time so quick taps reach the server in order. */
 export function useUpdateWatchPlatforms() {
   const queryClient = useQueryClient();
+  const { region, isHydrated } = useRegionalPreference();
   return useMutation({
     mutationKey: QUERY_KEY,
     scope: { id: 'watch-platforms' },
-    mutationFn: (next: WatchPlatforms) => api.put<WatchPlatforms>(PATH, next),
+    mutationFn: ({ providerIds }: WatchPlatforms) =>
+      api.put<WatchPlatforms>(PATH, isHydrated ? { providerIds, region } : { providerIds }),
     onMutate: async (next) => {
       await queryClient.cancelQueries({ queryKey: QUERY_KEY });
       const previous = queryClient.getQueryData<WatchPlatforms>(QUERY_KEY);
-      queryClient.setQueryData(QUERY_KEY, next);
+      queryClient.setQueryData(QUERY_KEY, { ...previous, ...next });
       return { previous };
     },
     onError: (_error, _next, context) => {
