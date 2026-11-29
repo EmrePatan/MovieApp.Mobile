@@ -20,41 +20,29 @@ interface ImportRematchSheetProps {
   onPick: (candidate: ImportMatchCandidate) => void;
 }
 
-/** Lets the user replace an automatic match (or fix a miss) before confirming. */
-export function ImportRematchSheet({
-  visible,
-  title,
+interface ImportRematchBodyProps {
+  initialQuery: string;
+  busy: boolean;
+  onSearch: (query: string) => Promise<ImportMatchCandidate[]>;
+  onPick: (candidate: ImportMatchCandidate) => void;
+}
+
+/** Fresh mount per open/seed so state resets without setState-in-effect. */
+function ImportRematchBody({
   initialQuery,
   busy,
-  onClose,
   onSearch,
   onPick,
-}: ImportRematchSheetProps) {
+}: ImportRematchBodyProps) {
   const { t } = useTranslation();
   const [query, setQuery] = useState(initialQuery);
   const [candidates, setCandidates] = useState<ImportMatchCandidate[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    if (!visible) {
-      return;
-    }
-
-    setQuery(initialQuery);
-    setCandidates([]);
-    setFailed(false);
-  }, [visible, initialQuery]);
-
-  useEffect(() => {
-    if (!visible) {
-      return;
-    }
-
     let cancelled = false;
-    setLoading(true);
-    setFailed(false);
-    // Only re-run when the sheet opens or the seed query changes — not when onSearch identity flips.
+    // Seed search on mount only — remount when initialQuery changes via parent key.
     void onSearch(initialQuery)
       .then((hits) => {
         if (!cancelled) {
@@ -75,8 +63,8 @@ export function ImportRematchSheet({
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- open/seed only
-  }, [visible, initialQuery]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount/seed only
+  }, [initialQuery]);
 
   const runSearch = () => {
     setLoading(true);
@@ -88,6 +76,67 @@ export function ImportRematchSheet({
   };
 
   return (
+    <View style={styles.body}>
+      <AppInput
+        label={t('libraryImport.rematchSearch')}
+        value={query}
+        onChangeText={setQuery}
+        placeholder={t('libraryImport.rematchSearch')}
+        autoCapitalize="none"
+        returnKeyType="search"
+        onSubmitEditing={runSearch}
+      />
+      <AppButton
+        title={t('libraryImport.rematchSearch')}
+        variant="secondary"
+        loading={loading}
+        disabled={busy}
+        onPress={runSearch}
+      />
+      {loading ? <ActivityIndicator color={colors.accent} /> : null}
+      {failed ? (
+        <AppText variant="bodySmall" style={styles.error}>
+          {t('libraryImport.error_generic')}
+        </AppText>
+      ) : null}
+      {!loading && !failed && candidates.length === 0 ? (
+        <AppText variant="bodySmall" muted>
+          {t('libraryImport.rematchEmpty')}
+        </AppText>
+      ) : null}
+      {candidates.map((candidate) => (
+        <Pressable
+          key={`${candidate.kind}-${candidate.externalId}`}
+          style={styles.hit}
+          disabled={busy}
+          onPress={() => onPick(candidate)}
+          accessibilityRole="button"
+        >
+          <AppText style={styles.hitTitle}>
+            {candidate.year ? `${candidate.title} (${candidate.year})` : candidate.title}
+          </AppText>
+          <AppText variant="caption" muted>
+            {candidate.kind}
+          </AppText>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+/** Lets the user replace an automatic match (or fix a miss) before confirming. */
+export function ImportRematchSheet({
+  visible,
+  title,
+  initialQuery,
+  busy,
+  onClose,
+  onSearch,
+  onPick,
+}: ImportRematchSheetProps) {
+  const { t } = useTranslation();
+
+  return (
     <AppBottomSheet
       visible={visible}
       onClose={onClose}
@@ -95,51 +144,15 @@ export function ImportRematchSheet({
       subtitle={title}
       avoidKeyboard
     >
-      <View style={styles.body}>
-        <AppInput
-          label={t('libraryImport.rematchSearch')}
-          value={query}
-          onChangeText={setQuery}
-          placeholder={t('libraryImport.rematchSearch')}
-          autoCapitalize="none"
-          returnKeyType="search"
-          onSubmitEditing={runSearch}
+      {visible ? (
+        <ImportRematchBody
+          key={initialQuery}
+          initialQuery={initialQuery}
+          busy={busy}
+          onSearch={onSearch}
+          onPick={onPick}
         />
-        <AppButton
-          title={t('libraryImport.rematchSearch')}
-          variant="secondary"
-          loading={loading}
-          disabled={busy}
-          onPress={runSearch}
-        />
-        {loading ? <ActivityIndicator color={colors.accent} /> : null}
-        {failed ? (
-          <AppText variant="bodySmall" style={styles.error}>
-            {t('libraryImport.error_generic')}
-          </AppText>
-        ) : null}
-        {!loading && !failed && candidates.length === 0 ? (
-          <AppText variant="bodySmall" muted>
-            {t('libraryImport.rematchEmpty')}
-          </AppText>
-        ) : null}
-        {candidates.map((candidate) => (
-          <Pressable
-            key={`${candidate.kind}-${candidate.externalId}`}
-            style={styles.hit}
-            disabled={busy}
-            onPress={() => onPick(candidate)}
-            accessibilityRole="button"
-          >
-            <AppText style={styles.hitTitle}>
-              {candidate.year ? `${candidate.title} (${candidate.year})` : candidate.title}
-            </AppText>
-            <AppText variant="caption" muted>
-              {candidate.kind}
-            </AppText>
-          </Pressable>
-        ))}
-      </View>
+      ) : null}
     </AppBottomSheet>
   );
 }
