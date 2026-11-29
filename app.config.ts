@@ -1,7 +1,7 @@
 import type { ExpoConfig } from 'expo/config';
 import { getCatalogShareUniversalLinkHosts } from './config/catalog-share-hosts.js';
 
-const VERSION = '1.2.0';
+const VERSION = '1.2.1';
 
 /** Keep in sync with config/app-identity.ts (validated by validate:production). */
 const APP_IDENTITY = {
@@ -34,7 +34,7 @@ const config: ExpoConfig = {
   ios: {
     supportsTablet: true,
     bundleIdentifier: APP_IDENTITY.iosBundleIdentifier,
-    buildNumber: '16',
+    buildNumber: '17',
     usesAppleSignIn: true,
     associatedDomains: UNIVERSAL_LINK_HOSTS.map((host) => `applinks:${host}`),
     infoPlist: {
