@@ -1,6 +1,10 @@
 import type { ContentType, PaginatedResponse } from '@/models/api/pagination';
 
-export type NotificationType = 'MovieReleased' | 'NewSeason' | 'NewEpisodes';
+export type NotificationType =
+  | 'MovieReleased'
+  | 'NewSeason'
+  | 'NewEpisodes'
+  | 'WatchlistAvailable';
 
 export interface NotificationItem {
   id: string;

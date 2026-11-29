@@ -12,6 +12,8 @@ interface LibraryEmptyStateProps {
   message?: string;
   actionLabel?: string;
   onAction?: () => void;
+  secondaryActionLabel?: string;
+  onSecondaryAction?: () => void;
 }
 
 export function LibraryEmptyState({
@@ -19,6 +21,8 @@ export function LibraryEmptyState({
   message,
   actionLabel,
   onAction,
+  secondaryActionLabel,
+  onSecondaryAction,
 }: LibraryEmptyStateProps) {
   return (
     <View style={styles.container} accessibilityRole="text">
@@ -32,6 +36,14 @@ export function LibraryEmptyState({
       ) : null}
       {actionLabel && onAction ? (
         <AppButton title={actionLabel} onPress={onAction} style={styles.button} />
+      ) : null}
+      {secondaryActionLabel && onSecondaryAction ? (
+        <AppButton
+          title={secondaryActionLabel}
+          variant="secondary"
+          onPress={onSecondaryAction}
+          style={styles.secondaryButton}
+        />
       ) : null}
     </View>
   );
@@ -60,6 +72,9 @@ const styles = StyleSheet.create({
   },
   button: {
     marginTop: spacing.md,
+    alignSelf: 'stretch',
+  },
+  secondaryButton: {
     alignSelf: 'stretch',
   },
 });

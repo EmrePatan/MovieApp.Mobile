@@ -25,17 +25,25 @@ export function resetPushPermissionRequestState(): void {
 
 interface EnsurePushDeviceRegisteredOptions {
   allowPermissionRequest?: boolean;
+  /**
+   * Token delivered by the push token listener. It must be passed through: reading the device token
+   * again notifies that listener, which would register in an endless loop.
+   */
+  devicePushToken?: Notifications.DevicePushToken;
 }
 
 function getExpoProjectId(): string | undefined {
   return Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
 }
 
-async function fetchExpoPushTokenAsync(): Promise<string> {
+async function fetchExpoPushTokenAsync(
+  devicePushToken?: Notifications.DevicePushToken,
+): Promise<string> {
   const projectId = getExpoProjectId();
-  const tokenResponse = await Notifications.getExpoPushTokenAsync(
-    projectId ? { projectId } : undefined,
-  );
+  const tokenResponse = await Notifications.getExpoPushTokenAsync({
+    ...(projectId ? { projectId } : {}),
+    ...(devicePushToken ? { devicePushToken } : {}),
+  });
   return tokenResponse.data;
 }
 
@@ -95,7 +103,7 @@ export async function ensurePushDeviceRegisteredAsync(
     });
   }
 
-  const expoPushToken = await fetchExpoPushTokenAsync();
+  const expoPushToken = await fetchExpoPushTokenAsync(options.devicePushToken);
 
   await registerPushDevice({
     expoPushToken,

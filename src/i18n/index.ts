@@ -5,6 +5,7 @@ import { en } from './locales/en';
 import { es } from './locales/es';
 import { fr } from './locales/fr';
 import { it } from './locales/it';
+import { libraryImportStrings } from './locales/library-import';
 import { pt } from './locales/pt';
 import { tr } from './locales/tr';
 import { normalizeUiLanguage, toFormatLocaleTag } from './locale-tags';
@@ -17,13 +18,13 @@ export async function ensureI18nInitialized(language: UiLanguage = 'en'): Promis
   if (!initialized) {
     await i18n.use(initReactI18next).init({
       resources: {
-        en: { translation: en },
-        tr: { translation: tr },
-        es: { translation: es },
-        de: { translation: de },
-        fr: { translation: fr },
-        it: { translation: it },
-        pt: { translation: pt },
+        en: { translation: { ...en, libraryImport: libraryImportStrings.en } },
+        tr: { translation: { ...tr, libraryImport: libraryImportStrings.tr } },
+        es: { translation: { ...es, libraryImport: libraryImportStrings.es } },
+        de: { translation: { ...de, libraryImport: libraryImportStrings.de } },
+        fr: { translation: { ...fr, libraryImport: libraryImportStrings.fr } },
+        it: { translation: { ...it, libraryImport: libraryImportStrings.it } },
+        pt: { translation: { ...pt, libraryImport: libraryImportStrings.pt } },
       },
       lng: language,
       fallbackLng: 'en',

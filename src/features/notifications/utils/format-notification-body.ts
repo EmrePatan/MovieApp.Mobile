@@ -27,6 +27,11 @@ function getBodyKey(type: NotificationType, count: number): string {
 }
 
 export function formatNotificationBody(item: NotificationItem, t: TFunction): string {
+  // Platform names are data, so the server sends this sentence already localized.
+  if (item.type === 'WatchlistAvailable') {
+    return item.body;
+  }
+
   const count = parseEventCount(item.body);
   const key = getBodyKey(item.type, count);
 

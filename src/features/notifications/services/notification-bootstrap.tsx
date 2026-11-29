@@ -6,6 +6,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/auth/useAuth';
 import { ensurePushDeviceRegisteredAsync } from '@/features/follows/services/push-device-service';
 import { markSocialNotificationRead } from '@/features/social/api/social-api';
+import { invalidateCachesAfterLibraryImport } from '@/features/library-import/invalidate-after-library-import';
 import { markNotificationRead } from '../api/notifications-api';
 import { buildNotificationRoute } from '../utils/notification-navigation';
 
@@ -88,6 +89,7 @@ export async function processNotificationResponse(
     isAuthenticated: boolean;
     navigate: (route: string) => void;
     invalidateNotifications: () => void;
+    invalidateLibraryAfterImport?: () => void;
   },
 ): Promise<void> {
   const responseKey = getNotificationResponseKey(response);
@@ -105,6 +107,15 @@ export async function processNotificationResponse(
   }
 
   const data = response.notification.request.content.data as Record<string, unknown> | undefined;
+  if (data?.type === 'library-import') {
+    lastProcessedNotificationResponseKey = responseKey;
+    options.invalidateNotifications();
+    // Import may have finished in the background; refresh library/watchlist caches too.
+    options.invalidateLibraryAfterImport?.();
+    options.navigate('/profile/import');
+    return;
+  }
+
   if (data?.type === 'direct-message') {
     const conversationId = data.conversationId == null ? '' : String(data.conversationId).trim();
     inFlightNotificationResponseKeys.add(responseKey);
@@ -181,6 +192,12 @@ export function NotificationBootstrapProvider({
     void queryClient.invalidateQueries({ queryKey: ['notifications'] });
     void queryClient.invalidateQueries({ queryKey: ['messages'] });
     void queryClient.invalidateQueries({ queryKey: ['social', 'notifications'] });
+    // A background import may have moved on while the app was away or just announced it.
+    void queryClient.invalidateQueries({ queryKey: ['library-import'] });
+  }, [queryClient]);
+
+  const invalidateLibraryAfterImport = useCallback(() => {
+    void invalidateCachesAfterLibraryImport(queryClient);
   }, [queryClient]);
 
   const navigate = useCallback(
@@ -196,9 +213,10 @@ export function NotificationBootstrapProvider({
         isAuthenticated,
         navigate,
         invalidateNotifications,
+        invalidateLibraryAfterImport,
       });
     },
-    [isAuthenticated, invalidateNotifications, navigate],
+    [isAuthenticated, invalidateLibraryAfterImport, invalidateNotifications, navigate],
   );
 
   useEffect(() => {
@@ -237,16 +255,15 @@ export function NotificationBootstrapProvider({
       return;
     }
 
-    const syncPushDevice = () => {
-      void ensurePushDeviceRegisteredAsync().catch((error: unknown) => {
+    const syncPushDevice = (devicePushToken?: Notifications.DevicePushToken) => {
+      void ensurePushDeviceRegisteredAsync({ devicePushToken }).catch((error: unknown) => {
         console.warn('[Push] Device registration failed', error);
       });
     };
 
+    // Subscribe first so a token that rotates during the sign-in registration is not missed.
+    const tokenSubscription = Notifications.addPushTokenListener(syncPushDevice);
     syncPushDevice();
-    const tokenSubscription = Notifications.addPushTokenListener(() => {
-      syncPushDevice();
-    });
 
     return () => {
       tokenSubscription.remove();
