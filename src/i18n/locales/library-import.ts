@@ -1,10 +1,10 @@
 const en = {
   title: 'Import your library',
-  menuSubtitle: 'IMDb, Letterboxd, Netflix or Trakt',
+  menuSubtitle: 'IMDb, Letterboxd, Netflix, TV Time or Trakt',
   intro: 'Bring over what you already watched and rated. Choose the export files you downloaded.',
   welcomeTitle: 'Bring your watch history',
   welcomeBody:
-    'Just joined? Import ratings and lists from IMDb, Letterboxd, Netflix or Trakt. You can also find this later in Profile and on an empty Library.',
+    'Just joined? Import ratings and lists from IMDb, Letterboxd, Netflix, TV Time or Trakt. You can also find this later in Profile and on an empty Library.',
   welcomeImport: 'Import now',
   welcomeLater: 'Not now',
   imdbHelp:
@@ -13,6 +13,8 @@ const en = {
     'Settings → Data → Export your data. Unzip the download, then pick diary.csv, ratings.csv, watched.csv or watchlist.csv without renaming them.',
   netflixHelp:
     'netflix.com/viewingactivity → Download all. Titles that cannot be matched exactly are skipped.',
+  tvTimeHelp:
+    'Upload your TV Time GDPR ZIP, or the files tracking-prod-records-v2.csv and tracking-prod-records.csv from it. Shows match by TheTVDB id.',
   traktHelp:
     'trakt.tv → Settings → Data → Export. Upload the ZIP as-is (or the JSON files inside). Titles match by TMDB id when present.',
   rules:
@@ -54,7 +56,7 @@ const en = {
   more: 'And {{total}} more',
   error_tooLarge: 'Each file can be up to 3 MB, and 6 MB in total.',
   error_tooMany: 'Choose at most 12 files.',
-  error_unrecognized: 'This is not an IMDb, Letterboxd, Netflix or Trakt export we can read.',
+  error_unrecognized: 'This is not an IMDb, Letterboxd, Netflix, TV Time or Trakt export we can read.',
   error_generic: 'The import could not continue. Check your connection and try again.',
 };
 
@@ -62,11 +64,11 @@ type LibraryImportStrings = typeof en;
 
 const tr: LibraryImportStrings = {
   title: 'Kütüphaneni içe aktar',
-  menuSubtitle: 'IMDb, Letterboxd, Netflix veya Trakt',
+  menuSubtitle: 'IMDb, Letterboxd, Netflix, TV Time veya Trakt',
   intro: 'Daha önce izlediklerini ve puanladıklarını taşı. İndirdiğin dışa aktarım dosyalarını seç.',
   welcomeTitle: 'İzleme geçmişini getir',
   welcomeBody:
-    'Yeni üye oldun. IMDb, Letterboxd, Netflix veya Trakt’ten puan ve listelerini içe aktarabilirsin. Bunu sonra Profil’den veya boş Kütüphane ekranından da bulursun.',
+    'Yeni üye oldun. IMDb, Letterboxd, Netflix, TV Time veya Trakt’ten puan ve listelerini içe aktarabilirsin. Bunu sonra Profil’den veya boş Kütüphane ekranından da bulursun.',
   welcomeImport: 'Şimdi içe aktar',
   welcomeLater: 'Şimdi değil',
   imdbHelp:
@@ -75,6 +77,8 @@ const tr: LibraryImportStrings = {
     'Settings → Data → Export your data. İndirdiğin zip dosyasını aç; diary.csv, ratings.csv, watched.csv veya watchlist.csv dosyalarını adını değiştirmeden seç.',
   netflixHelp:
     'netflix.com/viewingactivity → Tümünü indir. Birebir eşleşmeyen başlıklar atlanır.',
+  tvTimeHelp:
+    'TV Time GDPR ZIP’ini veya içindeki tracking-prod-records-v2.csv ve tracking-prod-records.csv dosyalarını yükle. Diziler TheTVDB id ile eşleşir.',
   traktHelp:
     'trakt.tv → Settings → Data → Export. ZIP’i olduğu gibi yükle (veya içindeki JSON dosyalarını). Varsa TMDB id ile eşleşir.',
   rules:
@@ -116,17 +120,17 @@ const tr: LibraryImportStrings = {
   more: 've {{total}} satır daha',
   error_tooLarge: 'Her dosya en fazla 3 MB, toplamı en fazla 6 MB olabilir.',
   error_tooMany: 'En fazla 12 dosya seç.',
-  error_unrecognized: 'Bu dosya okuyabildiğimiz bir IMDb, Letterboxd, Netflix veya Trakt dışa aktarımı değil.',
+  error_unrecognized: 'Bu dosya okuyabildiğimiz bir IMDb, Letterboxd, Netflix, TV Time veya Trakt dışa aktarımı değil.',
   error_generic: 'İçe aktarma devam edemedi. Bağlantını kontrol edip yeniden dene.',
 };
 
 const es: LibraryImportStrings = {
   title: 'Importar tu biblioteca',
-  menuSubtitle: 'IMDb, Letterboxd, Netflix o Trakt',
+  menuSubtitle: 'IMDb, Letterboxd, Netflix, TV Time o Trakt',
   intro: 'Trae lo que ya has visto y puntuado. Elige los archivos CSV que exportaste.',
   welcomeTitle: 'Trae tu historial',
   welcomeBody:
-    '¿Acabas de unirte? Importa puntuaciones y listas de IMDb, Letterboxd o Netflix. También lo encontrarás en Perfil y en una Biblioteca vacía.',
+    '¿Acabas de unirte? Importa puntuaciones y listas de IMDb, Letterboxd, Netflix, TV Time o Trakt. También lo encontrarás en Perfil y en una Biblioteca vacía.',
   welcomeImport: 'Importar ahora',
   welcomeLater: 'Ahora no',
   imdbHelp:
@@ -135,6 +139,8 @@ const es: LibraryImportStrings = {
     'Settings → Data → Export your data. Descomprime la descarga y elige diary.csv, ratings.csv, watched.csv o watchlist.csv sin cambiar el nombre.',
   netflixHelp:
     'netflix.com/viewingactivity → Descargar todo. Los títulos sin coincidencia exacta se omiten.',
+  tvTimeHelp:
+    'Sube el ZIP GDPR de TV Time, o tracking-prod-records-v2.csv y tracking-prod-records.csv. Las series coinciden por id de TheTVDB.',
   traktHelp:
     'trakt.tv → Settings → Data → Export. Sube el ZIP tal cual (o los JSON de dentro). Coincide por id de TMDB si viene.',
   rules:
@@ -176,17 +182,17 @@ const es: LibraryImportStrings = {
   more: 'Y {{total}} más',
   error_tooLarge: 'Cada archivo admite hasta 3 MB y 6 MB en total.',
   error_tooMany: 'Elige como máximo 12 archivos.',
-  error_unrecognized: 'No es una exportación de IMDb, Letterboxd, Netflix o Trakt que podamos leer.',
+  error_unrecognized: 'No es una exportación de IMDb, Letterboxd, Netflix, TV Time o Trakt que podamos leer.',
   error_generic: 'La importación no pudo continuar. Revisa tu conexión e inténtalo de nuevo.',
 };
 
 const de: LibraryImportStrings = {
   title: 'Bibliothek importieren',
-  menuSubtitle: 'IMDb, Letterboxd, Netflix oder Trakt',
+  menuSubtitle: 'IMDb, Letterboxd, Netflix, TV Time oder Trakt',
   intro: 'Übernimm, was du schon gesehen und bewertet hast. Wähle deine exportierten CSV-Dateien.',
   welcomeTitle: 'Sehverlauf übernehmen',
   welcomeBody:
-    'Neu dabei? Importiere Bewertungen und Listen von IMDb, Letterboxd oder Netflix. Später findest du das auch unter Profil und in einer leeren Bibliothek.',
+    'Neu dabei? Importiere Bewertungen und Listen von IMDb, Letterboxd, Netflix, TV Time oder Trakt. Später findest du das auch unter Profil und in einer leeren Bibliothek.',
   welcomeImport: 'Jetzt importieren',
   welcomeLater: 'Nicht jetzt',
   imdbHelp:
@@ -195,6 +201,8 @@ const de: LibraryImportStrings = {
     'Settings → Data → Export your data. Entpacke den Download und wähle diary.csv, ratings.csv, watched.csv oder watchlist.csv, ohne sie umzubenennen.',
   netflixHelp:
     'netflix.com/viewingactivity → Alle herunterladen. Titel ohne exakte Übereinstimmung werden übersprungen.',
+  tvTimeHelp:
+    'Lade den TV-Time-GDPR-ZIP hoch oder tracking-prod-records-v2.csv und tracking-prod-records.csv. Serien werden über TheTVDB-IDs gefunden.',
   traktHelp:
     'trakt.tv → Settings → Data → Export. ZIP unverändert hochladen (oder die JSON-Dateien darin). Treffer über TMDB-id wenn vorhanden.',
   rules:
@@ -236,17 +244,17 @@ const de: LibraryImportStrings = {
   more: 'Und {{total}} weitere',
   error_tooLarge: 'Je Datei höchstens 3 MB, insgesamt 6 MB.',
   error_tooMany: 'Wähle höchstens 12 Dateien.',
-  error_unrecognized: 'Das ist kein lesbarer Export von IMDb, Letterboxd, Netflix oder Trakt.',
+  error_unrecognized: 'Das ist kein lesbarer Export von IMDb, Letterboxd, Netflix, TV Time oder Trakt.',
   error_generic: 'Der Import konnte nicht fortgesetzt werden. Prüfe deine Verbindung.',
 };
 
 const fr: LibraryImportStrings = {
   title: 'Importer ta bibliothèque',
-  menuSubtitle: 'IMDb, Letterboxd, Netflix ou Trakt',
+  menuSubtitle: 'IMDb, Letterboxd, Netflix, TV Time ou Trakt',
   intro: 'Récupère ce que tu as déjà vu et noté. Choisis les fichiers CSV exportés.',
   welcomeTitle: 'Récupère ton historique',
   welcomeBody:
-    'Tu viens d’arriver ? Importe notes et listes depuis IMDb, Letterboxd ou Netflix. Tu le retrouveras aussi dans Profil et sur une Bibliothèque vide.',
+    'Tu viens d’arriver ? Importe notes et listes depuis IMDb, Letterboxd, Netflix, TV Time ou Trakt. Tu le retrouveras aussi dans Profil et sur une Bibliothèque vide.',
   welcomeImport: 'Importer maintenant',
   welcomeLater: 'Pas maintenant',
   imdbHelp:
@@ -255,6 +263,8 @@ const fr: LibraryImportStrings = {
     'Settings → Data → Export your data. Décompresse le fichier puis choisis diary.csv, ratings.csv, watched.csv ou watchlist.csv sans les renommer.',
   netflixHelp:
     'netflix.com/viewingactivity → Tout télécharger. Les titres sans correspondance exacte sont ignorés.',
+  tvTimeHelp:
+    'Envoie le ZIP GDPR TV Time, ou tracking-prod-records-v2.csv et tracking-prod-records.csv. Les séries correspondent via l’id TheTVDB.',
   traktHelp:
     'trakt.tv → Settings → Data → Export. Envoie le ZIP tel quel (ou les JSON à l’intérieur). Correspondance par id TMDB si présent.',
   rules:
@@ -296,17 +306,17 @@ const fr: LibraryImportStrings = {
   more: 'Et {{total}} de plus',
   error_tooLarge: '3 Mo au maximum par fichier et 6 Mo au total.',
   error_tooMany: 'Choisis au maximum 12 fichiers.',
-  error_unrecognized: 'Ce n’est pas un export IMDb, Letterboxd, Netflix ou Trakt lisible.',
+  error_unrecognized: 'Ce n’est pas un export IMDb, Letterboxd, Netflix, TV Time ou Trakt lisible.',
   error_generic: 'L’importation n’a pas pu continuer. Vérifie ta connexion et réessaie.',
 };
 
 const it: LibraryImportStrings = {
   title: 'Importa la tua libreria',
-  menuSubtitle: 'IMDb, Letterboxd, Netflix o Trakt',
+  menuSubtitle: 'IMDb, Letterboxd, Netflix, TV Time o Trakt',
   intro: 'Porta con te ciò che hai già visto e votato. Scegli i file CSV esportati.',
   welcomeTitle: 'Porta la tua cronologia',
   welcomeBody:
-    'Appena iscritto? Importa voti e liste da IMDb, Letterboxd o Netflix. Lo trovi anche in Profilo e in una Libreria vuota.',
+    'Appena iscritto? Importa voti e liste da IMDb, Letterboxd, Netflix, TV Time o Trakt. Lo trovi anche in Profilo e in una Libreria vuota.',
   welcomeImport: 'Importa ora',
   welcomeLater: 'Non ora',
   imdbHelp:
@@ -315,6 +325,8 @@ const it: LibraryImportStrings = {
     'Settings → Data → Export your data. Decomprimi il download e scegli diary.csv, ratings.csv, watched.csv o watchlist.csv senza rinominarli.',
   netflixHelp:
     'netflix.com/viewingactivity → Scarica tutto. I titoli senza corrispondenza esatta vengono saltati.',
+  tvTimeHelp:
+    'Carica lo ZIP GDPR di TV Time, oppure tracking-prod-records-v2.csv e tracking-prod-records.csv. Le serie si abbinano con l’id TheTVDB.',
   traktHelp:
     'trakt.tv → Settings → Data → Export. Carica lo ZIP così com’è (o i JSON dentro). Abbina per id TMDB se presente.',
   rules:
@@ -356,17 +368,17 @@ const it: LibraryImportStrings = {
   more: 'E altri {{total}}',
   error_tooLarge: 'Massimo 3 MB per file e 6 MB in totale.',
   error_tooMany: 'Scegli al massimo 12 file.',
-  error_unrecognized: 'Non è un export di IMDb, Letterboxd, Netflix o Trakt leggibile.',
+  error_unrecognized: 'Non è un export di IMDb, Letterboxd, Netflix, TV Time o Trakt leggibile.',
   error_generic: 'L’importazione non è potuta continuare. Controlla la connessione e riprova.',
 };
 
 const pt: LibraryImportStrings = {
   title: 'Importar sua biblioteca',
-  menuSubtitle: 'IMDb, Letterboxd, Netflix ou Trakt',
+  menuSubtitle: 'IMDb, Letterboxd, Netflix, TV Time ou Trakt',
   intro: 'Traga o que você já assistiu e avaliou. Escolha os arquivos CSV exportados.',
   welcomeTitle: 'Traga seu histórico',
   welcomeBody:
-    'Acabou de entrar? Importe avaliações e listas do IMDb, Letterboxd ou Netflix. Depois você acha isso em Perfil e numa Biblioteca vazia.',
+    'Acabou de entrar? Importe avaliações e listas do IMDb, Letterboxd, Netflix, TV Time ou Trakt. Depois você acha isso em Perfil e numa Biblioteca vazia.',
   welcomeImport: 'Importar agora',
   welcomeLater: 'Agora não',
   imdbHelp:
@@ -375,6 +387,8 @@ const pt: LibraryImportStrings = {
     'Settings → Data → Export your data. Descompacte o download e escolha diary.csv, ratings.csv, watched.csv ou watchlist.csv sem renomear.',
   netflixHelp:
     'netflix.com/viewingactivity → Baixar tudo. Títulos sem correspondência exata são ignorados.',
+  tvTimeHelp:
+    'Envie o ZIP GDPR do TV Time, ou tracking-prod-records-v2.csv e tracking-prod-records.csv. Séries casam pelo id TheTVDB.',
   traktHelp:
     'trakt.tv → Settings → Data → Export. Envie o ZIP como está (ou os JSON de dentro). Casa por id TMDB quando houver.',
   rules:
@@ -416,7 +430,7 @@ const pt: LibraryImportStrings = {
   more: 'E mais {{total}}',
   error_tooLarge: 'Até 3 MB por arquivo e 6 MB no total.',
   error_tooMany: 'Escolha no máximo 12 arquivos.',
-  error_unrecognized: 'Não é uma exportação do IMDb, Letterboxd, Netflix ou Trakt que conseguimos ler.',
+  error_unrecognized: 'Não é uma exportação do IMDb, Letterboxd, Netflix, TV Time ou Trakt que conseguimos ler.',
   error_generic: 'A importação não pôde continuar. Verifique sua conexão e tente de novo.',
 };
 

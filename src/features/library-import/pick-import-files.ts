@@ -1,4 +1,5 @@
 import { File } from 'expo-file-system';
+import { Platform } from 'react-native';
 import type { ImportFilePayload } from './import-api';
 
 export const MAX_IMPORT_FILES = 12;
@@ -20,6 +21,9 @@ const IMPORT_MIME_TYPES = [
   'application/octet-stream',
 ];
 
+const WEB_ACCEPT =
+  '.csv,.json,.zip,text/csv,application/json,application/zip,application/x-zip-compressed';
+
 export class ImportFileError extends Error {
   constructor(readonly reason: 'tooLarge' | 'tooMany') {
     super(reason);
@@ -40,27 +44,96 @@ function bytesToBase64(bytes: Uint8Array): string {
   return btoa(binary);
 }
 
+function assertWithinLimits(files: { name: string; size: number }[]): void {
+  if (files.length > MAX_IMPORT_FILES) {
+    throw new ImportFileError('tooMany');
+  }
+
+  if (files.reduce((total, file) => total + file.size, 0) > MAX_TOTAL_BYTES) {
+    throw new ImportFileError('tooLarge');
+  }
+
+  for (const file of files) {
+    if (file.size > MAX_FILE_BYTES) {
+      throw new ImportFileError('tooLarge');
+    }
+  }
+}
+
+/**
+ * expo-file-system's web stub does not open a picker. Use a hidden input so
+ * Expo web can upload the same CSV/ZIP exports as native.
+ */
+function pickImportFilesWeb(): Promise<ImportFilePayload[] | null> {
+  return new Promise((resolve, reject) => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.multiple = true;
+    input.accept = WEB_ACCEPT;
+    input.style.display = 'none';
+
+    const cleanup = () => {
+      input.remove();
+    };
+
+    input.addEventListener('change', () => {
+      void (async () => {
+        try {
+          const list = input.files ? Array.from(input.files) : [];
+          cleanup();
+          if (list.length === 0) {
+            resolve(null);
+            return;
+          }
+
+          assertWithinLimits(list.map((file) => ({ name: file.name, size: file.size })));
+
+          const payloads = await Promise.all(
+            list.map(async (file) => {
+              if (isZipName(file.name)) {
+                const bytes = new Uint8Array(await file.arrayBuffer());
+                return {
+                  name: file.name,
+                  content: bytesToBase64(bytes),
+                  encoding: 'base64' as const,
+                };
+              }
+
+              return { name: file.name, content: await file.text() };
+            }),
+          );
+          resolve(payloads);
+        } catch (error) {
+          reject(error);
+        }
+      })();
+    });
+
+    input.addEventListener('cancel', () => {
+      cleanup();
+      resolve(null);
+    });
+
+    document.body.appendChild(input);
+    input.click();
+  });
+}
+
 /** Returns null when the user closes the picker. */
 export async function pickImportFiles(): Promise<ImportFilePayload[] | null> {
+  if (Platform.OS === 'web') {
+    return pickImportFilesWeb();
+  }
+
   const picked = await File.pickFileAsync({ multipleFiles: true, mimeTypes: IMPORT_MIME_TYPES });
   if (picked.canceled) {
     return null;
   }
 
-  if (picked.result.length > MAX_IMPORT_FILES) {
-    throw new ImportFileError('tooMany');
-  }
-
-  if (picked.result.reduce((total, file) => total + file.size, 0) > MAX_TOTAL_BYTES) {
-    throw new ImportFileError('tooLarge');
-  }
+  assertWithinLimits(picked.result.map((file) => ({ name: file.name, size: file.size })));
 
   return Promise.all(
     picked.result.map(async (file) => {
-      if (file.size > MAX_FILE_BYTES) {
-        throw new ImportFileError('tooLarge');
-      }
-
       if (isZipName(file.name)) {
         const bytes = await file.bytes();
         return {

@@ -21,19 +21,12 @@ import {
   importProgressPercent,
   isImportRunning,
 } from '@/features/library-import/import-job-state';
+import { ImportSourceGuide } from '@/features/library-import/components/ImportSourceGuide';
 import { markLibraryImportIntroSeen } from '@/features/library-import/library-import-intro-storage';
 import { useLibraryImport } from '@/features/library-import/useLibraryImport';
 import { colors } from '@/theme/colors';
 import { glass } from '@/theme/glass';
-import { spacing } from '@/theme/spacing';
-
-const SOURCES = ['imdb', 'letterboxd', 'netflix', 'trakt'] as const;
-const SOURCE_NAMES = {
-  imdb: 'IMDb',
-  letterboxd: 'Letterboxd',
-  netflix: 'Netflix',
-  trakt: 'Trakt',
-} as const;
+import { borderRadius, spacing } from '@/theme/spacing';
 
 type RematchTarget = {
   rowId: string;
@@ -41,7 +34,7 @@ type RematchTarget = {
   query: string;
 };
 
-/** Brings an existing library over from IMDb, Letterboxd or Netflix export files. */
+/** Brings an existing library over from IMDb, Letterboxd, Netflix, TV Time or Trakt export files. */
 export default function LibraryImportScreen() {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -128,18 +121,11 @@ export default function LibraryImportScreen() {
           </>
         ) : !job ? (
           <>
-            <AppText variant="bodySmall" muted>
+            <AppText variant="bodySmall" muted style={styles.intro}>
               {t('libraryImport.intro')}
             </AppText>
-            {SOURCES.map((source) => (
-              <View key={source} style={styles.card}>
-                <AppText style={styles.cardTitle}>{SOURCE_NAMES[source]}</AppText>
-                <AppText variant="bodySmall" muted>
-                  {t(`libraryImport.${source}Help`)}
-                </AppText>
-              </View>
-            ))}
-            <AppText variant="caption" muted>
+            <ImportSourceGuide />
+            <AppText variant="caption" muted style={styles.rules}>
               {t('libraryImport.rules')}
             </AppText>
             <AppButton
@@ -413,10 +399,12 @@ function NotFoundList({
 
 const styles = StyleSheet.create({
   content: { gap: spacing.md, paddingBottom: spacing.xl },
+  intro: { lineHeight: 20 },
+  rules: { lineHeight: 18 },
   card: {
     gap: spacing.xs,
     padding: spacing.md,
-    borderRadius: 20,
+    borderRadius: borderRadius.lg,
     backgroundColor: glass.panel,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: glass.hairline,
