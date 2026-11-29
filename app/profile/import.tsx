@@ -59,19 +59,21 @@ export default function LibraryImportScreen() {
     searchMatches,
     remove,
   } = useLibraryImport();
+  const selectionKey = `${job?.id ?? ''}:${job?.status ?? ''}`;
   const [excludedIds, setExcludedIds] = useState<Set<string>>(() => new Set());
   const [rematchTarget, setRematchTarget] = useState<RematchTarget | null>(null);
+  const [selectionEpoch, setSelectionEpoch] = useState(selectionKey);
+  if (selectionEpoch !== selectionKey) {
+    setSelectionEpoch(selectionKey);
+    setExcludedIds(new Set());
+    setRematchTarget(null);
+  }
 
   useEffect(() => {
     if (user?.id) {
       void markLibraryImportIntroSeen(user.id);
     }
   }, [user?.id]);
-
-  useEffect(() => {
-    setExcludedIds(new Set());
-    setRematchTarget(null);
-  }, [job?.id, job?.status]);
 
   const selectedCount = useMemo(
     () => countSelectedReady(job?.ready ?? 0, excludedIds),
