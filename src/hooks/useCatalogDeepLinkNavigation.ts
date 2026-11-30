@@ -2,18 +2,14 @@ import { useLayoutEffect } from 'react';
 import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
 import { resolveCatalogDeepLinkRouterPath } from '@/auth/catalog-deep-link-route';
-import {
-  captureCatalogDeepLink,
-  consumePendingCatalogDeepLinkPath,
-  peekPendingCatalogDeepLinkPath,
-} from '@/auth/pending-catalog-deep-link';
+import { consumePendingCatalogDeepLinkPath } from '@/auth/pending-catalog-deep-link';
 import { PRODUCT_METRICS } from '@/features/metrics/product-metric-types';
 import { trackProductMetric } from '@/features/metrics/track-product-metric';
 import { useAuth } from '@/auth/useAuth';
 
 export function useCatalogDeepLinkNavigation(): void {
   const router = useRouter();
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isLoading } = useAuth();
 
   useLayoutEffect(() => {
     if (isLoading) {
@@ -21,12 +17,9 @@ export function useCatalogDeepLinkNavigation(): void {
     }
 
     const openPending = () => {
-      // Consume only after login. Peeking while signed out leaves the path
-      // for the auth guard to open once the session exists.
-      const pendingPath = isAuthenticated
-        ? consumePendingCatalogDeepLinkPath()
-        : peekPendingCatalogDeepLinkPath();
-      if (!pendingPath || !isAuthenticated) {
+      // Shared title links are readable without a session; open immediately.
+      const pendingPath = consumePendingCatalogDeepLinkPath();
+      if (!pendingPath) {
         return;
       }
 
@@ -42,11 +35,6 @@ export function useCatalogDeepLinkNavigation(): void {
         return;
       }
 
-      if (!isAuthenticated) {
-        captureCatalogDeepLink(url);
-        return;
-      }
-
       trackProductMetric(PRODUCT_METRICS.sharedContentLinkOpened);
       router.push(path);
     });
@@ -54,5 +42,5 @@ export function useCatalogDeepLinkNavigation(): void {
     return () => {
       subscription.remove();
     };
-  }, [isAuthenticated, isLoading, router]);
+  }, [isLoading, router]);
 }

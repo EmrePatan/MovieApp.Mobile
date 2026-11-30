@@ -30,7 +30,7 @@ describe('useCatalogDeepLinkNavigation', () => {
     expoRouter.useRouter.mockReturnValue({ push });
   });
 
-  it('peeks and leaves the pending catalog path while signed out', () => {
+  it('opens a pending catalog path while signed out', () => {
     captureCatalogDeepLink(MOVIE_URL);
     (useAuth as jest.Mock).mockReturnValue({
       isAuthenticated: false,
@@ -39,9 +39,9 @@ describe('useCatalogDeepLinkNavigation', () => {
 
     useCatalogDeepLinkNavigation();
 
-    expect(push).not.toHaveBeenCalled();
-    expect(trackProductMetric).not.toHaveBeenCalled();
-    expect(peekPendingCatalogDeepLinkPath()).toBe(MOVIE_PATH);
+    expect(push).toHaveBeenCalledWith(MOVIE_PATH);
+    expect(trackProductMetric).toHaveBeenCalledWith(PRODUCT_METRICS.sharedContentLinkOpened);
+    expect(peekPendingCatalogDeepLinkPath()).toBeNull();
   });
 
   it('consumes and opens the pending catalog path once authenticated', () => {
@@ -69,25 +69,5 @@ describe('useCatalogDeepLinkNavigation', () => {
 
     expect(push).not.toHaveBeenCalled();
     expect(peekPendingCatalogDeepLinkPath()).toBe(MOVIE_PATH);
-  });
-
-  it('still opens a warm link after login when the signed-out pass only peeked', () => {
-    captureCatalogDeepLink(MOVIE_URL);
-    (useAuth as jest.Mock).mockReturnValue({
-      isAuthenticated: false,
-      isLoading: false,
-    });
-
-    useCatalogDeepLinkNavigation();
-    expect(peekPendingCatalogDeepLinkPath()).toBe(MOVIE_PATH);
-
-    (useAuth as jest.Mock).mockReturnValue({
-      isAuthenticated: true,
-      isLoading: false,
-    });
-    useCatalogDeepLinkNavigation();
-
-    expect(push).toHaveBeenCalledWith(MOVIE_PATH);
-    expect(peekPendingCatalogDeepLinkPath()).toBeNull();
   });
 });

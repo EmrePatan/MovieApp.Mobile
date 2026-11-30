@@ -1741,6 +1741,9 @@ export const stage2Fr = {
     publicEmptyMessage: 'Cette liste partagée ne contient encore aucun titre.',
     publicRevokedTitle: 'Liste indisponible',
     publicRevokedMessage: 'Cette liste n’est plus partagée.',
+    anonymousCtaMessage: 'Enregistrez des titres, suivez vos visionnages et en faites plus dans Movie Cave.',
+    openInMovieCave: 'Ouvrir dans Movie Cave',
+    getTheApp: 'Télécharger l’app',
   },
   browseQuickActions: {
     like: 'Ajouter aux favoris',

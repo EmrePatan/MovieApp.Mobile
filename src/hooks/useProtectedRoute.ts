@@ -1,6 +1,10 @@
 import { useEffect } from 'react';
 import { useRouter, useSegments } from 'expo-router';
-import { isAuthEntryScreen, isTokenAuthFlowScreen } from '@/auth/auth-route-policy';
+import {
+  isAnonymousShareRoute,
+  isAuthEntryScreen,
+  isTokenAuthFlowScreen,
+} from '@/auth/auth-route-policy';
 import { isAuthDeepLinkRestorePending } from '@/auth/pending-auth-deep-link';
 import { consumePendingCatalogDeepLinkPath } from '@/auth/pending-catalog-deep-link';
 import { traceAuthDeepLink } from '@/auth/auth-deep-link-trace';
@@ -29,6 +33,10 @@ export function useProtectedRoute(): void {
     const authScreen = segmentList[1];
 
     if (!isAuthenticated && inAuthGroup && isTokenAuthFlowScreen(authScreen)) {
+      return;
+    }
+
+    if (!isAuthenticated && isAnonymousShareRoute(segmentList)) {
       return;
     }
 

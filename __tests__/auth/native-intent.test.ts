@@ -39,6 +39,16 @@ describe('+native-intent redirectSystemPath', () => {
     ).toBe(`/tv/${tvId}`);
   });
 
+  it('redirects shared watchlist URLs to the public watchlist screen', () => {
+    const token = 'a'.repeat(32);
+    expect(
+      redirectSystemPath({
+        path: `https://moviecaveapp.com/watchlist/${token}`,
+        initial: true,
+      }),
+    ).toBe(`/public-watchlist/${token}`);
+  });
+
   it('passes unrelated URLs through unchanged', () => {
     const path = 'movieapp://unknown/123';
     expect(redirectSystemPath({ path, initial: true })).toBe(path);

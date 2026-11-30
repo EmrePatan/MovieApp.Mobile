@@ -18,6 +18,10 @@ jest.mock('expo-router', () => ({
   useSegments: () => ['(tabs)', '(app-shell)', 'home'],
 }));
 
+jest.mock('@/auth/useAuth', () => ({
+  useAuth: () => ({ isAuthenticated: true, isLoading: false }),
+}));
+
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => mockInsets,
 }));

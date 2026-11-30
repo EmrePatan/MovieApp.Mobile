@@ -31,6 +31,34 @@ describe('useProtectedRoute', () => {
     expect(replace).toHaveBeenCalledWith('/(auth)/login');
   });
 
+  it('allows unauthenticated users to stay on public watchlist shares', () => {
+    (useAuth as jest.Mock).mockReturnValue({
+      isAuthenticated: false,
+      isLoading: false,
+    });
+
+    const expoRouter = jest.requireMock('expo-router');
+    expoRouter.useSegments.mockReturnValue(['public-watchlist', '[token]']);
+
+    useProtectedRoute();
+
+    expect(replace).not.toHaveBeenCalled();
+  });
+
+  it('allows unauthenticated users to stay on shared catalog title routes', () => {
+    (useAuth as jest.Mock).mockReturnValue({
+      isAuthenticated: false,
+      isLoading: false,
+    });
+
+    const expoRouter = jest.requireMock('expo-router');
+    expoRouter.useSegments.mockReturnValue(['(tabs)', '(app-shell)', 'movie', '[id]']);
+
+    useProtectedRoute();
+
+    expect(replace).not.toHaveBeenCalled();
+  });
+
   it('redirects authenticated users away from auth screens', () => {
     (useAuth as jest.Mock).mockReturnValue({
       isAuthenticated: true,

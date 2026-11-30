@@ -1741,6 +1741,9 @@ export const stage2De = {
     publicEmptyMessage: 'Diese geteilte Watchlist enthält noch keine Titel.',
     publicRevokedTitle: 'Watchlist nicht verfügbar',
     publicRevokedMessage: 'Diese Watchlist wird nicht mehr geteilt.',
+    anonymousCtaMessage: 'Titel speichern, Gesehenes tracken und mehr in Movie Cave entdecken.',
+    openInMovieCave: 'In Movie Cave öffnen',
+    getTheApp: 'App holen',
   },
   browseQuickActions: {
     like: 'Zu Favoriten',

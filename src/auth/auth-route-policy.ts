@@ -7,10 +7,17 @@ const AUTH_ENTRY_SCREENS = new Set([
 
 const TOKEN_AUTH_FLOW_SCREENS = new Set(['verify-email', 'reset-password']);
 
+/** Shared list / title surfaces that must stay readable without a session. */
+const ANONYMOUS_SHARE_ROUTE_SEGMENTS = new Set(['public-watchlist', 'movie', 'tv']);
+
 export function isAuthEntryScreen(screen: string | undefined): boolean {
   return screen !== undefined && AUTH_ENTRY_SCREENS.has(screen);
 }
 
 export function isTokenAuthFlowScreen(screen: string | undefined): boolean {
   return screen !== undefined && TOKEN_AUTH_FLOW_SCREENS.has(screen);
+}
+
+export function isAnonymousShareRoute(segments: readonly string[]): boolean {
+  return segments.some((segment) => ANONYMOUS_SHARE_ROUTE_SEGMENTS.has(segment));
 }

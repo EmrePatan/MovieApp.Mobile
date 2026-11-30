@@ -14,6 +14,7 @@ import type { EdgeInsets } from 'react-native-safe-area-context';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '@/auth/useAuth';
 import { AppText } from '@/components/common/AppText';
 import { GlassSurface } from '@/components/common/GlassSurface';
 import { colors } from '@/theme/colors';
@@ -79,6 +80,7 @@ export function PrimaryTabBar({ insets: navigationInsets }: PrimaryTabBarProps =
   const router = useRouter();
   const pathname = usePathname();
   const segments = useSegments();
+  const { isAuthenticated } = useAuth();
   const hookInsets = useSafeAreaInsets();
   const insets = useMemo(
     () => resolvePrimaryTabBarInsets(navigationInsets, hookInsets),
@@ -129,7 +131,9 @@ export function PrimaryTabBar({ insets: navigationInsets }: PrimaryTabBarProps =
     opacity: activeIndex < 0 || sliderWidth <= 0 ? 0 : 1,
   }));
 
-  if (resolveBottomNavVisibility(segments) === 'hide') {
+  // Shared title deep links stay readable without a session; hide tabs so
+  // guests are not nudged into protected primary destinations.
+  if (!isAuthenticated || resolveBottomNavVisibility(segments) === 'hide') {
     return null;
   }
 
