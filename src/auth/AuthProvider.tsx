@@ -41,11 +41,11 @@ import {
   unregisterKnownPushDeviceAsync,
 } from '@/features/follows/services/push-device-service';
 import { ensureAuthDeepLinkListener } from '@/auth/pending-auth-deep-link';
-import { ensureCatalogDeepLinkListener } from '@/auth/pending-catalog-deep-link';
+import { ensureAnonymousShareDeepLinkListener } from '@/auth/pending-anonymous-share-deep-link';
 import { markHomePerfEvent } from '@/perf/home-cold-start-trace';
 
 ensureAuthDeepLinkListener();
-ensureCatalogDeepLinkListener();
+ensureAnonymousShareDeepLinkListener();
 
 export const AuthContext = createContext<AuthContextValue | null>(null);
 

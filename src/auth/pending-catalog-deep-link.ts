@@ -1,38 +1,28 @@
-import * as Linking from 'expo-linking';
-import { parseCatalogDeepLink } from '@/auth/catalog-deep-link';
-import { buildCatalogDeepLinkRouterPath } from '@/auth/catalog-deep-link-route';
+import {
+  captureAnonymousShareDeepLink,
+  consumePendingAnonymousShareDeepLinkPath,
+  ensureAnonymousShareDeepLinkListener,
+  peekPendingAnonymousShareDeepLinkPath,
+  resetPendingAnonymousShareDeepLinkForTests,
+} from '@/auth/pending-anonymous-share-deep-link';
 
-let pendingCatalogPath: string | null = null;
-
+/** Captures shared catalog or watchlist launch URLs. */
 export function captureCatalogDeepLink(url: string | null | undefined): void {
-  const target = parseCatalogDeepLink(url ?? '');
-  if (!target) {
-    return;
-  }
-
-  pendingCatalogPath = buildCatalogDeepLinkRouterPath(target);
+  captureAnonymousShareDeepLink(url);
 }
 
 export function peekPendingCatalogDeepLinkPath(): string | null {
-  return pendingCatalogPath;
+  return peekPendingAnonymousShareDeepLinkPath();
 }
 
 export function consumePendingCatalogDeepLinkPath(): string | null {
-  const path = pendingCatalogPath;
-  pendingCatalogPath = null;
-  return path;
+  return consumePendingAnonymousShareDeepLinkPath();
 }
 
 export function resetPendingCatalogDeepLinkForTests(): void {
-  pendingCatalogPath = null;
+  resetPendingAnonymousShareDeepLinkForTests();
 }
 
 export function ensureCatalogDeepLinkListener(): void {
-  void Linking.getInitialURL().then((url) => {
-    captureCatalogDeepLink(url);
-  });
-
-  Linking.addEventListener('url', ({ url }) => {
-    captureCatalogDeepLink(url);
-  });
+  ensureAnonymousShareDeepLinkListener();
 }

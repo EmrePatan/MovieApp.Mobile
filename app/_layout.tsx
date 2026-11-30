@@ -15,7 +15,6 @@ import { queryClient } from '@/api/query-client';
 import { useAuthDeepLinkNavigation } from '@/hooks/useAuthDeepLinkNavigation';
 import { useCatalogDeepLinkNavigation } from '@/hooks/useCatalogDeepLinkNavigation';
 import { useProtectedRoute } from '@/hooks/useProtectedRoute';
-import { useWatchlistShareDeepLinkNavigation } from '@/hooks/useWatchlistShareDeepLinkNavigation';
 import { LoadingView } from '@/components/loading/LoadingView';
 import { useAuth } from '@/auth/useAuth';
 import { useAuthFonts } from '@/features/auth/useAuthFonts';
@@ -48,7 +47,6 @@ function RootNavigator() {
   useAuthFonts();
   useAuthDeepLinkNavigation();
   useCatalogDeepLinkNavigation();
-  useWatchlistShareDeepLinkNavigation();
   useProtectedRoute();
 
   if (isLoading) {

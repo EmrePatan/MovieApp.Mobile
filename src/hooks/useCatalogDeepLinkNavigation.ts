@@ -1,12 +1,30 @@
 import { useLayoutEffect } from 'react';
 import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
-import { resolveCatalogDeepLinkRouterPath } from '@/auth/catalog-deep-link-route';
-import { consumePendingCatalogDeepLinkPath } from '@/auth/pending-catalog-deep-link';
+import {
+  consumePendingAnonymousShareDeepLinkPath,
+  resolveAnonymousShareRouterPath,
+} from '@/auth/pending-anonymous-share-deep-link';
 import { PRODUCT_METRICS } from '@/features/metrics/product-metric-types';
 import { trackProductMetric } from '@/features/metrics/track-product-metric';
 import { useAuth } from '@/auth/useAuth';
 
+function openSharePath(
+  router: { replace: (path: string) => void },
+  path: string | null | undefined,
+): void {
+  if (!path) {
+    return;
+  }
+
+  trackProductMetric(PRODUCT_METRICS.sharedContentLinkOpened);
+  router.replace(path);
+}
+
+/**
+ * Opens shared catalog/watchlist URLs without requiring a session.
+ * Sync launch URL + async getInitialURL cover the cold-start race with login.
+ */
 export function useCatalogDeepLinkNavigation(): void {
   const router = useRouter();
   const { isLoading } = useAuth();
@@ -16,27 +34,17 @@ export function useCatalogDeepLinkNavigation(): void {
       return;
     }
 
-    const openPending = () => {
-      // Shared title links are readable without a session; open immediately.
-      const pendingPath = consumePendingCatalogDeepLinkPath();
-      if (!pendingPath) {
-        return;
-      }
+    openSharePath(router, consumePendingAnonymousShareDeepLinkPath());
 
-      trackProductMetric(PRODUCT_METRICS.sharedContentLinkOpened);
-      router.push(pendingPath);
-    };
+    const launchUrl = Linking.getLinkingURL?.() ?? null;
+    openSharePath(router, resolveAnonymousShareRouterPath(launchUrl));
 
-    openPending();
+    void Linking.getInitialURL().then((url) => {
+      openSharePath(router, resolveAnonymousShareRouterPath(url));
+    });
 
     const subscription = Linking.addEventListener('url', ({ url }) => {
-      const path = resolveCatalogDeepLinkRouterPath(url);
-      if (!path) {
-        return;
-      }
-
-      trackProductMetric(PRODUCT_METRICS.sharedContentLinkOpened);
-      router.push(path);
+      openSharePath(router, resolveAnonymousShareRouterPath(url));
     });
 
     return () => {

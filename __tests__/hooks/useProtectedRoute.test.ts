@@ -4,6 +4,10 @@ import {
   captureAuthDeepLink,
   resetPendingAuthDeepLinkForTests,
 } from '@/auth/pending-auth-deep-link';
+import {
+  captureAnonymousShareDeepLink,
+  resetPendingAnonymousShareDeepLinkForTests,
+} from '@/auth/pending-anonymous-share-deep-link';
 
 jest.mock('@/auth/useAuth');
 
@@ -13,6 +17,7 @@ describe('useProtectedRoute', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     resetPendingAuthDeepLinkForTests();
+    resetPendingAnonymousShareDeepLinkForTests();
     const expoRouter = jest.requireMock('expo-router');
     expoRouter.useRouter.mockReturnValue({ replace });
   });
@@ -29,6 +34,22 @@ describe('useProtectedRoute', () => {
     useProtectedRoute();
 
     expect(replace).toHaveBeenCalledWith('/(auth)/login');
+  });
+
+  it('opens a pending shared title instead of login for guests', () => {
+    const movieId = '3fa85f64-5717-4562-b3fc-2c963f66afa6';
+    captureAnonymousShareDeepLink(`https://moviecaveapp.com/movie/${movieId}`);
+    (useAuth as jest.Mock).mockReturnValue({
+      isAuthenticated: false,
+      isLoading: false,
+    });
+
+    const expoRouter = jest.requireMock('expo-router');
+    expoRouter.useSegments.mockReturnValue([]);
+
+    useProtectedRoute();
+
+    expect(replace).toHaveBeenCalledWith(`/movie/${movieId}`);
   });
 
   it('allows unauthenticated users to stay on public watchlist shares', () => {
