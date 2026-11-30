@@ -1,7 +1,7 @@
 import { resolveAuthDeepLinkRouterPath } from '@/auth/auth-deep-link-route';
 import { traceAuthDeepLink } from '@/auth/auth-deep-link-trace';
 import { resolveCatalogDeepLinkRouterPath } from '@/auth/catalog-deep-link-route';
-import { captureCatalogDeepLink } from '@/auth/pending-catalog-deep-link';
+import { captureAnonymousShareDeepLink } from '@/auth/pending-anonymous-share-deep-link';
 import { resolveWatchlistShareDeepLinkRouterPath } from '@/auth/watchlist-share-deep-link-route';
 
 /**
@@ -17,12 +17,13 @@ export function redirectSystemPath({
 }): string {
   const watchlistSharePath = resolveWatchlistShareDeepLinkRouterPath(path);
   if (watchlistSharePath) {
+    captureAnonymousShareDeepLink(path);
     return watchlistSharePath;
   }
 
   const catalogPath = resolveCatalogDeepLinkRouterPath(path);
   if (catalogPath) {
-    captureCatalogDeepLink(path);
+    captureAnonymousShareDeepLink(path);
     return catalogPath;
   }
 

@@ -6,7 +6,10 @@ import {
   isTokenAuthFlowScreen,
 } from '@/auth/auth-route-policy';
 import { isAuthDeepLinkRestorePending } from '@/auth/pending-auth-deep-link';
-import { consumePendingCatalogDeepLinkPath } from '@/auth/pending-catalog-deep-link';
+import {
+  consumePendingAnonymousShareDeepLinkPath,
+  peekPendingAnonymousShareDeepLinkPath,
+} from '@/auth/pending-anonymous-share-deep-link';
 import { traceAuthDeepLink } from '@/auth/auth-deep-link-trace';
 import { useAuth } from '@/auth/useAuth';
 
@@ -36,19 +39,30 @@ export function useProtectedRoute(): void {
       return;
     }
 
-    if (!isAuthenticated && isAnonymousShareRoute(segmentList)) {
-      return;
-    }
+    // Cold-start share links often land on index/login before the target route.
+    // Honor the pending path for guests instead of bouncing to login.
+    if (!isAuthenticated) {
+      const pendingSharePath = peekPendingAnonymousShareDeepLinkPath();
+      if (pendingSharePath && !isAnonymousShareRoute(segmentList)) {
+        consumePendingAnonymousShareDeepLinkPath();
+        router.replace(pendingSharePath);
+        return;
+      }
 
-    if (!isAuthenticated && !inAuthGroup) {
-      router.replace('/(auth)/login');
-      return;
+      if (isAnonymousShareRoute(segmentList)) {
+        return;
+      }
+
+      if (!inAuthGroup) {
+        router.replace('/(auth)/login');
+        return;
+      }
     }
 
     if (isAuthenticated) {
-      const pendingCatalogPath = consumePendingCatalogDeepLinkPath();
-      if (pendingCatalogPath) {
-        router.replace(pendingCatalogPath);
+      const pendingSharePath = consumePendingAnonymousShareDeepLinkPath();
+      if (pendingSharePath) {
+        router.replace(pendingSharePath);
         return;
       }
     }
