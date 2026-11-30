@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/common/AppText';
 import type { InsightsV3Era } from '../types';
-import { formatDecadeLabel } from '../utils/insights-format';
+import { formatDecadeAxisLabel, formatDecadeLabel } from '../utils/insights-format';
 import { authTypography } from '@/features/auth/auth-typography';
 import { InsightsCard } from './InsightsCard';
 import { InsightsEmptyState } from './InsightsEmptyState';
@@ -34,7 +34,7 @@ export function InsightsErasSection({ era }: InsightsErasSectionProps) {
         <InsightsCard style={styles.body}>
           {era.favoriteDecade ? (
             <AppText variant="bodySmall" style={styles.favoriteCopy}>
-              {t('insights.eras.favoriteDecade', { decade: era.favoriteDecade })}
+              {t('insights.eras.favoriteDecade', { decade: formatDecadeLabel(era.favoriteDecade) })}
             </AppText>
           ) : null}
 
@@ -61,7 +61,7 @@ export function InsightsErasSection({ era }: InsightsErasSectionProps) {
                     style={[styles.decadeLabel, isFavorite && styles.decadeLabelFavorite]}
                     numberOfLines={1}
                   >
-                    {formatDecadeLabel(bucket.bucket)}
+                    {formatDecadeAxisLabel(bucket.bucket)}
                   </AppText>
                 </View>
               );

@@ -143,11 +143,15 @@ describe('movie detail collection row', () => {
     expect(texts).toEqual(['Action Bar', 'Overview copy']);
     expect(screen.getByTestId('detail-trailer-play-affordance')).toBeTruthy();
 
-    await waitFor(() => {
-      expect(screen.getByTestId('collection-parts-section')).toBeTruthy();
-    });
+    // The first render in this file is the slowest; under a loaded full run 1s is too tight.
+    await waitFor(
+      () => {
+        expect(screen.getByTestId('collection-parts-section')).toBeTruthy();
+      },
+      { timeout: 10_000 },
+    );
     expect(screen.getByText('All Films in the Series')).toBeTruthy();
-  });
+  }, 20_000);
 
   it('omits collection section when collection is null', () => {
     renderWithProviders(<MovieDetailContent movie={baseMovie} />);

@@ -321,11 +321,26 @@ export function formatDecadeLabel(bucket: string): string {
     return i18n.t(decadeKey);
   }
 
-  if (/^\d{4}s$/i.test(normalized)) {
-    return i18n.t('insights.format.decades.pattern', { decade: normalized });
+  const decade = /^(\d{4})s$/i.exec(normalized);
+  if (decade) {
+    const year = decade[1]!;
+    return i18n.t('insights.format.decades.pattern', {
+      year: getUiFormatLocaleTag().startsWith('tr') ? `${year}'${turkishDecadeSuffix(year)}` : year,
+    });
   }
 
   return normalized;
+}
+
+/** Turkish vowel harmony follows how the decade is read: 2010'lar, 2020'ler. */
+function turkishDecadeSuffix(year: string): 'lar' | 'ler' {
+  return ['1', '3', '4', '6', '9'].includes(year.charAt(2)) ? 'lar' : 'ler';
+}
+
+/** The timeline columns are too narrow for a translated decade, so they show the year. */
+export function formatDecadeAxisLabel(bucket: string): string {
+  const decade = /^(\d{4})s$/i.exec(bucket.trim());
+  return decade ? decade[1]! : formatDecadeLabel(bucket);
 }
 
 const MINUTES_PER_HOUR = 60;

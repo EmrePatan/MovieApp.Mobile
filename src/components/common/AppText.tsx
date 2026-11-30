@@ -1,7 +1,9 @@
 import { Text, TextProps, StyleSheet } from 'react-native';
 import { authTypography } from '@/features/auth/auth-typography';
+import { getUiFormatLocaleTag } from '@/i18n';
 import { colors } from '@/theme/colors';
 import { typography } from '@/theme/typography';
+import { toUpperTextContent } from '@/utils/uppercase';
 
 type TextVariant = 'hero' | 'title' | 'subtitle' | 'body' | 'bodySmall' | 'caption';
 
@@ -9,6 +11,8 @@ interface AppTextProps extends TextProps {
   variant?: TextVariant;
   muted?: boolean;
   center?: boolean;
+  /** Brand names keep their own casing in every language ("Mubi" must not become "MUBİ"). */
+  brandName?: boolean;
 }
 
 const maxFontSizeMultipliers: Record<TextVariant, number> = {
@@ -26,8 +30,18 @@ export function AppText({
   center = false,
   style,
   maxFontSizeMultiplier,
+  brandName = false,
+  children,
   ...props
 }: AppTextProps) {
+  // iOS uppercases without a locale, so Turkish text is uppercased here instead.
+  const turkishUpper =
+    !brandName &&
+    StyleSheet.flatten(style)?.textTransform === 'uppercase' &&
+    getUiFormatLocaleTag().startsWith('tr')
+      ? toUpperTextContent(children, 'tr')
+      : null;
+
   return (
     <Text
       accessibilityRole="text"
@@ -39,9 +53,12 @@ export function AppText({
         muted && styles.muted,
         center && styles.center,
         style,
+        turkishUpper !== null && styles.preUppercased,
       ]}
       {...props}
-    />
+    >
+      {turkishUpper ?? children}
+    </Text>
   );
 }
 
@@ -59,5 +76,8 @@ const styles = StyleSheet.create({
   },
   center: {
     textAlign: 'center',
+  },
+  preUppercased: {
+    textTransform: 'none',
   },
 });
