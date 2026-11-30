@@ -3,11 +3,13 @@ import { FlatList, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAuth } from '@/auth/useAuth';
 import { AppText } from '@/components/common/AppText';
 import { LibraryContentCard } from '@/features/library/components/LibraryContentCard';
 import { LibraryEmptyState } from '@/features/library/components/LibraryEmptyState';
 import { LibraryLoadingState } from '@/features/library/components/LibraryLoadingState';
 import { buildCatalogDetailRoute } from '@/features/details/shared/routes';
+import { AnonymousShareCta } from '@/features/sharing/components/AnonymousShareCta';
 import type { LibraryItem } from '@/features/watchlists/utils/library-items';
 import { usePublicWatchlistShare } from '@/features/watchlist-share/hooks/usePublicWatchlistShare';
 import { colors } from '@/theme/colors';
@@ -18,6 +20,7 @@ export default function PublicWatchlistScreen() {
   const { token } = useLocalSearchParams<{ token: string }>();
   const router = useRouter();
   const { t } = useTranslation();
+  const { isAuthenticated } = useAuth();
   const decodedToken = decodeURIComponent(token ?? '');
   const query = usePublicWatchlistShare(decodedToken);
 
@@ -94,6 +97,7 @@ export default function PublicWatchlistScreen() {
             {query.data.description}
           </AppText>
         ) : null}
+        {!isAuthenticated ? <AnonymousShareCta /> : null}
       </View>
       {items.length === 0 ? (
         <LibraryEmptyState

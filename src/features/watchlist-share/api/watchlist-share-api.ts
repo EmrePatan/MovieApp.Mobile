@@ -151,13 +151,10 @@ export async function rotateWatchlistShare(watchlistId: string) {
 
 
 export async function getPublicWatchlistShare(token: string, signal?: AbortSignal) {
-
   return api.get<PublicWatchlistShareResponse>(`${PUBLIC_PATH}/${encodeURIComponent(token)}`, {
-
+    authenticated: false,
     signal,
-
   });
-
 }
 
 

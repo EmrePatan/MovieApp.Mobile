@@ -1748,6 +1748,9 @@ export const stage2Tr = {
     publicEmptyMessage: 'Bu paylaşılan watchlist henüz boş.',
     publicRevokedTitle: 'Watchlist kullanılamıyor',
     publicRevokedMessage: 'Bu watchlist artık paylaşılmıyor.',
+    anonymousCtaMessage: 'Başlıkları kaydet, izlediklerini takip et ve Movie Cave’de daha fazlasını aç.',
+    openInMovieCave: 'Movie Cave’de aç',
+    getTheApp: 'Uygulamayı indir',
   },
   browseQuickActions: {
     like: 'Favorilere ekle',

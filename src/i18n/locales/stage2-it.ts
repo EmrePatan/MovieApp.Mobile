@@ -1741,6 +1741,9 @@ export const stage2It = {
     publicEmptyMessage: 'Questa lista condivisa non ha ancora titoli.',
     publicRevokedTitle: 'Lista non disponibile',
     publicRevokedMessage: 'Questa lista non è più condivisa.',
+    anonymousCtaMessage: 'Salva i titoli, tieni traccia di ciò che guardi e scopri di più in Movie Cave.',
+    openInMovieCave: 'Apri in Movie Cave',
+    getTheApp: 'Scarica l’app',
   },
   browseQuickActions: {
     like: 'Aggiungi ai preferiti',
