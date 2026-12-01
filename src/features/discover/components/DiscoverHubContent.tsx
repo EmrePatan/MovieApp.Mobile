@@ -58,8 +58,8 @@ export function DiscoverHubContent() {
     [router],
   );
 
-  const openPickSomething = useCallback(() => {
-    router.push('/pick-something');
+  const openTonight = useCallback(() => {
+    router.push('/tonight');
   }, [router]);
 
   const openAiRecommendations = useCallback(() => {
@@ -110,8 +110,8 @@ export function DiscoverHubContent() {
         <DiscoverFeatureEntry
           title={t('discover.hub.pickSomething.title')}
           subtitle={t('discover.hub.pickSomething.subtitle')}
-          icon="shuffle-outline"
-          onPress={openPickSomething}
+          icon="people-outline"
+          onPress={openTonight}
           accessibilityLabel={t('discover.hub.pickSomething.accessibility')}
           backgroundSource={discoverFeatureBackgrounds.pickSomething}
           backgroundTestID="discover-feature-backdrop-pick"

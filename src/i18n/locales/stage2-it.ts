@@ -395,9 +395,9 @@ export const stage2It = {
         accessibility: 'Servizi di streaming',
       },
       pickSomething: {
-        title: 'Scegli qualcosa per me',
-        subtitle: 'Lascia che Movie Cave scelga il tuo prossimo titolo',
-        accessibility: 'Scegli qualcosa per me',
+        title: 'Cosa guardiamo stasera?',
+        subtitle: 'Scegliete insieme o scegli da solo',
+        accessibility: 'Cosa guardiamo stasera?',
       },
       aiRecommendations: {
         title: 'Consigli IA',

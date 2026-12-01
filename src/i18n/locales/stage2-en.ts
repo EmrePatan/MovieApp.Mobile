@@ -392,9 +392,9 @@ export const stage2En = {
         accessibility: 'Streaming Services',
       },
       pickSomething: {
-        title: 'Pick Something For Me',
-        subtitle: 'Let Movie Cave choose your next title',
-        accessibility: 'Pick Something For Me',
+        title: 'What should we watch tonight?',
+        subtitle: 'Pick together or on your own',
+        accessibility: 'What should we watch tonight?',
       },
       aiRecommendations: {
         title: 'AI Recommendations',

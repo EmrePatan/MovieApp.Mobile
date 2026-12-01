@@ -18,6 +18,7 @@ describe('primary tab routes', () => {
     expect(resolveActivePrimaryTab('/ai-recommendations')).toBe('discover');
     expect(resolveActivePrimaryTab('/upcoming')).toBe('library');
     expect(resolveActivePrimaryTab('/watchlist/123')).toBe('library');
+    expect(resolveActivePrimaryTab('/tonight')).toBe('discover');
     expect(resolveActivePrimaryTab('/pick-something')).toBe('discover');
     expect(resolveActivePrimaryTab('/discover')).toBe('discover');
     expect(resolveActivePrimaryTab('/discover-genres')).toBe('discover');

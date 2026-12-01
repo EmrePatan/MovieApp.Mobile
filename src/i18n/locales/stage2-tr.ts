@@ -395,9 +395,9 @@ export const stage2Tr = {
         accessibility: 'Yayın Platformları',
       },
       pickSomething: {
-        title: 'Benim İçin Bir Şey Seç',
-        subtitle: 'Movie Cave bir sonraki başlığını seçsin',
-        accessibility: 'Benim İçin Bir Şey Seç',
+        title: 'Bu akşam ne izleyelim?',
+        subtitle: 'Birlikte ya da tek başına seç',
+        accessibility: 'Bu akşam ne izleyelim?',
       },
       aiRecommendations: {
         title: 'AI Önerileri',
