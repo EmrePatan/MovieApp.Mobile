@@ -35,4 +35,8 @@ export const watchTogetherApi = {
     api.post<void>(publicPath(token, '/leave'), undefined, participant(participantKey)),
   vote: (token: string, participantKey: string, position: number, liked: boolean) =>
     api.post<WatchRoom>(publicPath(token, '/votes'), { position, liked }, participant(participantKey)),
+  setPostConsent: (token: string, participantKey: string, showName: boolean) =>
+    api.put<WatchRoom>(publicPath(token, '/post-consent'), { showName }, participant(participantKey)),
+  sharePost: (token: string, participantKey: string) =>
+    api.post<{ activityId: string }>(publicPath(token, '/post'), undefined, participant(participantKey)),
 };

@@ -1,10 +1,8 @@
 import { useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   ScrollView,
-  Share,
   StyleSheet,
   TextInput,
   useWindowDimensions,
@@ -22,10 +20,15 @@ import { ErrorView } from '@/components/common/ErrorView';
 import { PosterImage } from '@/components/common/PosterImage';
 import { DetailBackButton } from '@/features/details/shared/components/DetailBackButton';
 import { openCatalogDetailFromTab } from '@/features/details/shared/navigation/open-catalog-detail-from-tab';
+import { SocialConfirmActionSheet } from '@/features/social/components/SocialConfirmActionSheet';
 import { getRegionLabel } from '@/features/regions/region-options';
 import { AnonymousShareCta } from '@/features/sharing/components/AnonymousShareCta';
 import { buildPlatformOptions, MAX_WATCH_PLATFORMS } from '@/features/watch-platforms/watch-platforms';
+import { InviteButton } from '@/features/watch-together/components/InviteButton';
+import { RoomHero } from '@/features/watch-together/components/RoomHero';
+import { RoomPeople } from '@/features/watch-together/components/RoomPeople';
 import { SwipeDeckCard } from '@/features/watch-together/components/SwipeDeckCard';
+import { RoomFeedShare } from '@/features/watch-together/components/RoomFeedShare';
 import { WatchResultShareSheet } from '@/features/watch-together/components/WatchResultShareSheet';
 import { WatchRoomProgress } from '@/features/watch-together/components/WatchRoomProgress';
 import type { WatchRoom, WatchRoomCandidate } from '@/features/watch-together/types';
@@ -41,6 +44,10 @@ import { glass } from '@/theme/glass';
 import { layout } from '@/theme/layout';
 import { borderRadius, spacing } from '@/theme/spacing';
 import { formatRating } from '@/utils/format';
+
+/** Enough for the big services; the rest would push the join button far down. */
+const COLLAPSED_PLATFORMS = 10;
+const MAX_PLATFORM_CHIPS = 24;
 
 type RoomController = ReturnType<typeof useWatchRoom>;
 
@@ -155,9 +162,17 @@ function RoomBody({
 
   return (
     <>
-      <AppText variant="title" accessibilityRole="header">
-        {t(view === 'results' ? 'watchTogether.results' : 'watchTogether.waiting')}
-      </AppText>
+      {view === 'results' && room.matches.length > 0 ? (
+        <RoomHero
+          kicker={t('watchTogether.matchKicker')}
+          title={t('watchTogether.matchHeadline', { count: room.matches.length })}
+          backdropPath={filmsAt(room, room.matches)[0]?.posterUrl}
+        />
+      ) : (
+        <AppText variant="title" accessibilityRole="header">
+          {t(view === 'results' ? 'watchTogether.results' : 'watchTogether.waiting')}
+        </AppText>
+      )}
       {view === 'results' ? (
         <FilmList room={room} positions={room.matches} title={t('watchTogether.matches')} />
       ) : null}
@@ -177,8 +192,17 @@ function RoomBody({
           />
         </>
       ) : null}
-      {view === 'results' && room.matches.length > 0 ? <ShareResult room={room} /> : null}
-      {view === 'waiting' ? <People room={room} showProgress /> : null}
+      {view === 'results' && room.matches.length > 0 ? (
+        <>
+          <RoomFeedShare
+            room={room}
+            controller={controller}
+            films={filmsAt(room, room.matches)}
+          />
+          <ShareResult room={room} />
+        </>
+      ) : null}
+      {view === 'waiting' ? <RoomPeople room={room} showProgress /> : null}
       {!isAuthenticated && view === 'results' ? <AnonymousShareCta /> : null}
     </>
   );
@@ -196,7 +220,11 @@ function ShareResult({ room }: { room: WatchRoom }) {
 
   return (
     <>
-      <AppButton title={t('watchTogether.shareResult')} onPress={() => setOpen(true)} />
+      <AppButton
+        title={t('watchTogether.shareResult')}
+        variant={room.post ? 'secondary' : 'primary'}
+        onPress={() => setOpen(true)}
+      />
       <WatchResultShareSheet
         visible={open}
         onClose={() => setOpen(false)}
@@ -258,82 +286,26 @@ function FilmList({
   );
 }
 
-function People({
-  room,
-  showProgress = false,
-  onRemove,
-}: {
-  room: WatchRoom;
-  showProgress?: boolean;
-  onRemove?: (participantId: string, name: string) => void;
-}) {
-  const { t } = useTranslation();
-
-  return (
-    <View>
-      {room.participants.map((person, index) => {
-        const tags = [
-          person.isHost ? t('watchTogether.host') : null,
-          person.isYou ? t('watchTogether.you') : null,
-        ].filter(Boolean);
-
-        return (
-          <View key={person.id ?? `${index}-${person.displayName}`} style={styles.personRow}>
-            <AppText variant="body" style={styles.personName}>
-              {person.displayName}
-              {tags.length ? ` (${tags.join(', ')})` : ''}
-            </AppText>
-            {showProgress ? (
-              <AppText variant="caption" muted>
-                {t('watchTogether.progress', {
-                  done: person.votedCount,
-                  total: room.candidates.length,
-                })}
-              </AppText>
-            ) : null}
-            {onRemove && person.id && !person.isHost ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('watchTogether.removeNamed', { name: person.displayName })}
-                onPress={() => onRemove(person.id!, person.displayName)}
-                hitSlop={8}
-              >
-                <AppText variant="caption" style={styles.link}>
-                  {t('watchTogether.remove')}
-                </AppText>
-              </Pressable>
-            ) : null}
-          </View>
-        );
-      })}
-    </View>
-  );
-}
-
 function Lobby({ room, controller }: { room: WatchRoom; controller: RoomController }) {
   const { t } = useTranslation();
   const hostRoomId = room.hostRoomId;
   const isHost = hostRoomId !== null;
   const { inviteUrl } = controller;
-
-  const confirmRemove = (participantId: string, name: string) => {
-    Alert.alert(t('watchTogether.removeNamed', { name }), undefined, [
-      { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('watchTogether.remove'),
-        style: 'destructive',
-        onPress: () =>
-          controller.removeParticipant.mutate({ roomId: hostRoomId!, participantId }),
-      },
-    ]);
-  };
+  // An in-app sheet: Alert.alert does nothing on the web.
+  const [removing, setRemoving] = useState<{ id: string; name: string } | null>(null);
 
   return (
     <>
-      <AppText variant="title" accessibilityRole="header">
-        {t(isHost ? 'watchTogether.hostLobbyTitle' : 'watchTogether.guestLobbyTitle')}
-      </AppText>
-      <People room={room} onRemove={isHost ? confirmRemove : undefined} />
+      <RoomHero
+        kicker={t('watchTogether.heroKicker')}
+        title={t(isHost ? 'watchTogether.hostLobbyTitle' : 'watchTogether.guestLobbyTitle')}
+        subtitle={t('watchTogether.peopleCount', { count: room.participantCount })}
+      />
+      <RoomPeople
+        room={room}
+        showEmptySeats
+        onRemove={isHost ? (id, name) => setRemoving({ id, name }) : undefined}
+      />
       {!room.hasPlatformFilter ? (
         <AppText variant="bodySmall" muted>
           {t('watchTogether.anyService', { region: getRegionLabel(room.region) })}
@@ -341,15 +313,7 @@ function Lobby({ room, controller }: { room: WatchRoom; controller: RoomControll
       ) : null}
       {isHost ? (
         <>
-          {inviteUrl ? (
-            <AppButton
-              title={t('watchTogether.invite')}
-              variant="secondary"
-              onPress={() => {
-                void Share.share({ message: t('watchTogether.shareMessage', { url: inviteUrl }) });
-              }}
-            />
-          ) : null}
+          {inviteUrl ? <InviteButton url={inviteUrl} /> : null}
           <AppButton
             title={t('watchTogether.start')}
             loading={controller.start.isPending}
@@ -373,7 +337,32 @@ function Lobby({ room, controller }: { room: WatchRoom; controller: RoomControll
           onPress={() => controller.leave.mutate()}
         />
       )}
+      <SocialConfirmActionSheet
+        visible={removing !== null}
+        title={t('watchTogether.removeNamed', { name: removing?.name ?? '' })}
+        message=""
+        confirmLabel={t('watchTogether.remove')}
+        destructive
+        onClose={() => setRemoving(null)}
+        onConfirm={() => {
+          if (removing) {
+            controller.removeParticipant.mutate({ roomId: hostRoomId!, participantId: removing.id });
+          }
+          setRemoving(null);
+        }}
+      />
     </>
+  );
+}
+
+function InfoRow({ icon, text }: { icon: keyof typeof Ionicons.glyphMap; text: string }) {
+  return (
+    <View style={styles.infoRow}>
+      <Ionicons name={icon} size={18} color={colors.accentStrong} />
+      <AppText variant="caption" style={styles.infoText}>
+        {text}
+      </AppText>
+    </View>
   );
 }
 
@@ -390,6 +379,7 @@ function JoinForm({
   const { token } = useLocalSearchParams<{ token: string }>();
   const [name, setName] = useState('');
   const [selected, setSelected] = useState<number[]>([]);
+  const [allPlatforms, setAllPlatforms] = useState(false);
 
   // A signed-in user brings the platforms saved under "My platforms"; only guests pick here.
   const providers = useQuery({
@@ -412,18 +402,18 @@ function JoinForm({
 
   return (
     <>
-      <AppText variant="title" accessibilityRole="header">
-        {t('watchTogether.joinTitle')}
-      </AppText>
-      <AppText variant="bodySmall" muted>
-        {t('watchTogether.joinHint')}
-      </AppText>
-      <AppText variant="bodySmall" muted>
-        {t('watchTogether.peopleCount', { count: room.participantCount })}
-      </AppText>
+      <RoomHero
+        kicker={t('watchTogether.heroKicker')}
+        title={t('watchTogether.joinTitle')}
+        subtitle={t('watchTogether.joinHint')}
+      >
+        <AppText variant="caption" style={styles.peopleChip}>
+          {t('watchTogether.peopleCount', { count: room.participantCount })}
+        </AppText>
+      </RoomHero>
 
       {isAuthenticated ? (
-        <AppText variant="bodySmall">{t('watchTogether.savedPlatforms')}</AppText>
+        <InfoRow icon="tv-outline" text={t('watchTogether.savedPlatforms')} />
       ) : (
         <>
           <TextInput
@@ -440,7 +430,7 @@ function JoinForm({
             <>
               <AppText variant="bodySmall">{t('watchTogether.platforms')}</AppText>
               <View style={styles.chips}>
-                {options.slice(0, 24).map((provider) => {
+                {options.slice(0, allPlatforms ? MAX_PLATFORM_CHIPS : COLLAPSED_PLATFORMS).map((provider) => {
                   const checked = selected.includes(provider.providerId);
                   return (
                     <Pressable
@@ -456,14 +446,22 @@ function JoinForm({
                   );
                 })}
               </View>
+              {!allPlatforms && options.length > COLLAPSED_PLATFORMS ? (
+                <AppButton
+                  title={t('pickedTogether.showAll')}
+                  variant="ghost"
+                  onPress={() => setAllPlatforms(true)}
+                />
+              ) : null}
             </>
           ) : null}
         </>
       )}
 
-      <AppText variant="caption" muted>
-        {t(isAuthenticated ? 'watchTogether.privacyAccount' : 'watchTogether.privacy')}
-      </AppText>
+      <InfoRow
+        icon="lock-closed-outline"
+        text={t(isAuthenticated ? 'watchTogether.privacyAccount' : 'watchTogether.privacy')}
+      />
       <AppButton
         title={t('watchTogether.join')}
         loading={controller.join.isPending}
@@ -492,25 +490,36 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: spacing.md },
   action: { flex: 1 },
   matches: {
-    gap: spacing.sm,
+    gap: spacing.md,
     padding: spacing.md,
     borderRadius: borderRadius.lg,
     borderWidth: 1,
-    borderColor: colors.accent,
+    borderColor: colors.borderAccent,
+    backgroundColor: glass.panel,
   },
   filmRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   filmCopy: { flex: 1, gap: spacing.xs },
   pressed: { opacity: 0.85 },
-  personRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingVertical: spacing.sm,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.border,
+  peopleChip: {
+    alignSelf: 'center',
+    color: colors.accentStrong,
+    fontWeight: '600',
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+    borderRadius: borderRadius.full,
+    overflow: 'hidden',
+    backgroundColor: colors.accentTint14,
   },
-  personName: { flex: 1 },
-  link: { color: colors.accent, fontWeight: '600' },
+  infoRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    padding: spacing.md,
+    borderRadius: borderRadius.md,
+    backgroundColor: glass.panel,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: glass.hairline,
+  },
+  infoText: { flex: 1, color: colors.textSecondary, lineHeight: 18 },
   input: {
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,

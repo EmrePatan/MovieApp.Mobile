@@ -33,6 +33,18 @@ export interface WatchRoom {
   myVotes: { position: number; liked: boolean }[];
   matches: number[];
   nearMatches: { position: number; likes: number }[];
+  /** Only sent to a signed-in participant. */
+  post?: WatchRoomPost | null;
+}
+
+export interface WatchRoomPost {
+  showMyName: boolean;
+  canShare: boolean;
+  isShared: boolean;
+  /** Empty when the post is deleted or this viewer may not open it. */
+  activityId: string | null;
+  /** Who else would appear by name if this viewer shared now. */
+  namedOthers: string[];
 }
 
 export interface WatchRoomCreated {

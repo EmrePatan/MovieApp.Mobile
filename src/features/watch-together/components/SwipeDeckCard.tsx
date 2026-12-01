@@ -13,6 +13,7 @@ import { formatRating } from '@/utils/format';
 import { resolveImageUri } from '@/utils/image-url';
 import { colors } from '@/theme/colors';
 import { glass } from '@/theme/glass';
+import { typography } from '@/theme/typography';
 import { borderRadius, spacing } from '@/theme/spacing';
 import type { WatchRoomCandidate } from '../types';
 import { resolveSwipe } from './resolve-swipe';
@@ -68,17 +69,15 @@ export function SwipeDeckCard({ candidate, posterHeight, onSwipe }: SwipeDeckCar
             <View style={[styles.poster, styles.placeholder, { height: posterHeight }]} />
           )}
         </View>
-        <AppText variant="subtitle" accessibilityRole="header">
+        <AppText variant="subtitle" accessibilityRole="header" numberOfLines={2} style={styles.title}>
           {candidate.title}
         </AppText>
         <AppText variant="caption" muted>
           {[candidate.year, `★ ${formatRating(candidate.voteAverage)}`].filter(Boolean).join(' · ')}
         </AppText>
-        {candidate.overview ? (
-          <AppText variant="bodySmall" numberOfLines={3}>
-            {candidate.overview}
-          </AppText>
-        ) : null}
+        <AppText variant="bodySmall" numberOfLines={3} style={styles.overview}>
+          {candidate.overview ?? ''}
+        </AppText>
       </Animated.View>
     </GestureDetector>
   );
@@ -94,6 +93,9 @@ const styles = StyleSheet.create({
     borderColor: glass.hairline,
   },
   posterWrap: { pointerEvents: 'none' },
+  // Room for every line they may take, so the like and skip buttons do not move between films.
+  title: { minHeight: typography.subtitle.lineHeight * 2 },
+  overview: { minHeight: typography.bodySmall.lineHeight * 3 },
   poster: { width: '100%', borderRadius: borderRadius.md },
   placeholder: { backgroundColor: colors.surfaceElevated },
 });

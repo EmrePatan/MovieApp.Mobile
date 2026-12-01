@@ -45,6 +45,9 @@ const ERROR_CODES = [
   'watch_room_too_few_candidates',
   'watch_room_changed',
   'watch_room_limit',
+  'watch_room_already_shared',
+  'watch_room_post_removed',
+  'watch_room_no_match',
 ] as const;
 
 export type WatchRoomErrorKey = (typeof ERROR_CODES)[number] | 'gone' | 'busy' | 'generic';

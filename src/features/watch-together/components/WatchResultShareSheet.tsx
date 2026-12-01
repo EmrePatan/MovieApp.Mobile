@@ -35,6 +35,8 @@ export function WatchResultShareSheet({ visible, onClose, names, films }: WatchR
   const cardRef = useRef<View>(null);
   const [busy, setBusy] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
+  /** The message to copy by hand, where there is no share sheet. */
+  const [unsharedText, setUnsharedText] = useState<string | null>(null);
 
   const who = joinNames(names, t('watchTogether.listAnd'));
   const headline = t('watchTogether.shareHeadline', { names: who, count: films.length });
@@ -44,8 +46,12 @@ export function WatchResultShareSheet({ visible, onClose, names, films }: WatchR
 
   const shareText = async () => {
     const message = buildWatchResultMessage(headline, films, t('watchTogether.shareFooter'));
-    // Dismissing the sheet, or a browser without one, is not an error worth showing.
-    await Share.share({ message }).catch(() => undefined);
+    await Share.share({ message }).catch((error: { name?: string } | null) => {
+      // Closing the browser's share sheet also rejects; that is not a failure.
+      if (error?.name !== 'AbortError') {
+        setUnsharedText(message);
+      }
+    });
   };
 
   const shareImage = async () => {
@@ -165,6 +171,16 @@ export function WatchResultShareSheet({ visible, onClose, names, films }: WatchR
           onPress={() => void shareText()}
           style={styles.button}
         />
+        {unsharedText ? (
+          <View accessibilityRole="alert" style={styles.fallback}>
+            <AppText variant="caption" muted>
+              {t('watchTogether.inviteFallback')}
+            </AppText>
+            <AppText variant="caption" selectable>
+              {unsharedText}
+            </AppText>
+          </View>
+        ) : null}
         {imageFailed ? (
           <AppText variant="caption" muted accessibilityRole="alert">
             {t('watchTogether.shareImageFailed')}
@@ -218,4 +234,5 @@ const styles = StyleSheet.create({
   more: { color: colors.accentStrong, textAlign: 'center', fontWeight: '700' },
   footer: { color: colors.textSecondary, textAlign: 'center' },
   button: { alignSelf: 'stretch' },
+  fallback: { alignSelf: 'stretch', gap: spacing.xs },
 });

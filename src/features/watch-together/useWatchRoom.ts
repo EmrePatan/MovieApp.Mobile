@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import { useIsFocused } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { socialQueryKeys } from '@/features/social/hooks/social-query-keys';
 import type { WatchRoom } from './types';
 import { shouldRetryVote, watchRoomPollInterval } from './watch-room-logic';
 import { getOrCreateWatchRoom, type StoredWatchRoom } from './watch-room-storage';
@@ -81,6 +82,23 @@ export function useWatchRoom(token: string) {
     onSettled: refresh,
   });
 
+  const setPostConsent = useMutation({
+    mutationFn: (showName: boolean) =>
+      watchTogetherApi.setPostConsent(token, participantKey!, showName),
+    onSuccess: async (room) => {
+      await show(room);
+      void queryClient.invalidateQueries({ queryKey: socialQueryKeys.all });
+    },
+    onError: refresh,
+  });
+
+  const sharePost = useMutation({
+    mutationFn: () => watchTogetherApi.sharePost(token, participantKey!),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: socialQueryKeys.all }),
+    // Either way the room now says what happened, e.g. someone else shared it first.
+    onSettled: refresh,
+  });
+
   const vote = useMutation({
     // One at a time, so quick swipes reach the server in order.
     scope: { id: `watch-room-vote:${token}` },
@@ -115,5 +133,7 @@ export function useWatchRoom(token: string) {
     leave,
     start,
     removeParticipant,
+    setPostConsent,
+    sharePost,
   };
 }
