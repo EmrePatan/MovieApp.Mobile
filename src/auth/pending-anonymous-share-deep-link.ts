@@ -1,5 +1,6 @@
 import * as Linking from 'expo-linking';
 import { resolveCatalogDeepLinkRouterPath } from '@/auth/catalog-deep-link-route';
+import { resolveWatchRoomDeepLinkRouterPath } from '@/auth/watch-room-deep-link';
 import { resolveWatchlistShareDeepLinkRouterPath } from '@/auth/watchlist-share-deep-link-route';
 
 let pendingAnonymousSharePath: string | null = null;
@@ -12,6 +13,7 @@ export function resolveAnonymousShareRouterPath(url: string | null | undefined):
   }
 
   return (
+    resolveWatchRoomDeepLinkRouterPath(trimmed) ??
     resolveWatchlistShareDeepLinkRouterPath(trimmed) ??
     resolveCatalogDeepLinkRouterPath(trimmed)
   );

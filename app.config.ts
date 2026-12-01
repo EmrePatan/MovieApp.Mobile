@@ -71,6 +71,12 @@ const config: ExpoConfig = {
             host,
             pathPrefix: '/watchlist',
           },
+          {
+            scheme: 'https',
+            host,
+            // The trailing slash keeps this apart from /watchlist.
+            pathPrefix: '/watch/',
+          },
         ]),
         category: ['BROWSABLE', 'DEFAULT'],
       },

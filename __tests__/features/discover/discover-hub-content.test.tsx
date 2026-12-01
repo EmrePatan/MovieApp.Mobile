@@ -255,13 +255,12 @@ describe('DiscoverHubContent', () => {
     expect(mockPush).toHaveBeenCalledWith(expect.stringContaining('/advanced-discover'));
   });
 
-  it('activates Pick Something For Me from the discover hub', () => {
+  it('opens the tonight chooser from the discover hub', () => {
     render(<DiscoverHubContent />);
 
-    expect(screen.getByLabelText('Pick Something For Me')).toBeTruthy();
-    fireEvent.press(screen.getByLabelText('Pick Something For Me'));
+    fireEvent.press(screen.getByLabelText(t('discover.hub.pickSomething.accessibility')));
 
-    expect(mockPush).toHaveBeenCalledWith('/pick-something');
+    expect(mockPush).toHaveBeenCalledWith('/tonight');
   });
 
   it('opens AI Recommendations from the discover hub', () => {
