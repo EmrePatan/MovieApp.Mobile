@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, Share, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { runOnJS } from 'react-native-reanimated';
 import { createIosRefreshControl } from '@/components/refresh/createIosRefreshControl';
@@ -12,6 +12,11 @@ import { AppText } from '@/components/common/AppText';
 import { ErrorView } from '@/components/common/ErrorView';
 import { Screen } from '@/components/common/Screen';
 import { DetailBackButton } from '@/features/details/shared/components/DetailScreenScaffold';
+import {
+  buildPublicProfileShareMessage,
+  buildPublicProfileUrl,
+} from '@/features/public-profile/build-public-profile-share';
+import { usePublicProfileSettings } from '@/features/public-profile/usePublicProfileSettings';
 import { ProfileHero } from '@/features/profile/components/ProfileHero';
 import { ProfileMenuRow, ProfileSection } from '@/features/profile/components/ProfileSection';
 import { useLocalePreference } from '@/features/locale/hooks/useLocalePreference';
@@ -40,6 +45,17 @@ export default function ProfileScreen() {
   const handleLogout = useCallback(() => {
     void logout();
   }, [logout]);
+
+  // The share row exists only while the member's public web page is switched on.
+  const publicProfile = usePublicProfileSettings().data;
+  const publicProfileHandle = publicProfile?.enabled ? publicProfile.handle : null;
+  const handleSharePublicProfile = useCallback(() => {
+    if (!publicProfileHandle) return;
+    const url = buildPublicProfileUrl(publicProfileHandle);
+    Share.share({ message: buildPublicProfileShareMessage(url, t), title: t('publicProfile.title') }).catch(
+      () => undefined,
+    );
+  }, [publicProfileHandle, t]);
 
   const goBack = useCallback(() => {
     if (router.canGoBack()) {
@@ -151,6 +167,13 @@ export default function ProfileScreen() {
             subtitle={t('social.privacyDescription')}
             onPress={() => router.push('/profile/privacy')}
           />
+          {publicProfileHandle ? (
+            <ProfileMenuRow
+              label={t('publicProfile.shareLink')}
+              subtitle={buildPublicProfileUrl(publicProfileHandle).replace(/^https?:\/\//, '')}
+              onPress={handleSharePublicProfile}
+            />
+          ) : null}
           <ProfileMenuRow
             label={t('profile.signInSecurityTitle')}
             subtitle={t('profile.signInSecurityMenuSubtitle')}

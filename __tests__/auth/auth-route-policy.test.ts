@@ -20,6 +20,7 @@ describe('auth-route-policy', () => {
     expect(isAnonymousShareRoute(['public-watchlist', 'abc'])).toBe(true);
     expect(isAnonymousShareRoute(['(tabs)', '(app-shell)', 'movie', '[id]'])).toBe(true);
     expect(isAnonymousShareRoute(['(tabs)', '(app-shell)', 'tv', '[id]'])).toBe(true);
+    expect(isAnonymousShareRoute(['u', '[handle]'])).toBe(true);
     expect(isAnonymousShareRoute(['(tabs)', '(app-shell)', 'home'])).toBe(false);
   });
 });
