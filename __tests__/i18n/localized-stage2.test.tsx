@@ -71,7 +71,8 @@ describe('Stage 2 localization', () => {
     await changeUiLanguage('tr');
     renderWithI18n(<InsightsMovieDnaHero movieDna={insightsV3Fixture.movieDna} />);
 
-    expect(screen.getByText("Film DNA'n")).toBeTruthy();
+    // The kicker style is uppercase, and Turkish text is uppercased before it is rendered.
+    expect(screen.getByText("FİLM DNA'N")).toBeTruthy();
   });
 
   it('renders localized insights milestone section header', async () => {

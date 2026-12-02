@@ -13,6 +13,8 @@ import { authTypography } from '@/features/auth/auth-typography';
 import { useAuthFonts } from '@/features/auth/useAuthFonts';
 import { translateGenreName } from '@/i18n/catalog-labels';
 import { resolveImageUri } from '@/utils/image-url';
+import { getUiFormatLocaleTag } from '@/i18n';
+import { toUpperForLocale } from '@/utils/uppercase';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
 import type { InsightsV3Response } from '../types';
@@ -36,6 +38,8 @@ function fitFont(text: string, base: number, maxChars: number, minScale = 0.6, s
   return spaced ? { fontSize, letterSpacing: Math.min(1, fontSize / 10) } : { fontSize };
 }
 
+const upper = (value: string) => toUpperForLocale(value, getUiFormatLocaleTag());
+
 function MiniStat({ value, label }: { value: string; label: string }) {
   return (
     <View style={styles.mini}>
@@ -43,7 +47,7 @@ function MiniStat({ value, label }: { value: string; label: string }) {
         {value}
       </AppText>
       <AppText variant="caption" style={[styles.statLabel, fitFont(label, 10, 11, 0.5, true)]} numberOfLines={1}>
-        {label}
+        {upper(label)}
       </AppText>
     </View>
   );
@@ -204,7 +208,7 @@ export function InsightsShareSheet({
 
           <View style={styles.cardMiddle}>
             <AppText variant="caption" style={styles.kicker}>
-              {t('insights.movieDna.kicker')}
+              {upper(t('insights.movieDna.kicker'))}
             </AppText>
             <AppText style={styles.dna}>{dnaTitle}</AppText>
             <View style={styles.genreRow}>
@@ -245,7 +249,7 @@ export function InsightsShareSheet({
                   style={[styles.statLabel, fitFont(t('insights.timeInStories.watchTimeLabel'), 10, 18, 0.6, true)]}
                   numberOfLines={1}
                 >
-                  {t('insights.timeInStories.watchTimeLabel')}
+                  {upper(t('insights.timeInStories.watchTimeLabel'))}
                 </AppText>
               </View>
               {average != null ? (
@@ -259,7 +263,7 @@ export function InsightsShareSheet({
                     style={[styles.statLabel, fitFont(t('insights.share.avgRating'), 10, 12, 0.6, true)]}
                     numberOfLines={1}
                   >
-                    {t('insights.share.avgRating')}
+                    {upper(t('insights.share.avgRating'))}
                   </AppText>
                 </View>
               ) : null}
@@ -356,7 +360,6 @@ const styles = StyleSheet.create({
   kicker: {
     color: colors.textSecondary,
     letterSpacing: 1.8,
-    textTransform: 'uppercase',
   },
   dna: {
     color: colors.accentStrong,
@@ -466,7 +469,6 @@ const styles = StyleSheet.create({
   },
   statLabel: {
     color: colors.textMuted,
-    textTransform: 'uppercase',
     letterSpacing: 1,
     fontSize: 10,
   },

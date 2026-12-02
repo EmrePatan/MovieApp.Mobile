@@ -3,6 +3,8 @@ import { Platform, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/common/AppText';
 import { CatalogImage } from '@/features/details/shared/components/CatalogImage';
+import { getUiFormatLocaleTag } from '@/i18n';
+import { toUpperForLocale } from '@/utils/uppercase';
 import type { SocialFeedItem } from '../types';
 import { resolveExcerptPreview } from '../utils/resolve-excerpt-preview';
 import { SOCIAL_POSTER } from './social-ui-tokens';
@@ -41,7 +43,7 @@ export const SocialSpotlightContent = memo(function SocialSpotlightContent({
         {typeLabel ? (
           <View style={styles.typeChip}>
             <AppText variant="caption" style={styles.typeChipText} numberOfLines={1}>
-              {typeLabel.toUpperCase()}
+              {toUpperForLocale(typeLabel, getUiFormatLocaleTag())}
             </AppText>
           </View>
         ) : null}

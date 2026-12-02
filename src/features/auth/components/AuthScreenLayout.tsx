@@ -13,9 +13,11 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { AuthAtmosphere } from './AuthAtmosphere';
 import { AuthBrandMark } from './AuthBrandMark';
 import { authTypography } from '../auth-typography';
+import { getUiFormatLocaleTag } from '@/i18n';
 import { colors } from '@/theme/colors';
 import { layout } from '@/theme/layout';
 import { spacing } from '@/theme/spacing';
+import { toUpperForLocale } from '@/utils/uppercase';
 
 interface AuthScreenLayoutProps {
   taglineLines: readonly string[];
@@ -124,7 +126,7 @@ export function AuthScreenLayout({
                       style={styles.taglineLine}
                       maxFontSizeMultiplier={1.2}
                     >
-                      {line}
+                      {toUpperForLocale(line, getUiFormatLocaleTag())}
                     </Text>
                   ))}
                 </View>

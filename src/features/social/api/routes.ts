@@ -7,6 +7,7 @@ export const socialProfileActivitiesPath = (userId: string, cursor?: string | nu
   if (cursor) params.set('cursor', cursor);
   return `/api/social/profiles/${userId}/activities?${params.toString()}`;
 };
+export const socialWatchTogetherPostPath = (activityId: string) => `/api/social/watch-together-posts/${activityId}`;
 export const socialSearchPath = (query: string, page = 1, pageSize = 20) =>
   `/api/social/profiles/search?${new URLSearchParams({ q: query, page: String(page), pageSize: String(pageSize) }).toString()}`;
 export const socialFollowersPath = (userId: string, page = 1, pageSize = 20) =>

@@ -2,7 +2,9 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'reac
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAuth } from '@/auth/useAuth';
 import { AppSwitch } from '@/components/common/AppSwitch';
+import { PublicProfileSettingsSection } from '@/features/public-profile/components/PublicProfileSettingsSection';
 import { AppText } from '@/components/common/AppText';
 import { SocialSubscreenHeader } from '@/features/social/components/SocialSubscreenHeader';
 import { SocialUserListRow } from '@/features/social/components/SocialUserListRow';
@@ -18,6 +20,7 @@ import { spacing } from '@/theme/spacing';
 export default function SocialPrivacyScreen() {
   const router = useRouter();
   const { t } = useTranslation();
+  const { user } = useAuth();
   const query = useSocialPrivacy();
   const blockedUsers = useSocialBlockedUsers();
   const unblock = useUnblockSocialUser();
@@ -100,6 +103,8 @@ export default function SocialPrivacyScreen() {
             settings.showReviews,
             (value) => change({ showReviews: value }),
           )}
+
+          <PublicProfileSettingsSection isPrivate={settings.isPrivate} displayName={user?.displayName} />
 
           <AppText style={styles.sectionTitle}>{t('social.blockedUsers')}</AppText>
           {blockedUsers.isLoading ? (

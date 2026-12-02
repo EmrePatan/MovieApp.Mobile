@@ -11,6 +11,7 @@ describe('production Expo universal link config', () => {
     expect(source).toContain('intentFilters');
     expect(source).toContain("pathPrefix: '/movie'");
     expect(source).toContain("pathPrefix: '/tv'");
+    expect(source).toContain("pathPrefix: '/u/'");
     expect(source).toContain('UNIVERSAL_LINK_HOSTS.flatMap');
 
     expect(source).toContain('./config/catalog-share-hosts.js');

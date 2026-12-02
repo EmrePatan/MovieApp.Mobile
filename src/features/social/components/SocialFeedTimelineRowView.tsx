@@ -2,6 +2,8 @@ import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { SocialFeedItem } from '../types';
 import type { SocialFeedTimelineRow } from '../utils/social-feed-presentation';
+import { isPickedTogetherActivity } from '../utils/social-feed-visibility';
+import { PickedTogetherCard } from './PickedTogetherCard';
 import { SocialFeedMoment } from './SocialFeedMoment';
 
 export interface SocialFeedTimelineRowViewProps {
@@ -26,6 +28,19 @@ export const SocialFeedTimelineRowView = memo(function SocialFeedTimelineRowView
   onReportActivity,
 }: SocialFeedTimelineRowViewProps) {
   const { t } = useTranslation();
+
+  if (row.kind === 'activity' && isPickedTogetherActivity(row.item)) {
+    return (
+      <PickedTogetherCard
+        item={row.item}
+        currentUserId={currentUserId}
+        isLiking={isActivityLiking(row.item.id)}
+        onLike={() => onLikeActivity(row.item)}
+        onComments={() => onOpenComments(row.item)}
+        onReport={() => onReportActivity(row.item)}
+      />
+    );
+  }
 
   if (row.kind === 'activity' && row.presentation === 'review') {
     return (
