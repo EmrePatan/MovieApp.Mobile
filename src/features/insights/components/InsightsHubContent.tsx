@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -33,6 +33,9 @@ import { InsightsShareSheet } from './InsightsShareSheet';
 import { InsightsTasteSection } from './InsightsTasteSection';
 import { InsightsTimeInStoriesSection } from './InsightsTimeInStoriesSection';
 import { InsightsYourYearSection } from './InsightsYourYearSection';
+import { YearStoryEntry } from './YearStoryEntry';
+import { YearStorySheet } from './YearStorySheet';
+import { buildYearStoryCards } from '../utils/year-story';
 import { colors } from '@/theme/colors';
 import { glass } from '@/theme/glass';
 import { layout } from '@/theme/layout';
@@ -49,6 +52,7 @@ export function InsightsHubContent() {
   const insightsQuery = useInsightsV3(selectedYear);
   const [shareOpen, setShareOpen] = useState(false);
   const [coverOpen, setCoverOpen] = useState(false);
+  const [storyOpen, setStoryOpen] = useState(false);
   const dnaCover = useDnaCover(insightsQuery.data?.meta.memberSinceUtc);
   const newAchievements = useNewAchievements(
     insightsQuery.data?.achievements,
@@ -148,6 +152,8 @@ export function InsightsHubContent() {
     return null;
   }
 
+  const storyCards = buildYearStoryCards(insights);
+
   const insightsScrollView = (
     <AnimatedScrollView
       ref={scrollRef}
@@ -172,6 +178,9 @@ export function InsightsHubContent() {
         years={selectableYears}
         onSelectYear={setSelectedYear}
       />
+      {storyCards.length > 0 ? (
+        <YearStoryEntry year={activeYear} onPress={() => setStoryOpen(true)} />
+      ) : null}
       <InsightsTasteSection taste={insights.yourTaste} />
       <InsightsTimeInStoriesSection
         timeInStories={insights.timeInStories}
@@ -198,6 +207,14 @@ export function InsightsHubContent() {
         onClose={() => setShareOpen(false)}
         insights={insights}
         year={activeYear}
+        coverPath={dnaCover.coverPath ?? insights.yourEra.oldestTitle?.posterPath ?? null}
+      />
+      <YearStorySheet
+        visible={storyOpen && storyCards.length > 0}
+        onClose={() => setStoryOpen(false)}
+        insights={insights}
+        year={activeYear}
+        cards={storyCards}
         coverPath={dnaCover.coverPath ?? insights.yourEra.oldestTitle?.posterPath ?? null}
       />
       <InsightsDnaCoverSheet

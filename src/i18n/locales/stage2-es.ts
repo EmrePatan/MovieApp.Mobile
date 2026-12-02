@@ -395,9 +395,9 @@ export const stage2Es = {
         accessibility: 'Servicios de streaming',
       },
       pickSomething: {
-        title: 'Elige algo para mí',
-        subtitle: 'Deja que Movie Cave elija tu próximo título',
-        accessibility: 'Elige algo para mí',
+        title: '¿Qué vemos esta noche?',
+        subtitle: 'Elegid juntos o elige por tu cuenta',
+        accessibility: '¿Qué vemos esta noche?',
       },
       aiRecommendations: {
         title: 'Recomendaciones con IA',
@@ -1394,6 +1394,57 @@ export const stage2Es = {
       coverNoPosters: 'Sin pósters para este título',
       coverBack: 'Volver a la búsqueda',
     },
+    story: {
+      entryTitle: 'Tu historia de {{year}}',
+      entrySubtitle: 'Comparte tu año en tarjetas',
+      sheetTitle: 'Historia de {{year}}',
+      cta: 'Compartir esta tarjeta',
+      previous: 'Tarjeta anterior',
+      next: 'Tarjeta siguiente',
+      position: 'Tarjeta {{current}} de {{total}}',
+      shareMessage: 'Mi {{year}} de cine en Movie Cave: {{url}}',
+      moviesLabel_one: 'película',
+      moviesLabel_other: 'películas',
+      episodesLabel_one: 'episodio',
+      episodesLabel_other: 'episodios',
+      activeDaysLabel_one: 'día activo',
+      activeDaysLabel_other: 'días activos',
+      hoursLabel_one: 'hora',
+      hoursLabel_other: 'horas',
+      watches_one: '{{count}} registro',
+      watches_other: '{{count}} registros',
+      cover: {
+        kicker: 'Mi año de cine',
+      },
+      dna: {
+        kicker: 'Mi ADN cinéfilo',
+        scope: 'Según todo lo que he visto',
+      },
+      hours: {
+        kicker: 'Mi {{year}} en horas',
+        estimate: 'Estimado con las duraciones conocidas',
+      },
+      month: {
+        kicker: 'Mi mejor mes de {{year}}',
+      },
+      outlier: {
+        kicker: 'Mi nota más polémica de {{year}}',
+        higher: 'Me gustó más que a la mayoría',
+        lower: 'Me gustó menos que a la mayoría',
+        mine: 'Yo',
+        average: 'Media de TMDB',
+      },
+      summary: {
+        kicker: 'Mi {{year}} en una tarjeta',
+        bestMonth: 'mejor mes',
+      },
+      footnote: {
+        yearOnly_one: '{{count}} registro que solo tiene año no se cuenta.',
+        yearOnly_other: '{{count}} registros que solo tienen año no se cuentan.',
+        unknown_one: '{{count}} registro con fecha desconocida no se cuenta.',
+        unknown_other: '{{count}} registros con fecha desconocida no se cuentan.',
+      },
+    },
     movieDna: {
       kicker: 'Tu ADN cinematográfico',
       defaultTitle: 'Explorador de pantalla',
@@ -1505,7 +1556,7 @@ export const stage2Es = {
       title: 'Tu era',
       subtitle: 'Las décadas que abarca tu historial',
       empty: 'Aún no hay suficientes datos de año de estreno para trazar tus eras.',
-      favoriteDecade: '{{decade}} es tu década más vista',
+      favoriteDecade: 'Tu década más vista: {{decade}}',
       unknownMetadata: '{{count}} títulos vistos carecen de metadatos de año de estreno.',
     },
     records: {
@@ -1585,7 +1636,7 @@ export const stage2Es = {
       },
       decades: {
         older: 'Más antiguos',
-        pattern: '{{decade}}',
+        pattern: 'Años {{year}}',
       },
     },
   },

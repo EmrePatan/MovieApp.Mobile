@@ -1,7 +1,7 @@
 import type { SocialFeedItem } from '../types';
 import { resolveSocialActivityLabelKey } from './social-activity-label';
 import { groupConsecutiveEpisodeActivities } from './group-consecutive-episode-activities';
-import { isSocialFeedSurfaceActivity } from './social-feed-visibility';
+import { isPickedTogetherActivity, isSocialFeedSurfaceActivity } from './social-feed-visibility';
 
 export type SocialFeedTimelineRow =
   | {
@@ -13,6 +13,7 @@ export type SocialFeedTimelineRow =
   | { kind: 'episode-group'; items: SocialFeedItem[]; sortAt: string };
 
 export function isCompactSocialActivity(item: SocialFeedItem): boolean {
+  if (isPickedTogetherActivity(item)) return false;
   const label = resolveSocialActivityLabelKey(item.activityType);
   if (label === 'reviewed' && item.reviewExcerpt?.trim()) return false;
   return true;
@@ -20,7 +21,7 @@ export function isCompactSocialActivity(item: SocialFeedItem): boolean {
 
 /**
  * Review-centric feed:
- * - Only written reviews surface.
+ * - Only written reviews and shared room results surface.
  * - Root comments / nested replies never become their own feed rows
  *   (they only bump commentsCount on the review card).
  */

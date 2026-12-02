@@ -27,6 +27,8 @@ import {
 } from '@/features/social/hooks/useSocialMutations';
 import type { SocialComment } from '@/features/social/types';
 import { buildSocialCommentBody } from '@/features/social/utils/social-comment-media';
+import { PickedTogetherCard } from '@/features/social/components/PickedTogetherCard';
+import { isPickedTogetherActivity } from '@/features/social/utils/social-feed-visibility';
 import { SocialActivityContextStrip } from '@/features/social/components/SocialActivityContextStrip';
 import { SocialCommentContent } from '@/features/social/components/SocialCommentContent';
 import { SocialCommentThreadRow } from '@/features/social/components/SocialCommentThreadRow';
@@ -107,7 +109,7 @@ export default function SocialCommentsScreen() {
   const deleteComment = useDeleteSocialComment(activityId);
   const toggleLike = useToggleSocialCommentLike(activityId);
   const report = useReportSocialContent();
-  const { openCommentReport, reportSheetProps } = useSocialReportReasonSheet(report);
+  const { openActivityReport, openCommentReport, reportSheetProps } = useSocialReportReasonSheet(report);
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
 
   const syncRouteParent = useCallback(
@@ -209,7 +211,11 @@ export default function SocialCommentsScreen() {
           title={screenTitle}
           subtitle={
             activity
-              ? `${activity.displayName} · ${activity.targetTitle || t('social.contentFallback')}`
+              ? `${activity.displayName} · ${
+                isPickedTogetherActivity(activity)
+                  ? t('pickedTogether.kicker')
+                  : activity.targetTitle || t('social.contentFallback')
+              }`
               : undefined
           }
           onBack={handleBack}
@@ -259,7 +265,16 @@ export default function SocialCommentsScreen() {
             onEndReachedThreshold={0.4}
             ListHeaderComponent={
               <View style={styles.listHeader}>
-                {activity ? (
+                {activity && isPickedTogetherActivity(activity) ? (
+                  <View style={styles.sharedRoom}>
+                    <PickedTogetherCard
+                      item={activity}
+                      currentUserId={user?.id}
+                      onReport={() => openActivityReport(activity)}
+                      onGone={() => router.back()}
+                    />
+                  </View>
+                ) : activity ? (
                   <SocialActivityContextStrip activity={activity} onPress={handleOpenCatalog} />
                 ) : null}
                 {activity?.reviewExcerpt?.trim() && !thread ? (
@@ -338,6 +353,8 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs,
     paddingTop: spacing.sm,
   },
+  // The card brings its own side margin; the list already has one.
+  sharedRoom: { marginHorizontal: -layout.screenPaddingHorizontal },
   reviewBody: {
     paddingHorizontal: spacing.xs,
   },

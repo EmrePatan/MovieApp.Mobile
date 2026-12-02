@@ -30,6 +30,7 @@ import {
   socialProfileWatchlistItemsPath,
   socialProfileWatchlistsPath,
   socialSearchPath,
+  socialWatchTogetherPostPath,
 } from './routes';
 import type { WatchlistItemsResponse, WatchlistSummaryResponse } from '@/features/watchlists/types';
 import type {
@@ -64,6 +65,14 @@ export function getSocialProfileWatchlistItems(userId: string, watchlistId: stri
 
 export function getSocialUserActivities(userId: string, cursor?: string | null, pageSize = 20, signal?: AbortSignal) {
   return api.get<SocialFeedPage>(socialProfileActivitiesPath(userId, cursor, pageSize), { signal });
+}
+
+export function deleteWatchTogetherPost(activityId: string) {
+  return api.delete<void>(socialWatchTogetherPostPath(activityId));
+}
+
+export function removeMyWatchTogetherName(activityId: string) {
+  return api.delete<void>(`${socialWatchTogetherPostPath(activityId)}/my-name`);
 }
 
 export function searchSocialUsers(query: string, page = 1, pageSize = 20, signal?: AbortSignal) {

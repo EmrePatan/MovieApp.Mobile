@@ -18,6 +18,8 @@ export function socialNotificationText(type: string, t: TFunction): string {
       return t('social.notificationCommentLike');
     case 'DirectMessage':
       return t('social.notificationDirectMessage');
+    case 'PickedTogetherNamed':
+      return t('pickedTogether.notification');
     default:
       return t('social.notificationGeneric');
   }
