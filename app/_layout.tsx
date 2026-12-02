@@ -65,6 +65,7 @@ function RootNavigator() {
         <Stack.Screen name="index" />
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="public-watchlist/[token]" />
+        <Stack.Screen name="u/[handle]" />
         <Stack.Screen name="watch/[token]" />
         <Stack.Screen
           name="(tabs)"

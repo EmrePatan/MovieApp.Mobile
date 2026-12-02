@@ -74,6 +74,11 @@ const config: ExpoConfig = {
           {
             scheme: 'https',
             host,
+            pathPrefix: '/u/',
+          },
+          {
+            scheme: 'https',
+            host,
             // The trailing slash keeps this apart from /watchlist.
             pathPrefix: '/watch/',
           },

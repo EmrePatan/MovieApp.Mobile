@@ -6,6 +6,7 @@ import { es } from './locales/es';
 import { fr } from './locales/fr';
 import { it } from './locales/it';
 import { libraryImportStrings } from './locales/library-import';
+import { publicProfileStrings } from './locales/public-profile';
 import { watchTogetherStrings } from './locales/watch-together';
 import { pickedTogetherStrings } from './locales/picked-together';
 import { pt } from './locales/pt';
@@ -20,13 +21,13 @@ export async function ensureI18nInitialized(language: UiLanguage = 'en'): Promis
   if (!initialized) {
     await i18n.use(initReactI18next).init({
       resources: {
-        en: { translation: { ...en, libraryImport: libraryImportStrings.en, watchTogether: watchTogetherStrings.en, pickedTogether: pickedTogetherStrings.en } },
-        tr: { translation: { ...tr, libraryImport: libraryImportStrings.tr, watchTogether: watchTogetherStrings.tr, pickedTogether: pickedTogetherStrings.tr } },
-        es: { translation: { ...es, libraryImport: libraryImportStrings.es, watchTogether: watchTogetherStrings.es, pickedTogether: pickedTogetherStrings.es } },
-        de: { translation: { ...de, libraryImport: libraryImportStrings.de, watchTogether: watchTogetherStrings.de, pickedTogether: pickedTogetherStrings.de } },
-        fr: { translation: { ...fr, libraryImport: libraryImportStrings.fr, watchTogether: watchTogetherStrings.fr, pickedTogether: pickedTogetherStrings.fr } },
-        it: { translation: { ...it, libraryImport: libraryImportStrings.it, watchTogether: watchTogetherStrings.it, pickedTogether: pickedTogetherStrings.it } },
-        pt: { translation: { ...pt, libraryImport: libraryImportStrings.pt, watchTogether: watchTogetherStrings.pt, pickedTogether: pickedTogetherStrings.pt } },
+        en: { translation: { ...en, libraryImport: libraryImportStrings.en, watchTogether: watchTogetherStrings.en, pickedTogether: pickedTogetherStrings.en, publicProfile: publicProfileStrings.en } },
+        tr: { translation: { ...tr, libraryImport: libraryImportStrings.tr, watchTogether: watchTogetherStrings.tr, pickedTogether: pickedTogetherStrings.tr, publicProfile: publicProfileStrings.tr } },
+        es: { translation: { ...es, libraryImport: libraryImportStrings.es, watchTogether: watchTogetherStrings.es, pickedTogether: pickedTogetherStrings.es, publicProfile: publicProfileStrings.es } },
+        de: { translation: { ...de, libraryImport: libraryImportStrings.de, watchTogether: watchTogetherStrings.de, pickedTogether: pickedTogetherStrings.de, publicProfile: publicProfileStrings.de } },
+        fr: { translation: { ...fr, libraryImport: libraryImportStrings.fr, watchTogether: watchTogetherStrings.fr, pickedTogether: pickedTogetherStrings.fr, publicProfile: publicProfileStrings.fr } },
+        it: { translation: { ...it, libraryImport: libraryImportStrings.it, watchTogether: watchTogetherStrings.it, pickedTogether: pickedTogetherStrings.it, publicProfile: publicProfileStrings.it } },
+        pt: { translation: { ...pt, libraryImport: libraryImportStrings.pt, watchTogether: watchTogetherStrings.pt, pickedTogether: pickedTogetherStrings.pt, publicProfile: publicProfileStrings.pt } },
       },
       lng: language,
       fallbackLng: 'en',
