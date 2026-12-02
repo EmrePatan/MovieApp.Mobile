@@ -6,7 +6,6 @@ import { useRouter } from 'expo-router';
 import { openCatalogDetailFromTab } from '@/features/details/shared/navigation/open-catalog-detail-from-tab';
 import { useQueryClient } from '@tanstack/react-query';
 import { useExplorePreview } from '@/features/discovery/hooks/useExplorePreview';
-import { createAdvancedDiscoverHref } from '@/features/discovery/utils/advanced-discover-params';
 import { createDiscoverHref } from '@/features/discovery/utils/discover-params';
 import { selectTitleListItems } from '@/features/discovery/utils/select-title-list-items';
 import { openLibraryStackScreen } from '@/features/library/navigation/library-stack-navigation';
@@ -47,10 +46,6 @@ export function DiscoverHubContent() {
     [queryClient, router],
   );
 
-  const openAdvancedDiscover = useCallback(() => {
-    router.push(createAdvancedDiscoverHref());
-  }, [router]);
-
   const openBrowse = useCallback(
     (mode: DiscoveryBrowseMode) => {
       openLibraryStackScreen(router, createDiscoverHref({ mode, type: 'all' }), '/(tabs)/discover');
@@ -60,6 +55,10 @@ export function DiscoverHubContent() {
 
   const openPickSomething = useCallback(() => {
     router.push('/pick-something');
+  }, [router]);
+
+  const openDailyGuess = useCallback(() => {
+    router.push('/daily-guess');
   }, [router]);
 
   const openAiRecommendations = useCallback(() => {
@@ -99,15 +98,6 @@ export function DiscoverHubContent() {
     >
       <View style={styles.featureSection}>
         <DiscoverFeatureEntry
-          title={t('discover.hub.advancedDiscover.title')}
-          subtitle={t('discover.hub.advancedDiscover.subtitle')}
-          icon="options-outline"
-          onPress={openAdvancedDiscover}
-          accessibilityLabel={t('discover.hub.advancedDiscover.accessibility')}
-          backgroundSource={discoverFeatureBackgrounds.advancedDiscover}
-          backgroundTestID="discover-feature-backdrop-advanced"
-        />
-        <DiscoverFeatureEntry
           title={t('discover.hub.pickSomething.title')}
           subtitle={t('discover.hub.pickSomething.subtitle')}
           icon="shuffle-outline"
@@ -115,6 +105,15 @@ export function DiscoverHubContent() {
           accessibilityLabel={t('discover.hub.pickSomething.accessibility')}
           backgroundSource={discoverFeatureBackgrounds.pickSomething}
           backgroundTestID="discover-feature-backdrop-pick"
+        />
+        <DiscoverFeatureEntry
+          title={t('dailyGuess.hubTitle')}
+          subtitle={t('dailyGuess.hubSubtitle')}
+          icon="help-circle-outline"
+          onPress={openDailyGuess}
+          accessibilityLabel={t('dailyGuess.hubAccessibility')}
+          backgroundSource={discoverFeatureBackgrounds.pickSomething}
+          backgroundTestID="discover-feature-backdrop-daily-guess"
         />
         {config.features.aiRecommendations ? (
           <DiscoverFeatureEntry

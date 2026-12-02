@@ -1,5 +1,6 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import { dailyGuessStrings } from './locales/daily-guess';
 import { de } from './locales/de';
 import { en } from './locales/en';
 import { es } from './locales/es';
@@ -18,8 +19,8 @@ export async function ensureI18nInitialized(language: UiLanguage = 'en'): Promis
   if (!initialized) {
     await i18n.use(initReactI18next).init({
       resources: {
-        en: { translation: { ...en, libraryImport: libraryImportStrings.en } },
-        tr: { translation: { ...tr, libraryImport: libraryImportStrings.tr } },
+        en: { translation: { ...en, libraryImport: libraryImportStrings.en, dailyGuess: dailyGuessStrings.en } },
+        tr: { translation: { ...tr, libraryImport: libraryImportStrings.tr, dailyGuess: dailyGuessStrings.tr } },
         es: { translation: { ...es, libraryImport: libraryImportStrings.es } },
         de: { translation: { ...de, libraryImport: libraryImportStrings.de } },
         fr: { translation: { ...fr, libraryImport: libraryImportStrings.fr } },

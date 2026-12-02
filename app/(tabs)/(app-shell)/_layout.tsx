@@ -48,6 +48,7 @@ export default function AppShellLayout() {
       <Stack.Screen name="notifications" />
       <Stack.Screen name="messages" />
       <Stack.Screen name="pick-something" />
+      <Stack.Screen name="daily-guess" />
       <Stack.Screen name="ai-recommendations" />
       <Stack.Screen name="movie" options={ratedDetailStackScreenOptions} />
       <Stack.Screen name="tv" options={ratedDetailStackScreenOptions} />
