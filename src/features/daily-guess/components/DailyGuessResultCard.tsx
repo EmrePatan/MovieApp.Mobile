@@ -52,6 +52,7 @@ export function DailyGuessResultCard({ state, stats, onNewDay }: Props) {
       score: getShareScore(state),
       max: state.maxGuesses,
     }),
+    challenge: t(won ? 'dailyGuess.shareChallengeWon' : 'dailyGuess.shareChallengeLost'),
     url: shareLink,
   });
   const posterUri = resolveImageUri(state.answer?.posterPath);

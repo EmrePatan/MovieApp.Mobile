@@ -31,8 +31,8 @@ interface Props {
 }
 
 /**
- * A poster-sized result card. It carries the score and the coloured squares but never the film's
- * title or artwork, so it is safe to post. The visible view is captured to a PNG for the share sheet;
+ * A poster-sized result card. It carries the score, the coloured squares and a challenge to friends,
+ * but never the film's title or artwork, so it is safe to post. The visible view is captured to a PNG for the share sheet;
  * if the capture modules are missing (older dev client) the text result is shared instead.
  */
 export function DailyGuessShareSheet({ visible, onClose, state, stats, shareText, linkLabel }: Props) {
@@ -128,7 +128,7 @@ export function DailyGuessShareSheet({ visible, onClose, state, stats, shareText
               })}
             </View>
             <AppText variant="bodySmall" style={styles.headline}>
-              {won ? t('dailyGuess.won') : t('dailyGuess.lost')}
+              {won ? t('dailyGuess.shareChallengeWon') : t('dailyGuess.shareChallengeLost')}
             </AppText>
           </View>
 

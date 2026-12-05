@@ -1,5 +1,6 @@
 import {
   getDailyGuess,
+  linkDailyGuessAccount,
   searchDailyGuessFilms,
   skipDailyGuess,
   submitDailyGuess,
@@ -49,6 +50,16 @@ describe('daily guess api', () => {
       { date: '2026-12-02' },
       { authenticated: false, headers: { 'X-Daily-Player': KEY }, signal: undefined },
     );
+  });
+
+  it('claims the results for the account with a session, and a stale session does not sign the player out', async () => {
+    await linkDailyGuessAccount(KEY);
+
+    expect(api.post).toHaveBeenCalledWith('/api/daily-guess/link', undefined, {
+      headers: { 'X-Daily-Player': KEY },
+      suppressUnauthorizedHandler: true,
+      signal: undefined,
+    });
   });
 
   it('encodes the search text and unwraps the list', async () => {

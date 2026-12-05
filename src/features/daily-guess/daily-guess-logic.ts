@@ -52,7 +52,7 @@ export function formatCountdown(totalSeconds: number): string {
  */
 export function buildShareText(
   state: DailyGuessState,
-  parts: { headline: string; url: string },
+  parts: { headline: string; challenge?: string; url: string },
 ): string {
   let squares = '';
   for (let index = 0; index < state.maxGuesses; index += 1) {
@@ -60,7 +60,7 @@ export function buildShareText(
     squares += entry ? SQUARES[entry.result] : SQUARES.unused;
   }
 
-  return `${parts.headline}\n${squares}\n${parts.url}`;
+  return [parts.headline, squares, parts.challenge, parts.url].filter(Boolean).join('\n');
 }
 
 /** The number of guesses it took, or X when the film was not found. */

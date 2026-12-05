@@ -21,6 +21,19 @@ export function skipDailyGuess(date: string, playerKey: string) {
   return api.post<DailyGuessState>(`${BASE_PATH}/skip`, { date }, options(playerKey));
 }
 
+/**
+ * Counts this device's puzzle results toward the signed-in account (achievements, streaks).
+ * Safe to repeat: the server never moves a result that is already claimed. Quiet by design: a stale
+ * session here must not sign the player out, the next normal request will handle that.
+ */
+export function linkDailyGuessAccount(playerKey: string, signal?: AbortSignal) {
+  return api.post<{ linked: number }>('/api/daily-guess/link', undefined, {
+    headers: { [PLAYER_HEADER]: playerKey },
+    suppressUnauthorizedHandler: true,
+    signal,
+  });
+}
+
 export async function searchDailyGuessFilms(
   query: string,
   playerKey: string,

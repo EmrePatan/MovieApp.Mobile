@@ -30,6 +30,7 @@ import { InsightsLoadingSkeleton } from './InsightsLoadingSkeleton';
 import { InsightsMovieDnaHero } from './InsightsMovieDnaHero';
 import { InsightsRatingsSection } from './InsightsRatingsSection';
 import { InsightsShareSheet } from './InsightsShareSheet';
+import { InsightsStreaksSection } from './InsightsStreaksSection';
 import { InsightsTasteSection } from './InsightsTasteSection';
 import { InsightsTimeInStoriesSection } from './InsightsTimeInStoriesSection';
 import { InsightsYourYearSection } from './InsightsYourYearSection';
@@ -189,6 +190,7 @@ export function InsightsHubContent() {
       />
       <InsightsRatingsSection ratings={insights.yourRatings} />
       <InsightsErasSection era={insights.yourEra} />
+      {insights.streaks ? <InsightsStreaksSection streaks={insights.streaks} /> : null}
       <AchievementsShowcase achievements={insights.achievements} />
       <InsightsAchievementCelebration
         achievements={newAchievements.fresh}

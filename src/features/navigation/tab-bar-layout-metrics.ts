@@ -29,7 +29,7 @@ export const TAB_BAR_ROW_HEIGHT =
   TAB_BAR_ICON_SIZE + TAB_BAR_LABEL_GAP + TAB_BAR_LABEL_LINE_HEIGHT;
 
 /** Horizontal inset of the tab row inside the dock — keeps edge tabs off the curve. */
-export const TAB_BAR_ROW_PADDING_H = 2;
+export const TAB_BAR_ROW_PADDING_H = 3;
 
 /**
  * Horizontal inset inside each tab pill.
@@ -37,8 +37,14 @@ export const TAB_BAR_ROW_PADDING_H = 2;
  */
 export const TAB_BAR_CONTENT_INSET_H = 1;
 
-/** Soft rounded-rect active highlight. */
-export const TAB_BAR_ACTIVE_RADIUS = 14;
+/**
+ * Active highlight grows this far above and below the icon + label stack, so the text never touches
+ * the pill edge and the pill keeps an even gap to the glass capsule around it.
+ */
+export const TAB_BAR_ACTIVE_VERTICAL_BLEED = 3;
+
+/** Pill-shaped active highlight, concentric with the dock capsule (the pill is 49pt tall). */
+export const TAB_BAR_ACTIVE_RADIUS = 24;
 
 /** Dock top corner radius — slightly softer on Android gesture bars. */
 export const TAB_BAR_DOCK_TOP_RADIUS = Platform.select({ ios: 22, android: 18, default: 20 })!;
@@ -101,6 +107,7 @@ export interface TabBarLayoutMetrics {
   safeAreaBottomInset: number;
   dockTopRadius: number;
   activeRadius: number;
+  activeVerticalBleed: number;
   rowPaddingHorizontal: number;
   contentInsetHorizontal: number;
   iconSize: number;
@@ -124,6 +131,7 @@ export function resolveTabBarLayoutMetrics(insets: EdgeInsets): TabBarLayoutMetr
     safeAreaBottomInset: insets.bottom,
     dockTopRadius: TAB_BAR_DOCK_TOP_RADIUS,
     activeRadius: TAB_BAR_ACTIVE_RADIUS,
+    activeVerticalBleed: TAB_BAR_ACTIVE_VERTICAL_BLEED,
     rowPaddingHorizontal: TAB_BAR_ROW_PADDING_H,
     contentInsetHorizontal: TAB_BAR_CONTENT_INSET_H,
     iconSize: TAB_BAR_ICON_SIZE,
