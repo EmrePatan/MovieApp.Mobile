@@ -5,8 +5,10 @@ import {
   StyleProp,
   StyleSheet,
   Text,
+  View,
   ViewStyle,
 } from 'react-native';
+import type { Ref } from 'react';
 import { GlassSurface } from '@/components/common/GlassSurface';
 import { colors } from '@/theme/colors';
 import { borderRadius, spacing } from '@/theme/spacing';
@@ -20,6 +22,8 @@ interface AppButtonProps extends Omit<PressableProps, 'children' | 'style'> {
   variant?: ButtonVariant;
   loading?: boolean;
   style?: StyleProp<ViewStyle>;
+  /** Passed through to the Pressable (React 19 ref-as-prop), e.g. to move keyboard focus. */
+  ref?: Ref<View>;
 }
 
 export function AppButton({

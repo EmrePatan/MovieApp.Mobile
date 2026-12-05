@@ -7,6 +7,7 @@ const stage1Pt = {
     tryAgain: 'Tentar novamente',
     somethingWentWrong: 'Algo deu errado',
     cancel: 'Cancelar',
+    ok: 'OK',
     save: 'Salvar',
     saveChanges: 'Salvar alterações',
     continue: 'Continuar',
