@@ -15,6 +15,7 @@ import type { SocialNotificationItem } from '@/features/social/types';
 import { openSocialProfile } from '@/features/social/navigation/open-social-profile';
 import { shouldRequestNextInfinitePage } from '@/utils/should-request-next-infinite-page';
 import { socialNotificationText } from '../utils/social-notification-copy';
+import { buildSharedWatchlistRoute } from '../utils/shared-watchlist-route';
 import {
   groupSocialNotifications,
   type SocialNotificationGroup,
@@ -72,6 +73,11 @@ export function SocialNotificationsPane({
         router.push('/(tabs)/(app-shell)/social-requests');
         return;
       }
+      const watchlistRoute = buildSharedWatchlistRoute(item.notificationType, item.watchlistId);
+      if (watchlistRoute) {
+        router.push(watchlistRoute);
+        return;
+      }
       if (item.actorId) {
         openSocialProfile(router, item.actorId);
       }
@@ -98,9 +104,8 @@ export function SocialNotificationsPane({
     ({ item: group }: { item: SocialNotificationGroup }) => {
       const item = group.lead;
       const relativeTime = formatNotificationRelativeTime(item.createdAt);
-      const meta = relativeTime
-        ? `${socialNotificationText(item.notificationType, t)} · ${relativeTime}`
-        : socialNotificationText(item.notificationType, t);
+      const text = socialNotificationText(item.notificationType, t, item.watchlistName);
+      const meta = relativeTime ? `${text} · ${relativeTime}` : text;
       const displayName =
         group.otherActorCount > 0
           ? `${item.displayName} ${t('extras.notificationOthers', { count: group.otherActorCount })}`

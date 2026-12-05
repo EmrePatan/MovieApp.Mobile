@@ -19,6 +19,19 @@ describe('watchlist share deep links', () => {
       resolveWatchlistShareDeepLinkRouterPath(`https://moviecaveapp.com/watchlist/${TOKEN}`),
     ).toBe(buildWatchlistShareRouterPath(TOKEN));
   });
+
+  it('leaves a list id path alone so it opens the private list, not the public share page', () => {
+    const listId = '3f2a9c1e-7b4d-4e8a-9c2f-1a2b3c4d5e6f';
+    expect(parseWatchlistShareDeepLink(`/watchlist/${listId}`)).toBeNull();
+    expect(parseWatchlistShareDeepLink(`https://moviecaveapp.com/watchlist/${listId}`)).toBeNull();
+    expect(resolveWatchlistShareDeepLinkRouterPath(`moviecave:///watchlist/${listId.toUpperCase()}`)).toBeNull();
+  });
+
+  it('still parses a real 43-char base64url share token', () => {
+    const token = 'Ab3_-xYz0123456789abcdefghijklmnopqrstuvwxy';
+    expect(token).toHaveLength(43);
+    expect(parseWatchlistShareDeepLink(`/watchlist/${token}`)).toBe(token);
+  });
 });
 
 describe('watchlist share message', () => {

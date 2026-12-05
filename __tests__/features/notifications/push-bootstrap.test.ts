@@ -268,6 +268,18 @@ describe('notification push bootstrap', () => {
     expect(buildSocialPushRoute({ notificationType: 'NewFollower' })).toBeNull();
   });
 
+  it('routes shared-list pushes to the invitations screen or the list', () => {
+    expect(
+      buildSocialPushRoute({ notificationType: 'WatchlistInvite', actorId: 'actor-1', watchlistId: 'list-1' }),
+    ).toBe('/(tabs)/(app-shell)/watchlist/invitations');
+    expect(
+      buildSocialPushRoute({ notificationType: 'WatchlistItemAdded', actorId: 'actor-1', watchlistId: 'list-1' }),
+    ).toBe('/(tabs)/(app-shell)/watchlist/list-1');
+    expect(
+      buildSocialPushRoute({ notificationType: 'WatchlistInviteAccepted', actorId: 'actor-1', watchlistId: ' ' }),
+    ).toBe('/(tabs)/(app-shell)/social-profile/actor-1');
+  });
+
   it('does not navigate when mark read fails', async () => {
     mockMarkNotificationRead.mockRejectedValueOnce(new Error('not found'));
     const navigate = jest.fn();

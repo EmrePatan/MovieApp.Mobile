@@ -18,6 +18,10 @@ import { useDeleteWatchlistMutation, useRemoveWatchlistItemMutation } from '@/fe
 import { useStableFetchedItems } from '../hooks/useStableFetchedItems';
 import { useWatchlistItems } from '@/features/watchlists/hooks/useWatchlistItems';
 import { useWatchlists } from '@/features/watchlists/hooks/useWatchlists';
+import { useRemoveWatchlistMember } from '@/features/watchlists/hooks/useSharedWatchlist';
+import { WatchlistItemAdderBadge } from '@/features/watchlists/components/WatchlistItemAdderBadge';
+import type { WatchlistItemAdder } from '@/features/watchlists/types';
+import { returnFromLibraryStackScreen } from '../navigation/library-stack-navigation';
 import { flattenWatchlistPages } from '@/features/watchlists/utils/library-items';
 import { shouldRequestNextInfinitePage } from '@/utils/should-request-next-infinite-page';
 import type { CatalogMediaFilter, LibrarySortOption } from '../types';
@@ -50,7 +54,7 @@ export function LibraryWatchlistDetailContent({
 }: LibraryWatchlistDetailContentProps) {
   const { t } = useTranslation();
   const router = useRouter();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const watchlistShare = useWatchlistShareActions(watchlistId, isAuthenticated);
   const { width } = useWindowDimensions();
   const [typeFilter, setTypeFilter] = useState<CatalogMediaFilter>('all');
@@ -59,6 +63,7 @@ export function LibraryWatchlistDetailContent({
   const itemsQuery = useWatchlistItems(watchlistId, { mediaType: typeFilter, sort });
   const deleteWatchlist = useDeleteWatchlistMutation();
   const removeItem = useRemoveWatchlistItemMutation(watchlistId);
+  const removeMember = useRemoveWatchlistMember(watchlistId);
   const [removingItemKey, setRemovingItemKey] = useState<string | null>(null);
   const [renameModalVisible, setRenameModalVisible] = useState(false);
   const [optionsSheetVisible, setOptionsSheetVisible] = useState(false);
@@ -71,11 +76,35 @@ export function LibraryWatchlistDetailContent({
     [watchlistId, watchlistsQuery.data],
   );
 
+  // Lists from older servers have no role: they are always the user's own.
+  const isOwner = watchlist?.role !== 'member';
+  const memberCount = watchlist?.memberCount ?? 0;
+  const isShared = !isOwner || memberCount > 0;
+  const sharedSubtitle = useMemo(() => {
+    if (!watchlist || !isShared) {
+      return undefined;
+    }
+
+    const people = t('sharedWatchlists.peopleCount', { count: memberCount + 1 });
+    return !isOwner && watchlist.owner
+      ? `${t('sharedWatchlists.sharedBy', { name: watchlist.owner.displayName })} · ${people}`
+      : people;
+  }, [isOwner, isShared, memberCount, t, watchlist]);
+
   const items = useMemo(
     () => flattenWatchlistPages(itemsQuery.data?.pages ?? []),
     [itemsQuery.data?.pages],
   );
   const stableItems = useStableFetchedItems(items, itemsQuery.isFetching, watchlistId);
+  const addersByKey = useMemo(() => {
+    const map = new Map<string, WatchlistItemAdder>();
+    for (const item of stableItems) {
+      if (item.addedBy) {
+        map.set(`${item.type}-${item.id}`, item.addedBy);
+      }
+    }
+    return map;
+  }, [stableItems]);
 
   const gridItems = useMemo(
     () => stableItems.map(mapWatchlistItemToLibraryGridItem),
@@ -108,6 +137,26 @@ export function LibraryWatchlistDetailContent({
 
     setOptionsSheetVisible(true);
   }, [watchlist]);
+
+  const handlePeople = useCallback(() => {
+    setOptionsSheetVisible(false);
+    router.push(`/watchlist/members/${watchlistId}`);
+  }, [router, watchlistId]);
+
+  const handleLeave = useCallback(() => {
+    const viewerId = user?.id;
+    if (!watchlist || !viewerId) {
+      return;
+    }
+
+    // Confirmed inside the options sheet.
+    removeMember.mutate(viewerId, {
+      onSuccess: () => {
+        setOptionsSheetVisible(false);
+        returnFromLibraryStackScreen(router);
+      },
+    });
+  }, [removeMember, router, user?.id, watchlist]);
 
   const handleShareFromMenu = useCallback(() => {
     setOptionsSheetVisible(false);
@@ -150,19 +199,34 @@ export function LibraryWatchlistDetailContent({
   }, [itemsQuery]);
 
   const renderItem = useCallback(
-    ({ item }: { item: GridLibraryItem }) => (
-      <LibraryGridCard
-        item={item}
-        category="watchlist"
-        width={itemWidth}
-        height={itemHeight}
-        isRemoving={removingItemKey === getLibraryGridItemKey(item)}
-        removeAccessibilityLabel={t('library.watchlistDetail.removeFromThisList')}
-        onPress={handleItemPress}
-        onRemove={handleRemoveItem}
-      />
-    ),
-    [handleItemPress, handleRemoveItem, itemHeight, itemWidth, removingItemKey],
+    ({ item }: { item: GridLibraryItem }) => {
+      const card = (
+        <LibraryGridCard
+          item={item}
+          category="watchlist"
+          width={itemWidth}
+          height={itemHeight}
+          isRemoving={removingItemKey === getLibraryGridItemKey(item)}
+          removeAccessibilityLabel={t('library.watchlistDetail.removeFromThisList')}
+          onPress={handleItemPress}
+          onRemove={handleRemoveItem}
+        />
+      );
+      const adder = isShared ? addersByKey.get(`${item.type}-${item.id}`) : undefined;
+      if (!adder) {
+        return card;
+      }
+
+      return (
+        <View style={{ width: itemWidth }}>
+          {card}
+          <View style={[styles.adderLayer, { height: itemHeight }]} pointerEvents="none">
+            <WatchlistItemAdderBadge adder={adder} />
+          </View>
+        </View>
+      );
+    },
+    [addersByKey, handleItemPress, handleRemoveItem, isShared, itemHeight, itemWidth, removingItemKey, t],
   );
 
   const listControls = (
@@ -178,6 +242,7 @@ export function LibraryWatchlistDetailContent({
   const listHeader = (
     <LibraryWatchlistDetailHeader
       title={watchlist?.name ?? t('library.watchlistDetail.defaultTitle')}
+      subtitle={sharedSubtitle}
       description={watchlist?.description}
       onOverflowPress={watchlist ? handleOverflowPress : undefined}
     >
@@ -195,6 +260,10 @@ export function LibraryWatchlistDetailContent({
         onShare={isAuthenticated ? handleShareFromMenu : undefined}
         onRename={() => setRenameModalVisible(true)}
         onConfirmDelete={handleDeleteWatchlist}
+        isOwner={isOwner}
+        onPeople={isAuthenticated ? handlePeople : undefined}
+        onLeave={isOwner ? undefined : handleLeave}
+        leaveLoading={removeMember.isPending}
       />
       <RenameWatchlistModal
         visible={renameModalVisible}
@@ -308,6 +377,12 @@ const styles = StyleSheet.create({
   },
   row: {
     gap: GRID_GAP,
+  },
+  adderLayer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
   },
   centered: {
     flex: 1,

@@ -1781,6 +1781,7 @@ export const stage2En = {
     sheetSubtitle: 'Anyone with the link can view this list.',
     shareLink: 'Share link',
     createNewLink: 'Create new link',
+    linkCopied: 'Link copied.',
     disableSharing: 'Stop sharing',
     errorTitle: 'Could not share',
     errorMessage: 'Could not create a share link. Please try again.',

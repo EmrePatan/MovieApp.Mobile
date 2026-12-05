@@ -70,7 +70,7 @@ describe('watchlists api client', () => {
   it('loads watchlists', async () => {
     (api.get as jest.Mock).mockResolvedValue([]);
     await getWatchlists();
-    expect(api.get).toHaveBeenCalledWith('/api/watchlists', { signal: undefined });
+    expect(api.get).toHaveBeenCalledWith('/api/watchlists?includeShared=true', { signal: undefined });
   });
 
   it('creates a watchlist', async () => {

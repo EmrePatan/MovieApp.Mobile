@@ -1801,6 +1801,7 @@ export const stage2Es = {
     sheetSubtitle: 'Cualquiera con el enlace puede ver esta lista.',
     shareLink: 'Compartir enlace',
     createNewLink: 'Crear nuevo enlace',
+    linkCopied: 'Enlace copiado.',
     disableSharing: 'Dejar de compartir',
     errorTitle: 'No se pudo compartir',
     errorMessage: 'No se pudo crear el enlace. Inténtalo de nuevo.',

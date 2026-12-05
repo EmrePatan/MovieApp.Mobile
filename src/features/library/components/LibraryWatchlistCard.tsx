@@ -26,14 +26,23 @@ export const LibraryWatchlistCard = memo(function LibraryWatchlistCard({
     count: watchlist.itemCount,
   });
   const coverPosterPaths = watchlist.coverPosterPaths ?? EMPTY_COVER_POSTERS;
+  // Older servers send no role: those lists are always the user's own and unshared.
+  const isMember = watchlist.role === 'member';
+  const memberCount = watchlist.memberCount ?? 0;
+  const sharedLabel = isMember && watchlist.owner
+    ? t('sharedWatchlists.sharedBy', { name: watchlist.owner.displayName })
+    : memberCount > 0
+      ? t('sharedWatchlists.peopleCount', { count: memberCount + 1 })
+      : null;
+  const countLine = sharedLabel ? `${sharedLabel} · ${itemCountLabel}` : itemCountLabel;
 
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={
         watchlist.description
-          ? `${watchlist.name}, ${watchlist.description}, ${itemCountLabel}`
-          : `${watchlist.name}, ${itemCountLabel}`
+          ? `${watchlist.name}, ${watchlist.description}, ${countLine}`
+          : `${watchlist.name}, ${countLine}`
       }
       onPress={() => onPress(watchlist.id)}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
@@ -54,9 +63,14 @@ export const LibraryWatchlistCard = memo(function LibraryWatchlistCard({
             {watchlist.description}
           </AppText>
         ) : null}
-        <AppText variant="caption" muted>
-          {itemCountLabel}
-        </AppText>
+        <View style={styles.countRow}>
+          {sharedLabel ? (
+            <Ionicons name="people" size={12} color={colors.libraryWatchlist} testID="watchlist-card-shared-icon" />
+          ) : null}
+          <AppText variant="caption" muted numberOfLines={1} style={styles.countText}>
+            {countLine}
+          </AppText>
+        </View>
       </View>
       <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
     </Pressable>
@@ -94,5 +108,13 @@ const styles = StyleSheet.create({
   },
   title: {
     fontWeight: '600',
+  },
+  countRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  countText: {
+    flexShrink: 1,
   },
 });

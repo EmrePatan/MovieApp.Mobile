@@ -1801,6 +1801,7 @@ export const stage2De = {
     sheetSubtitle: 'Jede Person mit dem Link kann diese Liste ansehen.',
     shareLink: 'Link teilen',
     createNewLink: 'Neuen Link erstellen',
+    linkCopied: 'Link kopiert.',
     disableSharing: 'Freigabe beenden',
     errorTitle: 'Teilen fehlgeschlagen',
     errorMessage: 'Freigabelink konnte nicht erstellt werden. Bitte versuche es erneut.',

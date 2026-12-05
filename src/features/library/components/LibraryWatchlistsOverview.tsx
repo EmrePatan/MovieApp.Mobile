@@ -14,6 +14,7 @@ import { AppText } from '@/components/common/AppText';
 import { ErrorView } from '@/components/common/ErrorView';
 import { CreateWatchlistModal } from '@/features/watchlists/components/CreateWatchlistModal';
 import { useWatchlists } from '@/features/watchlists/hooks/useWatchlists';
+import { useWatchlistInvitations } from '@/features/watchlists/hooks/useSharedWatchlist';
 import type { WatchlistSummaryResponse } from '@/features/watchlists/types';
 import { LibraryEmptyState } from './LibraryEmptyState';
 import { LibraryLoadingState } from './LibraryLoadingState';
@@ -43,6 +44,7 @@ export function LibraryWatchlistsOverview({
   const { t } = useTranslation();
   const router = useRouter();
   const watchlistsQuery = useWatchlists();
+  const invitationCount = useWatchlistInvitations().data?.length ?? 0;
   const [createModalVisible, setCreateModalVisible] = useState(false);
   const fallbackListRef = useRef<FlatList>(null);
   const effectiveListRef = listRef ?? fallbackListRef;
@@ -100,6 +102,35 @@ export function LibraryWatchlistsOverview({
     </Pressable>
   );
 
+  const invitationsRow =
+    invitationCount > 0 ? (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${t('sharedWatchlists.invitationsTitle')}, ${invitationCount}`}
+        onPress={() => router.push('/(tabs)/(app-shell)/watchlist/invitations')}
+        style={({ pressed }) => [styles.invitationsRow, pressed && styles.newListPressed]}
+        testID="library-watchlist-invitations-row"
+      >
+        <Ionicons name="mail-unread-outline" size={18} color={colors.libraryWatchlist} />
+        <AppText variant="body" style={styles.invitationsLabel}>
+          {t('sharedWatchlists.invitationsTitle')}
+        </AppText>
+        <View style={styles.invitationsBadge}>
+          <AppText variant="caption" style={styles.invitationsBadgeLabel}>
+            {invitationCount}
+          </AppText>
+        </View>
+        <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+      </Pressable>
+    ) : null;
+  const listHeader =
+    header || invitationsRow ? (
+      <View style={styles.headerStack}>
+        {header}
+        {invitationsRow}
+      </View>
+    ) : null;
+
   const createModal = (
     <CreateWatchlistModal
       visible={createModalVisible}
@@ -137,6 +168,7 @@ export function LibraryWatchlistsOverview({
     return (
       <View style={[styles.body, styles.padded]}>
         {header}
+        {invitationsRow}
         <LibraryEmptyState
           icon="bookmark"
           title={t('library.watchlistsOverview.emptyTitle')}
@@ -157,7 +189,7 @@ export function LibraryWatchlistsOverview({
         data={watchlists}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
-        ListHeaderComponent={header ? <View>{header}</View> : null}
+        ListHeaderComponent={listHeader}
         ListFooterComponent={createListFooter}
         contentContainerStyle={[styles.listContent, { paddingBottom: spacing.xxl + bottomInset }]}
         onScroll={handleScroll}
@@ -205,6 +237,36 @@ const styles = StyleSheet.create({
   },
   newListPressed: {
     opacity: 0.85,
+  },
+  headerStack: {
+    gap: spacing.sm,
+  },
+  invitationsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    minHeight: layout.touchTarget,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.sm + 2,
+    borderRadius: borderRadius.lg,
+    borderWidth: 1,
+    borderColor: colors.borderAccent,
+    backgroundColor: colors.libraryWatchlistTint12,
+  },
+  invitationsLabel: {
+    flex: 1,
+    fontWeight: '600',
+  },
+  invitationsBadge: {
+    minWidth: 22,
+    paddingHorizontal: spacing.xs,
+    borderRadius: borderRadius.full,
+    alignItems: 'center',
+    backgroundColor: colors.libraryWatchlist,
+  },
+  invitationsBadgeLabel: {
+    fontWeight: '700',
+    color: colors.background,
   },
   newListIconWrap: {
     width: 28,

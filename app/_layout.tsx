@@ -21,7 +21,9 @@ import { useAuthFonts } from '@/features/auth/useAuthFonts';
 import { NotificationBootstrapProvider } from '@/features/notifications/services/notification-bootstrap';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@/theme/colors';
+import { installWebAlertPolyfill } from '@/utils/web-alert-polyfill';
 
+installWebAlertPolyfill();
 preloadExternalRatingBrandAssets();
 
 void SplashScreen.preventAutoHideAsync();

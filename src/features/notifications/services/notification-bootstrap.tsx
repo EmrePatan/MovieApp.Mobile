@@ -9,6 +9,7 @@ import { markSocialNotificationRead } from '@/features/social/api/social-api';
 import { invalidateCachesAfterLibraryImport } from '@/features/library-import/invalidate-after-library-import';
 import { markNotificationRead } from '../api/notifications-api';
 import { buildNotificationRoute } from '../utils/notification-navigation';
+import { buildSharedWatchlistRoute } from '../utils/shared-watchlist-route';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -53,6 +54,11 @@ export function buildSocialPushRoute(data: Record<string, unknown>): string | nu
 
   if (data.notificationType === 'FollowRequest') {
     return '/(tabs)/(app-shell)/social-requests';
+  }
+
+  const watchlistRoute = buildSharedWatchlistRoute(data.notificationType, readPushId(data.watchlistId));
+  if (watchlistRoute) {
+    return watchlistRoute;
   }
 
   const actorId = readPushId(data.actorId);

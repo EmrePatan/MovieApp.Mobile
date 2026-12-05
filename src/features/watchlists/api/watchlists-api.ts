@@ -4,9 +4,14 @@ import {
   buildAddTvToWatchlistPath,
   buildRemoveMovieFromWatchlistPath,
   buildRemoveTvFromWatchlistPath,
+  buildWatchlistInvitationActionPath,
+  buildWatchlistInvitationsPath,
   buildWatchlistItemsPath,
+  buildWatchlistMemberPath,
+  buildWatchlistMembersPath,
   buildWatchlistMembershipPath,
   buildWatchlistPath,
+  buildWatchlistsIncludingSharedPath,
   buildWatchlistsPath,
 } from './routes';
 import type { WatchlistItemsQueryParams } from '../utils/watchlist-items-query';
@@ -18,11 +23,13 @@ import type {
   CreateWatchlistRequest,
   UpdateWatchlistRequest,
   WatchlistDetailResponse,
+  WatchlistInvitation,
   WatchlistItemsResponse,
+  WatchlistMembersResponse,
   WatchlistMembershipResponse,
+  WatchlistContentType,
   WatchlistSummaryResponse,
 } from '../types';
-import type { WatchlistContentType } from '../types';
 
 export async function getWatchlistMembership(
   contentType: WatchlistContentType,
@@ -36,7 +43,34 @@ export async function getWatchlistMembership(
 }
 
 export async function getWatchlists(signal?: AbortSignal): Promise<WatchlistSummaryResponse[]> {
-  return api.get<WatchlistSummaryResponse[]>(buildWatchlistsPath(), { signal });
+  return api.get<WatchlistSummaryResponse[]>(buildWatchlistsIncludingSharedPath(), { signal });
+}
+
+export async function getWatchlistMembers(
+  watchlistId: string,
+  signal?: AbortSignal,
+): Promise<WatchlistMembersResponse> {
+  return api.get<WatchlistMembersResponse>(buildWatchlistMembersPath(watchlistId), { signal });
+}
+
+export async function inviteWatchlistMember(watchlistId: string, userId: string): Promise<void> {
+  await api.post<void>(buildWatchlistMembersPath(watchlistId), { userId });
+}
+
+/** Owner removes a member or cancels an invite; passing your own id leaves the list. */
+export async function removeWatchlistMember(watchlistId: string, userId: string): Promise<void> {
+  await api.delete<void>(buildWatchlistMemberPath(watchlistId, userId));
+}
+
+export async function getWatchlistInvitations(signal?: AbortSignal): Promise<WatchlistInvitation[]> {
+  return api.get<WatchlistInvitation[]>(buildWatchlistInvitationsPath(), { signal });
+}
+
+export async function respondToWatchlistInvitation(
+  watchlistId: string,
+  action: 'accept' | 'decline',
+): Promise<void> {
+  await api.post<void>(buildWatchlistInvitationActionPath(watchlistId, action));
 }
 
 export async function createWatchlist(

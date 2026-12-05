@@ -6,6 +6,14 @@ export function watchlistQueryKey(watchlistId: string) {
   return ['watchlist', watchlistId] as const;
 }
 
+export function watchlistMembersQueryKey(watchlistId: string) {
+  return ['watchlist', watchlistId, 'members'] as const;
+}
+
+export function watchlistInvitationsQueryKey() {
+  return ['watchlist-invitations'] as const;
+}
+
 export function watchlistItemsQueryKey(watchlistId: string, page = 1, pageSize = 20) {
   return ['watchlist', watchlistId, 'items', page, pageSize] as const;
 }
