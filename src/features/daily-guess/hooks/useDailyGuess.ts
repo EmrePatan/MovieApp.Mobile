@@ -7,6 +7,7 @@ import {
   skipDailyGuess,
   submitDailyGuess,
 } from '../api/daily-guess-api';
+import { useDailyGuessAccountLink } from './useDailyGuessAccountLink';
 import { recordFinishedDay, toDateLabel, DAILY_GUESS_EMPTY_STATS } from '../daily-guess-logic';
 import {
   getOrCreatePlayerKey,
@@ -46,6 +47,8 @@ export function useDailyGuess() {
   });
 
   const state = stateQuery.data ?? null;
+
+  useDailyGuessAccountLink(state && state.status !== 'inProgress' ? state.date : null);
 
   useEffect(() => {
     if (!state || state.status === 'inProgress' || countedDayRef.current === state.date) {

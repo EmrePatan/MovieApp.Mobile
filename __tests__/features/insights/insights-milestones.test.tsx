@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react-native';
 import { AchievementsShowcase } from '@/features/achievements/components/AchievementsShowcase';
 import {
+  LEVEL_FLOORS,
   computeLevel,
   groupAchievements,
   nextUp,
@@ -57,10 +58,43 @@ describe('achievement model', () => {
     const families = groupAchievements(list);
 
     expect(totalPoints(families)).toBe(1 + 2 + 3);
-    expect(computeLevel(6)).toMatchObject({ level: 2, pointsToNext: 9 });
+    expect(computeLevel(8)).toMatchObject({ level: 2, pointsToNext: 11 });
+    expect(computeLevel(7).level).toBe(1);
     expect(computeLevel(0).level).toBe(1);
-    expect(computeLevel(41)).toMatchObject({ level: 5, pointsToNext: 11 });
-    expect(computeLevel(120)).toMatchObject({ level: 10, ceiling: null, progress: 1 });
+    expect(computeLevel(41)).toMatchObject({ level: 4, pointsToNext: 8 });
+    expect(computeLevel(143).level).toBe(10);
+    expect(computeLevel(152)).toMatchObject({ level: 10, ceiling: null, progress: 1 });
+  });
+
+  it('keeps every level reachable with the full set of tiers worth 152 points', () => {
+    expect(LEVEL_FLOORS[LEVEL_FLOORS.length - 1]).toBeLessThanOrEqual(152);
+    // Same shape as before the active-weeks family: level floors keep their share of the maximum.
+    LEVEL_FLOORS.forEach((floor, index) => {
+      const oldFloor = [0, 7, 18, 31, 45, 62, 79, 97, 115, 133][index];
+      expect(Math.abs(floor / 152 - oldFloor / 141)).toBeLessThan(0.004);
+    });
+  });
+
+  it('puts the two daily-puzzle families after the watching streak', () => {
+    const families = groupAchievements([
+      achievement('hours-24', 'hours', 1, 24, 30),
+      achievement('daily-streak-3', 'dailyStreak', 1, 3, 3),
+      achievement('daily-solved-1', 'daily', 1, 1, 1),
+      achievement('streak-3', 'streak', 1, 3, 3),
+    ]);
+
+    expect(families.map((family) => family.category)).toEqual(['streak', 'daily', 'dailyStreak', 'hours']);
+    expect(totalPoints(families)).toBe(4);
+  });
+
+  it('puts the active-weeks family after the puzzle streak', () => {
+    const families = groupAchievements([
+      achievement('hours-24', 'hours', 1, 24, 30),
+      achievement('activity-weeks-2', 'activityWeeks', 1, 2, 2),
+      achievement('daily-streak-3', 'dailyStreak', 1, 3, 3),
+    ]);
+
+    expect(families.map((family) => family.category)).toEqual(['dailyStreak', 'activityWeeks', 'hours']);
   });
 
   it('ranks next-up by closeness and lists recent unlocks newest first', () => {

@@ -157,6 +157,25 @@ export interface InsightsV3Records {
   highestRatingStars: number | null;
 }
 
+/** Current counts only a run that is still alive (last day was today or yesterday). */
+export interface InsightsV3Streaks {
+  currentWatchStreakDays: number;
+  longestWatchStreakDays: number;
+  currentDailyStreakDays: number;
+  longestDailyStreakDays: number;
+  dailyPuzzlesSolved: number;
+  /** Any day the user watched, rated or played the puzzle. Absent on servers that predate it. */
+  currentActivityStreakDays?: number;
+  longestActivityStreakDays?: number;
+  /** Weeks with at least `ACTIVE_DAYS_PER_STREAK_WEEK` active days, in a row. */
+  currentActivityWeeks?: number;
+  longestActivityWeeks?: number;
+  activeDaysThisWeek?: number;
+}
+
+/** Mirrors the server rule (ActivityStreaks.ActiveDaysPerStreakWeek). */
+export const ACTIVE_DAYS_PER_STREAK_WEEK = 3;
+
 export interface InsightsAchievement {
   id: string;
   category: string;
@@ -209,4 +228,6 @@ export interface InsightsV3Response {
   yourEra: InsightsV3Era;
   yourRecords: InsightsV3Records;
   achievements: InsightsAchievement[];
+  /** Absent on servers that predate streaks. */
+  streaks?: InsightsV3Streaks | null;
 }

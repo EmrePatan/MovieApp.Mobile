@@ -11,6 +11,9 @@ export const FAMILY_ORDER = [
   'eras',
   'classics',
   'streak',
+  'daily',
+  'dailyStreak',
+  'activityWeeks',
   'hours',
   'tenure',
 ] as const;
@@ -19,11 +22,14 @@ export const FAMILY_ORDER = [
 export const TIER_POINTS = [1, 2, 3, 5, 8] as const;
 
 /**
- * Minimum points for levels 1..10 (Viewer … Masterpiece); the full set of tiers is worth 119.
+ * Minimum points for levels 1..10 (Viewer … Masterpiece); the full set of tiers is worth 152.
  * Early floors are steeper than before: back-filling ~50 past movies used to reach level 4 in half
  * an hour, now it lands around level 2-3 and the upper levels need time-based families.
+ * Each time a family joined, every floor was scaled by new total / old total so each level still
+ * sits at the same share of the maximum (daily-puzzle families: 119 → 141; active weeks, 11 points: 141 → 152).
+ * A viewer who had 133 of 141 needs 143 of 152.
  */
-export const LEVEL_FLOORS = [0, 6, 15, 26, 38, 52, 67, 82, 97, 112] as const;
+export const LEVEL_FLOORS = [0, 8, 19, 33, 49, 67, 85, 105, 124, 143] as const;
 
 /** Each family owns a hue: light (glyph top) → base (accent) → deep (glyph bottom / disk tint). */
 export interface FamilyHue {
@@ -45,6 +51,9 @@ const FAMILY_ICONS: Record<string, IconName> = {
   eras: 'timer-sand',
   classics: 'movie-roll',
   streak: 'fire',
+  daily: 'puzzle',
+  dailyStreak: 'flash',
+  activityWeeks: 'calendar-check',
   hours: 'clock-time-four',
   tenure: 'heart',
 };

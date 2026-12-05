@@ -62,6 +62,17 @@ describe('daily guess share text', () => {
     expect(text).toBe('Movie Cave Daily #2 3/6\n🟥⬜🟩⬛⬛⬛\nhttps://moviecaveapp.com/daily');
   });
 
+  it('adds the challenge line between the squares and the link', () => {
+    const text = buildShareText(
+      makeState({ status: 'won', guesses: [entry('wrong'), entry('correct')] }),
+      { ...parts, challenge: 'Can you do it in fewer guesses?' },
+    );
+
+    expect(text).toBe(
+      'Movie Cave Daily #2 3/6\n🟥🟩⬛⬛⬛⬛\nCan you do it in fewer guesses?\nhttps://moviecaveapp.com/daily',
+    );
+  });
+
   it('never contains the film, only colours', () => {
     const text = buildShareText(
       makeState({ status: 'lost', guesses: Array.from({ length: 6 }, () => entry('wrong')) }),

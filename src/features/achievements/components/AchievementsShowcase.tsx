@@ -52,7 +52,7 @@ export function AchievementsShowcase({ achievements }: AchievementsShowcaseProps
       <InsightsSectionHeader
         title={t('achievements.title')}
         subtitle={t('achievements.subtitle')}
-        index={6}
+        index={7}
       />
       <InsightsCard glow style={styles.card}>
         <AchievementLevelCard level={model.level} />
