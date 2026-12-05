@@ -1,4 +1,5 @@
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/common/AppText';
 import { Screen } from '@/components/common/Screen';
@@ -23,6 +24,7 @@ export default function WatchPlatformsScreen() {
   const { region, isHydrated } = useRegionalPreference();
   const saved = useWatchPlatforms();
   const update = useUpdateWatchPlatforms();
+  const router = useRouter();
   const movieProviders = useDiscoveryWatchProviders('movie', region, isHydrated);
   const tvProviders = useDiscoveryWatchProviders('tv', region, isHydrated);
 
@@ -68,6 +70,15 @@ export default function WatchPlatformsScreen() {
           <AppText variant="bodySmall" muted>
             {t('extras.myPlatformsLimit', { max: MAX_WATCH_PLATFORMS })}
           </AppText>
+        ) : null}
+        {selectedIds.length > 0 ? (
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => router.push('/profile/platform-coverage')}
+            testID="watch-platforms-coverage-link"
+          >
+            <AppText style={styles.retry}>{t('platformCoverage.entry')}</AppText>
+          </Pressable>
         ) : null}
       </View>
 
