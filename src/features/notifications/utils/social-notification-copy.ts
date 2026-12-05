@@ -35,6 +35,8 @@ export function socialNotificationText(
       return name
         ? t('sharedWatchlists.notificationItemAddedNamed', { name })
         : t('sharedWatchlists.notificationItemAdded');
+    case 'PickedTogetherNamed':
+      return t('pickedTogether.notification');
     default:
       return t('social.notificationGeneric');
   }

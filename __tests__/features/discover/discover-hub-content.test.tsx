@@ -239,29 +239,17 @@ describe('DiscoverHubContent', () => {
     render(<DiscoverHubContent />);
 
     expect(screen.queryByText('Discover')).toBeNull();
-    expect(screen.getByLabelText('Advanced Discover')).toBeTruthy();
-    expect(screen.getByText('Advanced Discover')).toBeTruthy();
-    expect(screen.getByText('Genre · Year · Rating · Runtime · Country')).toBeTruthy();
-    expect(screen.getByTestId('discover-feature-backdrop-advanced')).toBeTruthy();
+    expect(screen.queryByLabelText('Advanced Discover')).toBeNull();
     expect(screen.getByTestId('discover-feature-backdrop-pick')).toBeTruthy();
     expect(screen.getByTestId('discover-feature-backdrop-ai')).toBeTruthy();
   });
 
-  it('opens advanced discover from Advanced Discover entry', () => {
+  it('opens the tonight chooser from the discover hub', () => {
     render(<DiscoverHubContent />);
 
-    fireEvent.press(screen.getByLabelText('Advanced Discover'));
+    fireEvent.press(screen.getByLabelText(t('discover.hub.pickSomething.accessibility')));
 
-    expect(mockPush).toHaveBeenCalledWith(expect.stringContaining('/advanced-discover'));
-  });
-
-  it('activates Pick Something For Me from the discover hub', () => {
-    render(<DiscoverHubContent />);
-
-    expect(screen.getByLabelText('Pick Something For Me')).toBeTruthy();
-    fireEvent.press(screen.getByLabelText('Pick Something For Me'));
-
-    expect(mockPush).toHaveBeenCalledWith('/pick-something');
+    expect(mockPush).toHaveBeenCalledWith('/tonight');
   });
 
   it('opens AI Recommendations from the discover hub', () => {

@@ -32,9 +32,11 @@ export function SocialConfirmActionSheet({
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       {visible ? (
         <AppBottomSheetChrome onClose={onClose} title={title} testID="social-confirm-sheet">
-          <AppText variant="bodySmall" muted style={styles.message}>
-            {message}
-          </AppText>
+          {message ? (
+            <AppText variant="bodySmall" muted style={styles.message}>
+              {message}
+            </AppText>
+          ) : null}
           <View style={styles.actions}>
             <AppButton
               title={confirmLabel}

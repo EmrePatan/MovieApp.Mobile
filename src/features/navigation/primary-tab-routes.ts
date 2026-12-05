@@ -30,7 +30,9 @@ const DISCOVER_ROUTE_PREFIXES = [
   '/on-tv-this-week',
   '/leaving-soon',
   '/ai-recommendations',
+  '/tonight',
   '/pick-something',
+  '/watch-together',
 ] as const;
 
 const LIBRARY_ROUTE_PREFIXES = [

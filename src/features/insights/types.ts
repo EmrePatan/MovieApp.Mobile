@@ -47,12 +47,36 @@ export interface InsightsV3DayActivity {
   total: number;
 }
 
+export interface InsightsV3RatingOutlier {
+  contentType: string;
+  contentId: string;
+  title: string;
+  year: number | null;
+  posterPath: string | null;
+  /** 1-10; half of it is the star rating. */
+  score: number;
+  /** TMDB average on the same 1-10 scale. */
+  communityAverage: number;
+}
+
+/** Counts and minutes cover only watches dated to the day: no year-only or unknown dates. */
+export interface InsightsV3YearStory {
+  datedMovies: number;
+  datedEpisodes: number;
+  datedMinutes: number;
+  /** Account-wide: an unknown date belongs to no year. */
+  unknownDateCount: number;
+  ratingOutlier: InsightsV3RatingOutlier | null;
+}
+
 export interface InsightsV3YourYear {
   months: InsightsV3MonthlyActivity[];
   /** Per-day watch counts for the heatmap; absent on older backends. */
   days?: InsightsV3DayActivity[];
   /** Watches that only have a year, so they are on no month or day; absent on older backends. */
   yearOnlyCount?: number;
+  /** Figures for the shareable year story; absent on older backends. */
+  story?: InsightsV3YearStory;
   activeDays: number;
   peakMonth: InsightsV3MonthHighlight | null;
   favoriteWeekday: number | string | null;
@@ -133,6 +157,25 @@ export interface InsightsV3Records {
   highestRatingStars: number | null;
 }
 
+/** Current counts only a run that is still alive (last day was today or yesterday). */
+export interface InsightsV3Streaks {
+  currentWatchStreakDays: number;
+  longestWatchStreakDays: number;
+  currentDailyStreakDays: number;
+  longestDailyStreakDays: number;
+  dailyPuzzlesSolved: number;
+  /** Any day the user watched, rated or played the puzzle. Absent on servers that predate it. */
+  currentActivityStreakDays?: number;
+  longestActivityStreakDays?: number;
+  /** Weeks with at least `ACTIVE_DAYS_PER_STREAK_WEEK` active days, in a row. */
+  currentActivityWeeks?: number;
+  longestActivityWeeks?: number;
+  activeDaysThisWeek?: number;
+}
+
+/** Mirrors the server rule (ActivityStreaks.ActiveDaysPerStreakWeek). */
+export const ACTIVE_DAYS_PER_STREAK_WEEK = 3;
+
 export interface InsightsAchievement {
   id: string;
   category: string;
@@ -185,4 +228,6 @@ export interface InsightsV3Response {
   yourEra: InsightsV3Era;
   yourRecords: InsightsV3Records;
   achievements: InsightsAchievement[];
+  /** Absent on servers that predate streaks. */
+  streaks?: InsightsV3Streaks | null;
 }

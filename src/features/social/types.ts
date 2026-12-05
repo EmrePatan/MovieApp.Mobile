@@ -91,6 +91,17 @@ export interface SocialFeedItem {
   highlightCommentParentContent?: string | null;
   highlightCommentParentDisplayName?: string | null;
   highlightCommentAuthorRatingScore?: number | null;
+  /** Set for a shared "Pick together" result. */
+  watchTogether?: SocialWatchTogether | null;
+}
+
+export interface SocialWatchTogether {
+  /** Everyone who was in the room, named or not. */
+  participantCount: number;
+  /** Those this viewer may see by name, never the sharer. */
+  members: { userId: string; userName: string; displayName: string; avatarUrl: string | null }[];
+  films: { movieId: string; title: string; posterPath: string | null }[];
+  isViewerNamed: boolean;
 }
 
 export interface SocialFeedPage {

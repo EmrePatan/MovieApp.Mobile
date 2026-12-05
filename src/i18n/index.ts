@@ -1,11 +1,15 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import { dailyGuessStrings } from './locales/daily-guess';
 import { de } from './locales/de';
 import { en } from './locales/en';
 import { es } from './locales/es';
 import { fr } from './locales/fr';
 import { it } from './locales/it';
 import { libraryImportStrings } from './locales/library-import';
+import { publicProfileStrings } from './locales/public-profile';
+import { watchTogetherStrings } from './locales/watch-together';
+import { pickedTogetherStrings } from './locales/picked-together';
 import { sharedWatchlistStrings } from './locales/shared-watchlists';
 import { pt } from './locales/pt';
 import { tr } from './locales/tr';
@@ -19,55 +23,13 @@ export async function ensureI18nInitialized(language: UiLanguage = 'en'): Promis
   if (!initialized) {
     await i18n.use(initReactI18next).init({
       resources: {
-        en: {
-          translation: {
-            ...en,
-            libraryImport: libraryImportStrings.en,
-            sharedWatchlists: sharedWatchlistStrings.en,
-          },
-        },
-        tr: {
-          translation: {
-            ...tr,
-            libraryImport: libraryImportStrings.tr,
-            sharedWatchlists: sharedWatchlistStrings.tr,
-          },
-        },
-        es: {
-          translation: {
-            ...es,
-            libraryImport: libraryImportStrings.es,
-            sharedWatchlists: sharedWatchlistStrings.es,
-          },
-        },
-        de: {
-          translation: {
-            ...de,
-            libraryImport: libraryImportStrings.de,
-            sharedWatchlists: sharedWatchlistStrings.de,
-          },
-        },
-        fr: {
-          translation: {
-            ...fr,
-            libraryImport: libraryImportStrings.fr,
-            sharedWatchlists: sharedWatchlistStrings.fr,
-          },
-        },
-        it: {
-          translation: {
-            ...it,
-            libraryImport: libraryImportStrings.it,
-            sharedWatchlists: sharedWatchlistStrings.it,
-          },
-        },
-        pt: {
-          translation: {
-            ...pt,
-            libraryImport: libraryImportStrings.pt,
-            sharedWatchlists: sharedWatchlistStrings.pt,
-          },
-        },
+        en: { translation: { ...en, libraryImport: libraryImportStrings.en, watchTogether: watchTogetherStrings.en, pickedTogether: pickedTogetherStrings.en, publicProfile: publicProfileStrings.en, dailyGuess: dailyGuessStrings.en, sharedWatchlists: sharedWatchlistStrings.en } },
+        tr: { translation: { ...tr, libraryImport: libraryImportStrings.tr, watchTogether: watchTogetherStrings.tr, pickedTogether: pickedTogetherStrings.tr, publicProfile: publicProfileStrings.tr, dailyGuess: dailyGuessStrings.tr, sharedWatchlists: sharedWatchlistStrings.tr } },
+        es: { translation: { ...es, libraryImport: libraryImportStrings.es, watchTogether: watchTogetherStrings.es, pickedTogether: pickedTogetherStrings.es, publicProfile: publicProfileStrings.es, sharedWatchlists: sharedWatchlistStrings.es } },
+        de: { translation: { ...de, libraryImport: libraryImportStrings.de, watchTogether: watchTogetherStrings.de, pickedTogether: pickedTogetherStrings.de, publicProfile: publicProfileStrings.de, sharedWatchlists: sharedWatchlistStrings.de } },
+        fr: { translation: { ...fr, libraryImport: libraryImportStrings.fr, watchTogether: watchTogetherStrings.fr, pickedTogether: pickedTogetherStrings.fr, publicProfile: publicProfileStrings.fr, sharedWatchlists: sharedWatchlistStrings.fr } },
+        it: { translation: { ...it, libraryImport: libraryImportStrings.it, watchTogether: watchTogetherStrings.it, pickedTogether: pickedTogetherStrings.it, publicProfile: publicProfileStrings.it, sharedWatchlists: sharedWatchlistStrings.it } },
+        pt: { translation: { ...pt, libraryImport: libraryImportStrings.pt, watchTogether: watchTogetherStrings.pt, pickedTogether: pickedTogetherStrings.pt, publicProfile: publicProfileStrings.pt, sharedWatchlists: sharedWatchlistStrings.pt } },
       },
       lng: language,
       fallbackLng: 'en',

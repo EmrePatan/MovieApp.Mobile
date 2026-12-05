@@ -49,6 +49,7 @@ export function StreamingProviderTileMark({
         />
       ) : (
         <AppText
+          brandName
           testID={testID}
           style={[styles.label, wordmarkStyle]}
           numberOfLines={1}

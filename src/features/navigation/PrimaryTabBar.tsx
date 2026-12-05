@@ -196,6 +196,8 @@ export function PrimaryTabBar({ insets: navigationInsets }: PrimaryTabBarProps =
             styles.slider,
             {
               left: layoutMetrics.rowPaddingHorizontal,
+              top: -layoutMetrics.activeVerticalBleed,
+              bottom: -layoutMetrics.activeVerticalBleed,
               width: sliderWidth,
               borderRadius: layoutMetrics.activeRadius,
             },
@@ -307,8 +309,6 @@ const styles = StyleSheet.create({
   },
   slider: {
     position: 'absolute',
-    top: 0,
-    bottom: 0,
   },
   tabButton: {
     flex: 1,
