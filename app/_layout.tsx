@@ -22,6 +22,7 @@ import { NotificationBootstrapProvider } from '@/features/notifications/services
 import { useTranslation } from 'react-i18next';
 import { colors } from '@/theme/colors';
 import { installWebAlertPolyfill } from '@/utils/web-alert-polyfill';
+import { WebAlertHost } from '@/components/feedback/WebAlertHost';
 
 installWebAlertPolyfill();
 preloadExternalRatingBrandAssets();
@@ -101,6 +102,8 @@ export default function RootLayout() {
           </RegionalPreferenceProvider>
         </LocalePreferenceProvider>
       </QueryClientProvider>
+      {/* Outside the startup gate so alerts show from the first commit; web only. */}
+      <WebAlertHost />
     </GestureHandlerRootView>
   );
 }

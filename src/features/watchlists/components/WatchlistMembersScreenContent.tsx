@@ -31,7 +31,7 @@ type Row =
   | { kind: 'member'; key: string; member: WatchlistMember }
   | { kind: 'inviteHeader'; key: string }
   | { kind: 'follower'; key: string; follower: SocialUserSummary }
-  | { kind: 'noFollowers'; key: string };
+  | { kind: 'noFollowers'; key: string; allAdded: boolean };
 
 interface WatchlistMembersScreenContentProps {
   watchlistId: string;
@@ -67,12 +67,12 @@ export function WatchlistMembersScreenContent({ watchlistId }: WatchlistMembersS
     }
 
     const onList = new Set(data.members.map((member) => member.userId).filter(Boolean));
-    const followers = (followersQuery.data?.pages.flatMap((page) => page) ?? []).filter(
-      (follower) => !onList.has(follower.id),
-    );
+    const allFollowers = followersQuery.data?.pages.flatMap((page) => page) ?? [];
+    const followers = allFollowers.filter((follower) => !onList.has(follower.id));
     result.push({ kind: 'inviteHeader', key: 'invite-header' });
     if (followers.length === 0 && !followersQuery.isLoading) {
-      result.push({ kind: 'noFollowers', key: 'no-followers' });
+      // Followers who are all members or invited already get their own line, not "nobody follows you".
+      result.push({ kind: 'noFollowers', key: 'no-followers', allAdded: allFollowers.length > 0 });
     }
 
     for (const follower of followers) {
@@ -99,13 +99,16 @@ export function WatchlistMembersScreenContent({ watchlistId }: WatchlistMembersS
 
       const userId = member.userId;
       const name = member.displayName ?? t('sharedWatchlists.hiddenMember');
-      const confirmLabel =
-        member.status === 'pending'
-          ? t('sharedWatchlists.cancelInvite')
-          : t('sharedWatchlists.remove');
+      const isPending = member.status === 'pending';
+      const confirmLabel = isPending
+        ? t('sharedWatchlists.cancelInvite')
+        : t('sharedWatchlists.remove');
       confirmSharedWatchlistAction({
         title: confirmLabel,
-        message: t('sharedWatchlists.removeConfirm', { name }),
+        // A pending invitee never joined, so "titles they added stay" does not apply.
+        message: isPending
+          ? t('sharedWatchlists.cancelInviteConfirm', { name })
+          : t('sharedWatchlists.removeConfirm', { name }),
         confirmLabel,
         cancelLabel: t('common.cancel'),
         onConfirm: () =>
@@ -208,7 +211,9 @@ export function WatchlistMembersScreenContent({ watchlistId }: WatchlistMembersS
         case 'noFollowers':
           return (
             <AppText variant="bodySmall" muted style={styles.noFollowers}>
-              {t('sharedWatchlists.noFollowers')}
+              {item.allAdded
+                ? t('sharedWatchlists.allFollowersAdded')
+                : t('sharedWatchlists.noFollowers')}
             </AppText>
           );
         case 'follower':
