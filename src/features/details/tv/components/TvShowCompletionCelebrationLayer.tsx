@@ -6,6 +6,7 @@ import { useShowCompletionCelebration } from '@/features/watch-history/hooks/use
 import { useTvShowProgress } from '@/features/watch-history/hooks/useTvShowProgress';
 import { useOptionalDetailPersonalRating } from '@/features/details/shared/components/DetailPersonalRatingExperience';
 import { subscribeTvShowCompletionCelebration } from '@/features/watch-history/utils/tv-show-completion-celebration-requests';
+import { useHoldStoreReview } from '@/features/store-review/useHoldStoreReview';
 
 interface TvShowCompletionCelebrationLayerProps {
   tvShowId: string;
@@ -38,6 +39,7 @@ export function TvShowCompletionCelebrationLayer({
     forceToken,
   });
   useHoldWatchHistoryHint(confettiVisible);
+  useHoldStoreReview(confettiVisible);
 
   return (
     <ShowCompletedConfettiOverlay visible={confettiVisible} onDismiss={dismissConfetti} />

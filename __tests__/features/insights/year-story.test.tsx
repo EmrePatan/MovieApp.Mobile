@@ -21,6 +21,11 @@ jest.mock('@/features/metrics/track-product-metric', () => ({
 const mockCaptureRef = jest.fn();
 jest.mock('react-native-view-shot', () => ({ captureRef: (...args: unknown[]) => mockCaptureRef(...args) }));
 
+const mockSetStringAsync = jest.fn((_text: string) => Promise.resolve(true));
+jest.mock('expo-clipboard', () => ({
+  setStringAsync: (text: string) => mockSetStringAsync(text),
+}));
+
 const mockShareAsync = jest.fn();
 jest.mock('expo-sharing', () => ({
   isAvailableAsync: () => Promise.resolve(true),
@@ -134,7 +139,10 @@ describe('YearStorySheet', () => {
     expect(screen.getByText(/3 watches with only a year are not counted/)).toBeTruthy();
     expect(screen.getByText(/7 watches with an unknown date are not counted/)).toBeTruthy();
     expect(screen.getByText('MOVIE CAVE')).toBeTruthy();
-    expect(screen.getByText(/apps\.apple\.com|play\.google\.com/)).toBeTruthy();
+    // One link for every viewer: the web page sends each phone to its own store.
+    expect(screen.getByText(/moviecaveapp\.com\/app$/)).toBeTruthy();
+    expect(screen.queryByText(/apps\.apple\.com|play\.google\.com/)).toBeNull();
+    expect(screen.getByTestId('year-story-qr', { includeHiddenElements: true })).toBeTruthy();
 
     fireEvent.press(screen.getByTestId('year-story-next'));
     expect(screen.getByTestId('year-story-card-dna')).toBeTruthy();
@@ -164,6 +172,27 @@ describe('YearStorySheet', () => {
     expect(options).toMatchObject(storyCaptureSize(Platform.OS, PixelRatio.get()));
     expect(trackProductMetric).toHaveBeenCalledTimes(1);
     expect(trackProductMetric).toHaveBeenCalledWith('year_story_shared');
+    // The image share carries no text, so the caption is on the clipboard before it opens.
+    expect(mockSetStringAsync).toHaveBeenCalledTimes(1);
+    expect(mockSetStringAsync.mock.calls[0][0]).toContain(
+      'https://moviecaveapp.com/app/?ref=year',
+    );
+  });
+
+  it('shares the caption with the download link when the image fails', async () => {
+    const spy = jest.spyOn(Share, 'share').mockResolvedValue({ action: Share.sharedAction });
+    mockCaptureRef.mockRejectedValue(new Error('capture broke'));
+    renderSheet();
+
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('year-story-share'));
+    });
+
+    const message = (spy.mock.calls[0][0] as { message: string }).message;
+    expect(message).toContain('2026');
+    expect(message).toContain('https://moviecaveapp.com/app/?ref=year');
+    expect(trackProductMetric).toHaveBeenCalledWith('year_story_shared');
+    spy.mockRestore();
   });
 
   it('sizes the capture in points on iOS and in pixels elsewhere', () => {
@@ -205,5 +234,17 @@ describe('year story translations', () => {
     for (const locale of [stage2Tr, stage2De, stage2Es, stage2Fr, stage2It, stage2Pt]) {
       expect(keys(locale.insights.story).sort()).toEqual(english);
     }
+  });
+
+  it('carries the share card keys and placeholders in all seven languages', () => {
+    const english = keys(stage2En.insights.share).sort();
+    expect(english).toContain('message.:{{dna}}{{url}}');
+    for (const locale of [stage2Tr, stage2De, stage2Es, stage2Fr, stage2It, stage2Pt]) {
+      expect(keys(locale.insights.share).sort()).toEqual(english);
+    }
+  });
+
+  it('uses the requested Turkish caption', () => {
+    expect(stage2Tr.insights.share.message).toMatch(/^Bende Movie Cave'de şöyle çıktı: /);
   });
 });

@@ -36,6 +36,7 @@ import {
   updateTvShowAggregateSeasonProgress,
 } from '../utils/tv-show-progress-cache';
 import { requestTvShowCompletionCelebration } from '../utils/tv-show-completion-celebration-requests';
+import { recordWatchForStoreReview } from '@/features/store-review/store-review-requests';
 
 function restoreQuerySnapshot<T>(
   queryClient: QueryClient,
@@ -224,6 +225,7 @@ export function useToggleMovieWatched(movieId: string) {
       queryClient.setQueryData(movieWatchStatusQueryKey(movieId), nextValue);
       if (nextValue.isWatched) {
         removeWatchedMovieFromHomeRecommendations(queryClient, movieId);
+        void recordWatchForStoreReview();
       }
       invalidateMovieWatchHistoryQueries(queryClient, movieId);
     },
@@ -328,6 +330,9 @@ export function useToggleEpisodeWatched(tvShowId: string, seasonNumber: number) 
     },
     onSuccess: (nextValue, { episodeId }) => {
       queryClient.setQueryData(episodeWatchStatusQueryKey(episodeId), nextValue);
+      if (nextValue.isWatched) {
+        void recordWatchForStoreReview();
+      }
       invalidateEpisodeWatchHistoryQueries(
         queryClient,
         episodeId,

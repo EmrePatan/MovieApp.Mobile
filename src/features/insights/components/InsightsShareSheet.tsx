@@ -11,6 +11,11 @@ import { LevelSeal } from '@/features/achievements/components/AchievementLevelBa
 import { useAchievementCopy } from '@/features/achievements/useAchievementCopy';
 import { authTypography } from '@/features/auth/auth-typography';
 import { useAuthFonts } from '@/features/auth/useAuthFonts';
+import { PRODUCT_METRICS } from '@/features/metrics/product-metric-types';
+import { trackProductMetric } from '@/features/metrics/track-product-metric';
+import { buildAppDownloadUrl, formatAppDownloadAddress } from '@/features/sharing/app-download-link';
+import { AppDownloadQr } from '@/features/sharing/components/AppDownloadQr';
+import { copyShareText } from '@/features/sharing/copy-share-text';
 import { translateGenreName } from '@/i18n/catalog-labels';
 import { resolveImageUri } from '@/utils/image-url';
 import { getUiFormatLocaleTag } from '@/i18n';
@@ -130,9 +135,15 @@ export function InsightsShareSheet({
     return stats;
   }, [insights.movieDna.watchingMix, insights.yourEra.favoriteDecade, insights.yourRecords.longestStreakDays, t]);
 
+  const downloadUrl = buildAppDownloadUrl('dna');
+  const shareMessage = t('insights.share.message', { dna: dnaTitle, url: downloadUrl });
+
   const shareText = useCallback(async () => {
-    await Share.share({ message: t('insights.hub.shareMessage', { dna: dnaTitle, duration }) });
-  }, [dnaTitle, duration, t]);
+    const result = await Share.share({ message: shareMessage });
+    if (result?.action !== Share.dismissedAction) {
+      trackProductMetric(PRODUCT_METRICS.dnaCardShared);
+    }
+  }, [shareMessage]);
 
   const handleShare = useCallback(async () => {
     if (busy) {
@@ -148,7 +159,12 @@ export function InsightsShareSheet({
       /* eslint-enable @typescript-eslint/no-require-imports */
       const uri: string = await captureRef(cardRef, { format: 'png', quality: 1 });
       if (await Sharing.isAvailableAsync()) {
+        // The image share carries no text; the caption waits on the clipboard.
+        await copyShareText(shareMessage);
         await Sharing.shareAsync(uri, { mimeType: 'image/png' });
+        // The OS does not report whether the member went through with it, only that the
+        // share sheet opened with the image.
+        trackProductMetric(PRODUCT_METRICS.dnaCardShared);
         return;
       }
       await shareText();
@@ -167,7 +183,7 @@ export function InsightsShareSheet({
     } finally {
       setBusy(false);
     }
-  }, [busy, shareText, t]);
+  }, [busy, shareMessage, shareText, t]);
 
   return (
     <AppBottomSheet
@@ -293,6 +309,17 @@ export function InsightsShareSheet({
                 ))}
               </View>
             ) : null}
+            <View style={styles.downloadRow} testID="insights-share-download">
+              <AppDownloadQr value={downloadUrl} size={46} testID="insights-share-qr" />
+              <View style={styles.downloadCopy}>
+                <AppText variant="caption" style={styles.downloadCaption} numberOfLines={1}>
+                  {t('insights.share.qrCaption')}
+                </AppText>
+                <AppText variant="caption" style={styles.downloadAddress} numberOfLines={1}>
+                  {formatAppDownloadAddress()}
+                </AppText>
+              </View>
+            </View>
           </View>
         </View>
 
@@ -313,6 +340,9 @@ export function InsightsShareSheet({
             </>
           )}
         </Pressable>
+        <AppText variant="caption" style={styles.hint} testID="insights-share-copy-hint">
+          {t('insights.share.copyHint')}
+        </AppText>
         {failure ? (
           <AppText variant="caption" style={styles.failure} testID="insights-share-failure">
             {failure}
@@ -332,7 +362,8 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     maxWidth: 300,
-    aspectRatio: 3 / 5,
+    // Story frame, so the card fills an Instagram or WhatsApp story.
+    aspectRatio: 9 / 16,
     borderRadius: 28,
     overflow: 'hidden',
     padding: spacing.lg,
@@ -492,5 +523,28 @@ const styles = StyleSheet.create({
   failure: {
     color: colors.textMuted,
     textAlign: 'center',
+  },
+  hint: {
+    color: colors.textMuted,
+    textAlign: 'center',
+  },
+  downloadRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingTop: spacing.sm,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: 'rgba(236, 210, 150, 0.35)',
+  },
+  downloadCopy: {
+    flex: 1,
+    gap: 1,
+  },
+  downloadCaption: {
+    color: colors.accentStrong,
+    fontWeight: '700',
+  },
+  downloadAddress: {
+    color: colors.textSecondary,
   },
 });

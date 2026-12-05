@@ -8,6 +8,7 @@ import {
   importPollInterval,
 } from './import-job-state';
 import { invalidateCachesAfterLibraryImport } from './invalidate-after-library-import';
+import { queueStoreReview } from '@/features/store-review/store-review-requests';
 
 export { IMPORT_JOB_QUERY_KEY };
 
@@ -23,14 +24,18 @@ export function useImportJob() {
   });
 
   const status = query.data?.status;
+  const imported = query.data?.imported ?? 0;
   const previous = useRef<ImportJobStatus | undefined>(status);
 
   useEffect(() => {
     if (didImportJustFinish(previous.current, status)) {
       void invalidateCachesAfterLibraryImport(queryClient);
+      if (imported > 0) {
+        queueStoreReview('import_completed');
+      }
     }
     previous.current = status;
-  }, [queryClient, status]);
+  }, [imported, queryClient, status]);
 
   return query;
 }

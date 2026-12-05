@@ -44,6 +44,7 @@
     "expo-secure-store": "~57.0.4",
     "expo-sharing": "~57.0.26",
     "expo-status-bar": "~57.0.1",
+    "expo-store-review": "~57.0.3",
     "fbjs": "^3.0.5",
     "i18next": "^26.4.2",
     "react": "19.2.3",
@@ -58,7 +59,8 @@
     "react-native-view-shot": "5.1.0",
     "react-native-web": "^0.21.2",
     "react-native-webview": "13.16.1",
-    "react-native-worklets": "0.10.1"
+    "react-native-worklets": "0.10.1",
+    "toqr": "^0.1.1"
   },
   "devDependencies": {
     "@react-native/jest-preset": "0.86.3",

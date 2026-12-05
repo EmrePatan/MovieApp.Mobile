@@ -15,6 +15,8 @@ import { AchievementsShowcase } from '@/features/achievements/components/Achieve
 import { useInsightsV3 } from '../hooks/useInsightsV3';
 import { useDnaCover } from '../hooks/useDnaCover';
 import { useNewAchievements } from '../hooks/useNewAchievements';
+import { queueStoreReview } from '@/features/store-review/store-review-requests';
+import { useHoldStoreReview } from '@/features/store-review/useHoldStoreReview';
 import { InsightsDnaCoverSheet } from './InsightsDnaCoverSheet';
 import {
   beginInsightsTrace,
@@ -59,6 +61,14 @@ export function InsightsHubContent() {
     insightsQuery.data?.achievements,
     insightsQuery.data?.meta.memberSinceUtc,
   );
+  const celebrating = newAchievements.fresh.length > 0;
+  // A rating request must not cover the celebration or a share sheet.
+  useHoldStoreReview(celebrating || shareOpen || storyOpen || coverOpen);
+  const dismissCelebration = newAchievements.dismiss;
+  const closeCelebration = useCallback(() => {
+    dismissCelebration();
+    queueStoreReview('achievement_unlocked');
+  }, [dismissCelebration]);
   const hasMarkedApiStart = useRef(false);
   const scrollRef = useRef<ScrollView>(null);
 
@@ -194,7 +204,7 @@ export function InsightsHubContent() {
       <AchievementsShowcase achievements={insights.achievements} />
       <InsightsAchievementCelebration
         achievements={newAchievements.fresh}
-        onClose={newAchievements.dismiss}
+        onClose={closeCelebration}
       />
     </AnimatedScrollView>
   );
