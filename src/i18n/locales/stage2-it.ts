@@ -1729,6 +1729,7 @@ export const stage2It = {
     sheetSubtitle: 'Chiunque abbia il link può vedere questa lista.',
     shareLink: 'Condividi link',
     createNewLink: 'Crea nuovo link',
+    linkCopied: 'Link copiato.',
     disableSharing: 'Interrompi condivisione',
     errorTitle: 'Impossibile condividere',
     errorMessage: 'Impossibile creare il link. Riprova.',

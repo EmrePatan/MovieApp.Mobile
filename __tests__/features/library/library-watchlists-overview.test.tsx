@@ -17,6 +17,12 @@ jest.mock('@/features/watchlists/components/CreateWatchlistModal', () => ({
   CreateWatchlistModal: () => null,
 }));
 
+const mockInvitations = jest.fn((): { data: unknown[] } => ({ data: [] }));
+
+jest.mock('@/features/watchlists/hooks/useSharedWatchlist', () => ({
+  useWatchlistInvitations: () => mockInvitations(),
+}));
+
 jest.mock('@/features/watchlists/hooks/useWatchlists', () => ({
   useWatchlists: jest.fn(() => ({
     data: [
@@ -103,5 +109,57 @@ describe('LibraryWatchlistsOverview', () => {
     );
 
     expect(screen.getByText("You don't have any watchlists yet")).toBeTruthy();
+  });
+
+  it('hides the invitations row when there are none', () => {
+    render(<LibraryWatchlistsOverview />);
+
+    expect(screen.queryByTestId('library-watchlist-invitations-row')).toBeNull();
+  });
+
+  it('opens pending list invitations', () => {
+    mockInvitations.mockImplementation(() => ({ data: [{ watchlistId: 'wl-9' }, { watchlistId: 'wl-8' }] }));
+
+    render(<LibraryWatchlistsOverview />);
+    fireEvent.press(screen.getByLabelText('List invitations, 2'));
+
+    expect(mockPush).toHaveBeenCalledWith('/(tabs)/(app-shell)/watchlist/invitations');
+    mockInvitations.mockImplementation(() => ({ data: [] }));
+  });
+
+  it('labels shared lists by owner or people count', () => {
+    useWatchlists.mockImplementationOnce(() => ({
+      data: [
+        {
+          id: 'wl-3',
+          name: 'Date Night',
+          createdAt: '2026-01-01T00:00:00Z',
+          updatedAt: '2026-01-02T00:00:00Z',
+          itemCount: 3,
+          role: 'member',
+          memberCount: 1,
+          owner: { userId: 'u1', userName: 'ayse', displayName: 'Ayşe', avatarUrl: null },
+        },
+        {
+          id: 'wl-4',
+          name: 'Family',
+          createdAt: '2026-01-01T00:00:00Z',
+          updatedAt: '2026-01-02T00:00:00Z',
+          itemCount: 2,
+          role: 'owner',
+          memberCount: 2,
+          owner: null,
+        },
+      ],
+      isLoading: false,
+      isError: false,
+      isRefetching: false,
+      refetch: mockRefetch,
+    }));
+
+    render(<LibraryWatchlistsOverview />);
+
+    expect(screen.getByLabelText('Date Night, Shared by Ayşe · 3 titles')).toBeTruthy();
+    expect(screen.getByLabelText('Family, 3 people · 2 titles')).toBeTruthy();
   });
 });

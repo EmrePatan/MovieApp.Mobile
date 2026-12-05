@@ -11,7 +11,7 @@ import { borderRadius, spacing } from '@/theme/spacing';
 import { interaction } from '@/theme/interaction';
 import { GlassSheetLayer } from '@/components/common/GlassSheetLayer';
 
-type SheetView = 'options' | 'confirmDelete';
+type SheetView = 'options' | 'confirmDelete' | 'confirmLeave';
 
 interface WatchlistListOptionsSheetProps {
   visible: boolean;
@@ -21,6 +21,13 @@ interface WatchlistListOptionsSheetProps {
   onRename: () => void;
   onShare?: () => void;
   onConfirmDelete: () => void;
+  /** False for a member of someone else's list: rename, share and delete are the owner's. */
+  isOwner?: boolean;
+  /** Opens the people on the list (and invites for the owner). */
+  onPeople?: () => void;
+  /** Members only: leave the shared list. Called after the in-sheet confirm. */
+  onLeave?: () => void;
+  leaveLoading?: boolean;
 }
 
 interface OptionRowProps {
@@ -65,6 +72,10 @@ interface WatchlistListOptionsSheetContentProps {
   onRename: () => void;
   onShare?: () => void;
   onConfirmDelete: () => void;
+  isOwner: boolean;
+  onPeople?: () => void;
+  onLeave?: () => void;
+  leaveLoading: boolean;
 }
 
 function WatchlistListOptionsSheetContent({
@@ -74,6 +85,10 @@ function WatchlistListOptionsSheetContent({
   onRename,
   onShare,
   onConfirmDelete,
+  isOwner,
+  onPeople,
+  onLeave,
+  leaveLoading,
 }: WatchlistListOptionsSheetContentProps) {
   const { t } = useTranslation();
   const [view, setView] = useState<SheetView>('options');
@@ -96,6 +111,7 @@ function WatchlistListOptionsSheetContent({
   };
 
   const isConfirmView = view === 'confirmDelete';
+  const isLeaveConfirmView = view === 'confirmLeave';
 
   return (
     <View style={premiumSheetChrome.overlay} testID="watchlist-list-options-sheet">
@@ -109,7 +125,37 @@ function WatchlistListOptionsSheetContent({
         <GlassSheetLayer />
         <SheetHandle />
 
-        {isConfirmView ? (
+        {isLeaveConfirmView ? (
+          // In-sheet confirm, like delete.
+          <View style={styles.confirmContent}>
+            <View style={styles.confirmIconWrap}>
+              <Ionicons name="exit-outline" size={28} color={colors.error} />
+            </View>
+            <AppText variant="subtitle" style={[styles.confirmTitle, styles.sheetTitle]}>
+              {t('sharedWatchlists.leaveConfirmTitle')}
+            </AppText>
+            <AppText variant="bodySmall" muted style={styles.confirmMessage}>
+              {t('sharedWatchlists.leaveConfirmMessage', { name: listName })}
+            </AppText>
+
+            <View style={styles.confirmActions}>
+              <AppButton
+                title={t('sharedWatchlists.leave')}
+                variant="destructive"
+                loading={leaveLoading}
+                disabled={leaveLoading}
+                onPress={() => onLeave?.()}
+                testID="watchlist-leave-confirm-button"
+              />
+              <AppButton
+                title={t('common.cancel')}
+                variant="ghost"
+                disabled={leaveLoading}
+                onPress={handleBackToOptions}
+              />
+            </View>
+          </View>
+        ) : isConfirmView ? (
           <View style={styles.confirmContent}>
             <View style={styles.confirmIconWrap}>
               <Ionicons name="trash-outline" size={28} color={colors.error} />
@@ -159,7 +205,27 @@ function WatchlistListOptionsSheetContent({
             </View>
 
             <View style={styles.optionsGroup}>
-              {onShare ? (
+              {onPeople ? (
+                <>
+                  <OptionRow
+                    icon="people-outline"
+                    label={t('sharedWatchlists.peopleOption')}
+                    onPress={onPeople}
+                    testID="watchlist-people-option"
+                  />
+                  {isOwner || onLeave ? <View style={styles.optionDivider} /> : null}
+                </>
+              ) : null}
+              {!isOwner && onLeave ? (
+                <OptionRow
+                  icon="exit-outline"
+                  label={t('sharedWatchlists.leave')}
+                  destructive
+                  onPress={() => setView('confirmLeave')}
+                  testID="watchlist-leave-option"
+                />
+              ) : null}
+              {isOwner && onShare ? (
                 <>
                   <OptionRow
                     icon="share-outline"
@@ -170,20 +236,24 @@ function WatchlistListOptionsSheetContent({
                   <View style={styles.optionDivider} />
                 </>
               ) : null}
-              <OptionRow
-                icon="pencil-outline"
-                label={t('watchlists.optionsSheet.renameList')}
-                onPress={handleRename}
-                testID="watchlist-rename-option"
-              />
-              <View style={styles.optionDivider} />
-              <OptionRow
-                icon="trash-outline"
-                label={t('watchlists.optionsSheet.deleteList')}
-                destructive
-                onPress={handleDeletePress}
-                testID="watchlist-delete-option"
-              />
+              {isOwner ? (
+                <>
+                  <OptionRow
+                    icon="pencil-outline"
+                    label={t('watchlists.optionsSheet.renameList')}
+                    onPress={handleRename}
+                    testID="watchlist-rename-option"
+                  />
+                  <View style={styles.optionDivider} />
+                  <OptionRow
+                    icon="trash-outline"
+                    label={t('watchlists.optionsSheet.deleteList')}
+                    destructive
+                    onPress={handleDeletePress}
+                    testID="watchlist-delete-option"
+                  />
+                </>
+              ) : null}
             </View>
           </>
         )}
@@ -200,6 +270,10 @@ export function WatchlistListOptionsSheet({
   onRename,
   onShare,
   onConfirmDelete,
+  isOwner = true,
+  onPeople,
+  onLeave,
+  leaveLoading = false,
 }: WatchlistListOptionsSheetProps) {
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
@@ -211,6 +285,10 @@ export function WatchlistListOptionsSheet({
           onRename={onRename}
           onShare={onShare}
           onConfirmDelete={onConfirmDelete}
+          isOwner={isOwner}
+          onPeople={onPeople}
+          onLeave={onLeave}
+          leaveLoading={leaveLoading}
         />
       ) : null}
     </Modal>

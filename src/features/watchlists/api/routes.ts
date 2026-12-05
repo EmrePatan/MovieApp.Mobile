@@ -6,13 +6,39 @@ export function buildWatchlistsPath(): string {
   return '/api/watchlists';
 }
 
+/** Owned lists followed by lists shared with the user. The plain path returns owned lists only. */
+export function buildWatchlistsIncludingSharedPath(): string {
+  return '/api/watchlists?includeShared=true';
+}
+
+export function buildWatchlistMembersPath(watchlistId: string): string {
+  return `/api/watchlists/${encodePathSegment(watchlistId)}/members`;
+}
+
+export function buildWatchlistMemberPath(watchlistId: string, userId: string): string {
+  return `/api/watchlists/${encodePathSegment(watchlistId)}/members/${encodePathSegment(userId)}`;
+}
+
+export function buildWatchlistInvitationsPath(): string {
+  return '/api/watchlists/invitations';
+}
+
+export function buildWatchlistInvitationActionPath(
+  watchlistId: string,
+  action: 'accept' | 'decline',
+): string {
+  return `/api/watchlists/invitations/${encodePathSegment(watchlistId)}/${action}`;
+}
+
 export function buildWatchlistMembershipPath(
   mediaType: 'movie' | 'tv',
   contentId: string,
 ): string {
+  // includeShared: a title on a list shared with the user counts as "in a list" too.
   const params = new URLSearchParams({
     mediaType,
     contentId,
+    includeShared: 'true',
   });
 
   return `/api/watchlists/membership?${params.toString()}`;

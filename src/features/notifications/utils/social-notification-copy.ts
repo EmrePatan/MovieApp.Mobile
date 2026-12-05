@@ -1,6 +1,11 @@
 import type { TFunction } from 'i18next';
 
-export function socialNotificationText(type: string, t: TFunction): string {
+export function socialNotificationText(
+  type: string,
+  t: TFunction,
+  watchlistName?: string | null,
+): string {
+  const name = watchlistName?.trim();
   switch (type) {
     case 'FollowRequest':
       return t('social.notificationFollowRequest');
@@ -18,6 +23,18 @@ export function socialNotificationText(type: string, t: TFunction): string {
       return t('social.notificationCommentLike');
     case 'DirectMessage':
       return t('social.notificationDirectMessage');
+    case 'WatchlistInvite':
+      return name
+        ? t('sharedWatchlists.notificationInviteNamed', { name })
+        : t('sharedWatchlists.notificationInvite');
+    case 'WatchlistInviteAccepted':
+      return name
+        ? t('sharedWatchlists.notificationInviteAcceptedNamed', { name })
+        : t('sharedWatchlists.notificationInviteAccepted');
+    case 'WatchlistItemAdded':
+      return name
+        ? t('sharedWatchlists.notificationItemAddedNamed', { name })
+        : t('sharedWatchlists.notificationItemAdded');
     default:
       return t('social.notificationGeneric');
   }

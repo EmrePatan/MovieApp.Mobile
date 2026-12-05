@@ -146,6 +146,9 @@ export interface SocialNotificationItem {
   /** Parent of `commentId` when the notification points at a reply. */
   parentCommentId?: string | null;
   followId: string | null;
+  /** Shared-list notifications: the list they point at. */
+  watchlistId?: string | null;
+  watchlistName?: string | null;
   createdAt: string;
   isRead: boolean;
 }

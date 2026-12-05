@@ -1729,6 +1729,7 @@ export const stage2Fr = {
     sheetSubtitle: 'Toute personne disposant du lien peut voir cette liste.',
     shareLink: 'Partager le lien',
     createNewLink: 'Créer un nouveau lien',
+    linkCopied: 'Lien copié.',
     disableSharing: 'Arrêter le partage',
     errorTitle: 'Partage impossible',
     errorMessage: 'Impossible de créer le lien. Réessaie.',

@@ -6,6 +6,7 @@ import { es } from './locales/es';
 import { fr } from './locales/fr';
 import { it } from './locales/it';
 import { libraryImportStrings } from './locales/library-import';
+import { sharedWatchlistStrings } from './locales/shared-watchlists';
 import { pt } from './locales/pt';
 import { tr } from './locales/tr';
 import { normalizeUiLanguage, toFormatLocaleTag } from './locale-tags';
@@ -18,13 +19,55 @@ export async function ensureI18nInitialized(language: UiLanguage = 'en'): Promis
   if (!initialized) {
     await i18n.use(initReactI18next).init({
       resources: {
-        en: { translation: { ...en, libraryImport: libraryImportStrings.en } },
-        tr: { translation: { ...tr, libraryImport: libraryImportStrings.tr } },
-        es: { translation: { ...es, libraryImport: libraryImportStrings.es } },
-        de: { translation: { ...de, libraryImport: libraryImportStrings.de } },
-        fr: { translation: { ...fr, libraryImport: libraryImportStrings.fr } },
-        it: { translation: { ...it, libraryImport: libraryImportStrings.it } },
-        pt: { translation: { ...pt, libraryImport: libraryImportStrings.pt } },
+        en: {
+          translation: {
+            ...en,
+            libraryImport: libraryImportStrings.en,
+            sharedWatchlists: sharedWatchlistStrings.en,
+          },
+        },
+        tr: {
+          translation: {
+            ...tr,
+            libraryImport: libraryImportStrings.tr,
+            sharedWatchlists: sharedWatchlistStrings.tr,
+          },
+        },
+        es: {
+          translation: {
+            ...es,
+            libraryImport: libraryImportStrings.es,
+            sharedWatchlists: sharedWatchlistStrings.es,
+          },
+        },
+        de: {
+          translation: {
+            ...de,
+            libraryImport: libraryImportStrings.de,
+            sharedWatchlists: sharedWatchlistStrings.de,
+          },
+        },
+        fr: {
+          translation: {
+            ...fr,
+            libraryImport: libraryImportStrings.fr,
+            sharedWatchlists: sharedWatchlistStrings.fr,
+          },
+        },
+        it: {
+          translation: {
+            ...it,
+            libraryImport: libraryImportStrings.it,
+            sharedWatchlists: sharedWatchlistStrings.it,
+          },
+        },
+        pt: {
+          translation: {
+            ...pt,
+            libraryImport: libraryImportStrings.pt,
+            sharedWatchlists: sharedWatchlistStrings.pt,
+          },
+        },
       },
       lng: language,
       fallbackLng: 'en',

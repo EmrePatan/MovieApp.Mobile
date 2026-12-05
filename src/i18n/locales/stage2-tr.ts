@@ -1736,6 +1736,7 @@ export const stage2Tr = {
     sheetSubtitle: 'Linke sahip olan herkes bu listeyi görüntüleyebilir.',
     shareLink: 'Linki paylaş',
     createNewLink: 'Yeni link oluştur',
+    linkCopied: 'Link kopyalandı.',
     disableSharing: 'Paylaşımı kapat',
     errorTitle: 'Paylaşılamadı',
     errorMessage: 'Paylaşım linki oluşturulamadı. Lütfen tekrar dene.',

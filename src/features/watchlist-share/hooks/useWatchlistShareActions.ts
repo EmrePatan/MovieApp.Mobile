@@ -1,8 +1,8 @@
 import { useCallback } from 'react';
-import { Alert, Share } from 'react-native';
+import { Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { buildWatchlistShareMessage } from '../build-watchlist-share-message';
 import { pickWatchlistShareUrl } from '../pick-watchlist-share-url';
+import { shareWatchlistUrl } from '../share-watchlist-url';
 import { waitForShareSheetHost } from '../wait-for-share-sheet-host';
 import {
   getStoredWatchlistShareUrl,
@@ -20,8 +20,7 @@ export function useWatchlistShareActions(
 
   const openShareSheet = useCallback(
     async (url: string) => {
-      const message = buildWatchlistShareMessage(url, t);
-      await Share.share({ message, title: t('common.watchlist') });
+      await shareWatchlistUrl(url, t);
     },
     [t],
   );

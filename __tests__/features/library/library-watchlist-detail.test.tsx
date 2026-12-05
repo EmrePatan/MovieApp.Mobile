@@ -10,7 +10,13 @@ jest.mock('expo-router', () => ({
 }));
 
 jest.mock('@/auth/useAuth', () => ({
-  useAuth: jest.fn(() => ({ isAuthenticated: true })),
+  useAuth: jest.fn(() => ({ isAuthenticated: true, user: { id: 'viewer-1' } })),
+}));
+
+const mockLeaveMutate = jest.fn();
+
+jest.mock('@/features/watchlists/hooks/useSharedWatchlist', () => ({
+  useRemoveWatchlistMember: () => ({ mutate: mockLeaveMutate, isPending: false }),
 }));
 
 jest.mock('@/features/browse-quick-actions/hooks/useBrowsePosterQuickActions', () => ({
@@ -277,5 +283,79 @@ describe('LibraryWatchlistDetailContent', () => {
     fireEvent.press(screen.getByLabelText('Interstellar, Watchlist'));
 
     expect(mockPush).toHaveBeenCalledWith('/movie/movie-1');
+  });
+
+  it('does not show adder badges on a single-person list', () => {
+    renderWithProviders(<LibraryWatchlistDetailContent watchlistId="wl-1" />);
+
+    expect(screen.queryByTestId('watchlist-item-adder-badge')).toBeNull();
+  });
+
+  it('gives a member leave and people, but no owner actions, and shows who added a title', () => {
+    const { useWatchlists } = jest.requireMock('@/features/watchlists/hooks/useWatchlists') as {
+      useWatchlists: jest.Mock;
+    };
+    const { useWatchlistItems } = jest.requireMock('@/features/watchlists/hooks/useWatchlistItems') as {
+      useWatchlistItems: jest.Mock;
+    };
+    const ownList = useWatchlists();
+    const ownItems = useWatchlistItems();
+    const sharedList = {
+      ...ownList,
+      data: [
+        {
+          ...ownList.data[0],
+          role: 'member',
+          memberCount: 1,
+          owner: { userId: 'u1', userName: 'ayse', displayName: 'Ayşe', avatarUrl: null },
+        },
+      ],
+    };
+    const page = ownItems.data.pages[0];
+    const sharedItems = {
+      ...ownItems,
+      data: {
+        pages: [
+          {
+            ...page,
+            movies: [
+              {
+                ...page.movies[0],
+                addedBy: { userId: 'u1', userName: 'ayse', displayName: 'Ayşe', avatarUrl: null, isHidden: false },
+              },
+            ],
+          },
+        ],
+      },
+    };
+    useWatchlists.mockImplementation(() => sharedList);
+    useWatchlistItems.mockImplementation(() => sharedItems);
+
+    try {
+      renderWithProviders(<LibraryWatchlistDetailContent watchlistId="wl-1" />);
+
+      expect(screen.getByText('Shared by Ayşe · 2 people')).toBeTruthy();
+      expect(screen.getByTestId('watchlist-item-adder-badge')).toBeTruthy();
+
+      fireEvent.press(screen.getByLabelText('Watchlist options'));
+
+      expect(screen.getByTestId('watchlist-people-option')).toBeTruthy();
+      expect(screen.getByTestId('watchlist-leave-option')).toBeTruthy();
+      expect(screen.queryByTestId('watchlist-rename-option')).toBeNull();
+      expect(screen.queryByTestId('watchlist-delete-option')).toBeNull();
+
+      // Leave confirms inside the sheet (Alert.alert with buttons shows nothing on web).
+      fireEvent.press(screen.getByTestId('watchlist-leave-option'));
+      expect(mockLeaveMutate).not.toHaveBeenCalled();
+      fireEvent.press(screen.getByTestId('watchlist-leave-confirm-button'));
+      expect(mockLeaveMutate).toHaveBeenCalledWith('viewer-1', expect.any(Object));
+
+      fireEvent.press(screen.getByText('Cancel'));
+      fireEvent.press(screen.getByTestId('watchlist-people-option'));
+      expect(mockPush).toHaveBeenCalledWith('/watchlist/members/wl-1');
+    } finally {
+      useWatchlists.mockImplementation(() => ownList);
+      useWatchlistItems.mockImplementation(() => ownItems);
+    }
   });
 });
