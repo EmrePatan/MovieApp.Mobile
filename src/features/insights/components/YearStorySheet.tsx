@@ -16,16 +16,18 @@ import { AppBottomSheet } from '@/components/layout/AppBottomSheet';
 import { useAuthFonts } from '@/features/auth/useAuthFonts';
 import { PRODUCT_METRICS } from '@/features/metrics/product-metric-types';
 import { trackProductMetric } from '@/features/metrics/track-product-metric';
+import { buildAppDownloadUrl } from '@/features/sharing/app-download-link';
+import { copyShareText } from '@/features/sharing/copy-share-text';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
 import type { InsightsV3Response } from '../types';
 import type { YearStoryCardKind } from '../utils/year-story';
-import { formatStoreAddress, YEAR_STORY_BASE_WIDTH, YearStoryCard } from './YearStoryCard';
+import { YEAR_STORY_BASE_WIDTH, YearStoryCard } from './YearStoryCard';
 
 /** Instagram story frame, in pixels. */
 const STORY_PIXELS = { width: 1080, height: 1920 };
-/** Sheet header, progress bar, controls, button and safe areas around the card. */
-const SHEET_CHROME_HEIGHT = 290;
+/** Sheet header, progress bar, controls, button, copy hint and safe areas around the card. */
+const SHEET_CHROME_HEIGHT = 310;
 const MIN_CARD_WIDTH = 200;
 
 /**
@@ -100,14 +102,17 @@ function YearStoryPager({
     [cards.length],
   );
 
+  const shareMessage = t('insights.story.shareMessage', {
+    year,
+    url: buildAppDownloadUrl('year'),
+  });
+
   const shareText = useCallback(async () => {
-    const result = await Share.share({
-      message: t('insights.story.shareMessage', { year, url: formatStoreAddress() }),
-    });
+    const result = await Share.share({ message: shareMessage });
     if (result?.action !== Share.dismissedAction) {
       trackProductMetric(PRODUCT_METRICS.yearStoryShared);
     }
-  }, [t, year]);
+  }, [shareMessage]);
 
   const handleShare = useCallback(async () => {
     // State updates lag a double tap; the ref does not.
@@ -129,6 +134,8 @@ function YearStoryPager({
         ...storyCaptureSize(Platform.OS, PixelRatio.get()),
       });
       if (await Sharing.isAvailableAsync()) {
+        // The image share carries no text; the caption waits on the clipboard.
+        await copyShareText(shareMessage);
         await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png' });
         // The OS does not report whether the member went through with it, only that the
         // share sheet opened with the image.
@@ -151,7 +158,7 @@ function YearStoryPager({
       sharing.current = false;
       setBusy(false);
     }
-  }, [shareText, t]);
+  }, [shareMessage, shareText, t]);
 
   if (!kind) {
     return null;
@@ -235,6 +242,9 @@ function YearStoryPager({
           </>
         )}
       </Pressable>
+      <AppText variant="caption" style={styles.failure} testID="year-story-copy-hint">
+        {t('insights.share.copyHint')}
+      </AppText>
       {failure ? (
         <AppText variant="caption" style={styles.failure} testID="year-story-failure">
           {failure}

@@ -3,8 +3,9 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/common/AppText';
-import { getDefaultStoreUrlForPlatform } from '@/features/app-config/store-urls';
 import { authTypography } from '@/features/auth/auth-typography';
+import { buildAppDownloadUrl, formatAppDownloadAddress } from '@/features/sharing/app-download-link';
+import { AppDownloadQr } from '@/features/sharing/components/AppDownloadQr';
 import { translateGenreName } from '@/i18n/catalog-labels';
 import { getUiFormatLocaleTag } from '@/i18n';
 import { colors } from '@/theme/colors';
@@ -20,10 +21,6 @@ import { isTimeBasedStoryCard, type YearStoryCardKind } from '../utils/year-stor
 
 /** Card width the type sizes below are drawn for; other widths scale from it. */
 export const YEAR_STORY_BASE_WIDTH = 300;
-
-export function formatStoreAddress(): string {
-  return getDefaultStoreUrlForPlatform().replace(/^https:\/\//, '');
-}
 
 interface YearStoryCardProps {
   kind: YearStoryCardKind;
@@ -259,9 +256,21 @@ export function YearStoryCard({ kind, insights, year, width, coverPath }: YearSt
         {notes.length > 0 ? (
           <View testID="year-story-footnote">{text(notes.join(' '), 9, styles.footnote, 4)}</View>
         ) : null}
-        <View style={[styles.footer, { paddingTop: 8 * scale, gap: 2 * scale }]}>
-          {text('MOVIE CAVE', 13, styles.brand)}
-          {text(formatStoreAddress(), 8.5, styles.store, 2)}
+        <View style={[styles.footer, { paddingTop: 8 * scale, gap: 10 * scale }]}>
+          <AppDownloadQr
+            value={buildAppDownloadUrl('year')}
+            size={40 * scale}
+            testID="year-story-qr"
+          />
+          <View style={{ gap: 2 * scale }}>
+            {text('MOVIE CAVE', 13, styles.brand)}
+            {text(
+              `${t('insights.share.qrCaption')} · ${formatAppDownloadAddress()}`,
+              8.5,
+              styles.store,
+              2,
+            )}
+          </View>
         </View>
       </View>
     </View>
@@ -348,7 +357,9 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   footer: {
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: 'rgba(236, 210, 150, 0.4)',
   },

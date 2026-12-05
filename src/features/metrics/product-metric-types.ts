@@ -20,6 +20,10 @@ export const PRODUCT_METRICS = {
   detailShareOpened: 'detail_share_opened',
   sharedContentLinkOpened: 'shared_content_link_opened',
   yearStoryShared: 'year_story_shared',
+  dnaCardShared: 'dna_card_shared',
+  storeReviewRequestedWatch: 'store_review_requested_watch',
+  storeReviewRequestedImport: 'store_review_requested_import',
+  storeReviewRequestedAchievement: 'store_review_requested_achievement',
 } as const;
 
 export type ProductMetricName = (typeof PRODUCT_METRICS)[keyof typeof PRODUCT_METRICS];

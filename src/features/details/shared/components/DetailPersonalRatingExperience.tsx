@@ -21,6 +21,7 @@ import { formatPersonalRatingOutOfFive } from '@/features/ratings/utils/format-p
 import { useEpisodeWatchStatus } from '@/features/watch-history/hooks/useEpisodeWatchStatus';
 import { useHoldWatchHistoryHint } from '@/features/watch-history/hooks/useHoldWatchHistoryHint';
 import { useMovieWatchStatus } from '@/features/watch-history/hooks/useMovieWatchStatus';
+import { useHoldStoreReview } from '@/features/store-review/useHoldStoreReview';
 import { colors } from '@/theme/colors';
 import { layout } from '@/theme/layout';
 import { spacing } from '@/theme/spacing';
@@ -66,6 +67,7 @@ export function DetailPersonalRatingProvider({
   const [promptSheetBusy, setPromptSheetBusy] = useState(false);
   const closePromptTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useHoldWatchHistoryHint(promptVisible);
+  useHoldStoreReview(promptVisible);
 
   const clearPromptCloseTimeout = useCallback(() => {
     if (closePromptTimeoutRef.current) {
