@@ -77,8 +77,23 @@ describe('store review policy', () => {
     expect(parseStoreReviewState('{not json')).toEqual(INITIAL_STORE_REVIEW_STATE);
     expect(
       parseStoreReviewState(
-        JSON.stringify({ promptedAt: ['x', 4], watchCount: 'many', lastNegativeAt: 7 }),
+        JSON.stringify({
+          promptedAt: ['x', 4],
+          watchCount: 'many',
+          lastNegativeAt: 7,
+          countedWatchKeys: ['movie:1', 2],
+        }),
       ),
-    ).toEqual({ promptedAt: ['x'], promptedVersions: [], lastNegativeAt: null, watchCount: 0 });
+    ).toEqual({
+      promptedAt: ['x'],
+      promptedVersions: [],
+      lastNegativeAt: null,
+      watchCount: 0,
+      countedWatchKeys: ['movie:1'],
+    });
+  });
+
+  it('reads state written before counted titles were remembered', () => {
+    expect(parseStoreReviewState(JSON.stringify({ watchCount: 12 })).countedWatchKeys).toEqual([]);
   });
 });
