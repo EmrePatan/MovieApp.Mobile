@@ -225,7 +225,7 @@ export function useToggleMovieWatched(movieId: string) {
       queryClient.setQueryData(movieWatchStatusQueryKey(movieId), nextValue);
       if (nextValue.isWatched) {
         removeWatchedMovieFromHomeRecommendations(queryClient, movieId);
-        void recordWatchForStoreReview();
+        void recordWatchForStoreReview(`movie:${movieId}`);
       }
       invalidateMovieWatchHistoryQueries(queryClient, movieId);
     },
@@ -331,7 +331,7 @@ export function useToggleEpisodeWatched(tvShowId: string, seasonNumber: number) 
     onSuccess: (nextValue, { episodeId }) => {
       queryClient.setQueryData(episodeWatchStatusQueryKey(episodeId), nextValue);
       if (nextValue.isWatched) {
-        void recordWatchForStoreReview();
+        void recordWatchForStoreReview(`episode:${episodeId}`);
       }
       invalidateEpisodeWatchHistoryQueries(
         queryClient,

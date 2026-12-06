@@ -22,15 +22,24 @@ export interface StoreReviewState {
   promptedVersions: string[];
   /** ISO time of the last bad experience, or null. */
   lastNegativeAt: string | null;
-  /** Movies and single episodes marked watched on this install. */
+  /**
+   * Movies and single episodes marked watched on this install. Bulk marks (a season, a whole show,
+   * "watched up to here") are not counted on purpose: they are catalogue upkeep, not a happy moment.
+   */
   watchCount: number;
+  /** Recently counted titles, so unmarking and marking the same one again does not count twice. */
+  countedWatchKeys: string[];
 }
+
+/** How many counted titles are remembered; older ones drop off first. */
+export const STORE_REVIEW_COUNTED_KEYS_LIMIT = 300;
 
 export const INITIAL_STORE_REVIEW_STATE: StoreReviewState = {
   promptedAt: [],
   promptedVersions: [],
   lastNegativeAt: null,
   watchCount: 0,
+  countedWatchKeys: [],
 };
 
 export type StoreReviewDecision =
@@ -113,6 +122,7 @@ export function parseStoreReviewState(raw: string | null): StoreReviewState {
         typeof value.watchCount === 'number' && Number.isFinite(value.watchCount)
           ? Math.max(0, Math.trunc(value.watchCount))
           : 0,
+      countedWatchKeys: strings(value.countedWatchKeys).slice(-STORE_REVIEW_COUNTED_KEYS_LIMIT),
     };
   } catch {
     return INITIAL_STORE_REVIEW_STATE;

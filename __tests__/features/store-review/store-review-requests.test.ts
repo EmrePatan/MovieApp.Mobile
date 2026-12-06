@@ -1,6 +1,10 @@
 import { ApiError } from '@/api/errors';
 import { trackProductMetric } from '@/features/metrics/track-product-metric';
-import { noteErrorForStoreReview } from '@/features/store-review/negative-experience';
+import {
+  noteErrorForStoreReview,
+  noteQueryErrorForStoreReview,
+} from '@/features/store-review/negative-experience';
+import { STORE_REVIEW_COUNTED_KEYS_LIMIT } from '@/features/store-review/store-review-policy';
 import {
   holdStoreReview,
   markStoreReviewNegativeExperience,
@@ -183,18 +187,73 @@ describe('queue and holds', () => {
 describe('recordWatchForStoreReview', () => {
   it('counts every watch, also when marked at the same time, and queues at the 10th', async () => {
     jest.useFakeTimers();
-    await Promise.all(Array.from({ length: 9 }, () => recordWatchForStoreReview()));
+    await Promise.all(
+      Array.from({ length: 9 }, (_, index) => recordWatchForStoreReview(`movie:${index}`)),
+    );
     expect(stored().watchCount).toBe(9);
 
     jest.advanceTimersByTime(STORE_REVIEW_QUEUE_DELAY_MS);
     await settle();
     expect(mockRequestReview).not.toHaveBeenCalled();
 
-    await recordWatchForStoreReview();
+    await recordWatchForStoreReview('episode:9');
     expect(stored().watchCount).toBe(10);
     jest.advanceTimersByTime(STORE_REVIEW_QUEUE_DELAY_MS);
     await settle();
     expect(mockRequestReview).toHaveBeenCalledTimes(1);
     expect(trackProductMetric).toHaveBeenCalledWith('store_review_requested_watch');
+  });
+
+  it('does not count the same title again after unmarking and marking it', async () => {
+    jest.useFakeTimers();
+    for (let index = 0; index < 9; index += 1) {
+      await recordWatchForStoreReview(`movie:${index}`);
+    }
+    // Toggling one title off and on repeatedly must not reach the 10th-watch milestone.
+    await recordWatchForStoreReview('movie:3');
+    await recordWatchForStoreReview('movie:3');
+
+    expect(stored().watchCount).toBe(9);
+    jest.advanceTimersByTime(STORE_REVIEW_QUEUE_DELAY_MS);
+    await settle();
+    expect(mockRequestReview).not.toHaveBeenCalled();
+  });
+
+  it('keeps only the most recent counted titles', async () => {
+    for (let index = 0; index < STORE_REVIEW_COUNTED_KEYS_LIMIT + 5; index += 1) {
+      await recordWatchForStoreReview(`movie:${index}`);
+    }
+
+    expect(stored().countedWatchKeys).toHaveLength(STORE_REVIEW_COUNTED_KEYS_LIMIT);
+    expect(stored().countedWatchKeys[0]).toBe('movie:5');
+    expect(stored().watchCount).toBe(STORE_REVIEW_COUNTED_KEYS_LIMIT + 5);
+  });
+});
+
+describe('noteQueryErrorForStoreReview', () => {
+  const serverError = new ApiError({ kind: 'server', status: 500 });
+
+  it('ignores a failed background refresh that kept the old data', async () => {
+    noteQueryErrorForStoreReview(serverError, { state: { data: { items: [] } } });
+    await settle();
+
+    expect(stored().lastNegativeAt).toBeUndefined();
+    await expect(requestStoreReviewNow('import_completed')).resolves.toBe(true);
+  });
+
+  it('ignores loads that fail while the app is in the background', async () => {
+    mockAppState.currentState = 'background';
+    noteQueryErrorForStoreReview(serverError, { state: { data: undefined } });
+    await settle();
+
+    expect(stored().lastNegativeAt).toBeUndefined();
+  });
+
+  it('counts a first load the member saw fail', async () => {
+    noteQueryErrorForStoreReview(serverError, { state: { data: undefined } });
+    await settle();
+
+    expect(typeof stored().lastNegativeAt).toBe('string');
+    await expect(requestStoreReviewNow('import_completed')).resolves.toBe(false);
   });
 });
