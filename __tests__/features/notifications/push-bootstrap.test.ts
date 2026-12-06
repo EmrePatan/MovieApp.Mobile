@@ -84,6 +84,76 @@ describe('library import push', () => {
   });
 });
 
+describe('weekly digest push', () => {
+  const titleId = '7c9e6679-7425-40de-944b-e07fc1f90ae7';
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    resetNotificationBootstrapStateForTests();
+  });
+
+  it.each([
+    [{ target: 'movie', targetId: titleId }, `/movie/${titleId}`],
+    [{ target: 'tv', targetId: titleId }, `/tv/${titleId}`],
+    [{ target: 'leaving-soon' }, '/leaving-soon'],
+    [{ target: 'upcoming' }, '/upcoming'],
+  ])('opens the right screen for %j', async (target, route) => {
+    const navigate = jest.fn();
+
+    await processNotificationResponse(
+      createNotificationResponse(
+        { type: 'weekly-digest', notificationId: 'digest-1', ...target },
+        `digest-${route}`,
+      ),
+      { isAuthenticated: true, navigate, invalidateNotifications: jest.fn() },
+    );
+
+    expect(navigate).toHaveBeenCalledWith(route);
+    // It is push-only, so there is no inbox row to mark read.
+    expect(mockMarkNotificationRead).not.toHaveBeenCalled();
+  });
+
+  it('falls back to the upcoming list for an unknown target or a bad title id', async () => {
+    const navigate = jest.fn();
+    const options = { isAuthenticated: true, navigate, invalidateNotifications: jest.fn() };
+
+    await processNotificationResponse(
+      createNotificationResponse({ type: 'weekly-digest', target: 'tv', targetId: 'not-a-guid' }, 'bad-id'),
+      options,
+    );
+    await processNotificationResponse(
+      createNotificationResponse({ type: 'weekly-digest', target: 'elsewhere' }, 'bad-target'),
+      options,
+    );
+
+    expect(navigate).toHaveBeenNthCalledWith(1, '/upcoming');
+    expect(navigate).toHaveBeenNthCalledWith(2, '/upcoming');
+  });
+
+  it('waits for sign-in and opens the screen once afterwards', async () => {
+    const navigate = jest.fn();
+    const response = createNotificationResponse(
+      { type: 'weekly-digest', notificationId: 'digest-2', target: 'leaving-soon' },
+      'digest-pending',
+    );
+
+    await processNotificationResponse(response, {
+      isAuthenticated: false,
+      navigate,
+      invalidateNotifications: jest.fn(),
+    });
+    expect(navigate).not.toHaveBeenCalled();
+    expect(getPendingNotificationResponseForTests()).toBe(response);
+
+    const options = { isAuthenticated: true, navigate, invalidateNotifications: jest.fn() };
+    await processNotificationResponse(response, options);
+    await processNotificationResponse(response, options);
+
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(navigate).toHaveBeenCalledWith('/leaving-soon');
+  });
+});
+
 describe('notification push bootstrap', () => {
   beforeEach(() => {
     jest.clearAllMocks();

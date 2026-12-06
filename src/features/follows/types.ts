@@ -18,6 +18,8 @@ export interface RegisterPushDeviceRequest {
   expoPushToken: string;
   platform: 'ios' | 'android';
   contentLocale?: string;
+  /** IANA zone such as Europe/Istanbul. The server sends the weekly recap at the user's local evening. */
+  timeZone?: string;
 }
 
 export interface UnregisterPushDeviceRequest {

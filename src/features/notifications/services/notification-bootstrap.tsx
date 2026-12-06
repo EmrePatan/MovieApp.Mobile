@@ -8,7 +8,7 @@ import { ensurePushDeviceRegisteredAsync } from '@/features/follows/services/pus
 import { markSocialNotificationRead } from '@/features/social/api/social-api';
 import { invalidateCachesAfterLibraryImport } from '@/features/library-import/invalidate-after-library-import';
 import { markNotificationRead } from '../api/notifications-api';
-import { buildNotificationRoute } from '../utils/notification-navigation';
+import { buildNotificationRoute, buildWeeklyDigestRoute } from '../utils/notification-navigation';
 import { buildSharedWatchlistRoute } from '../utils/shared-watchlist-route';
 
 Notifications.setNotificationHandler({
@@ -136,6 +136,13 @@ export async function processNotificationResponse(
     } finally {
       inFlightNotificationResponseKeys.delete(responseKey);
     }
+    return;
+  }
+
+  if (data?.type === 'weekly-digest') {
+    // Push-only: it has no inbox row to mark read, so the tap just opens the target.
+    lastProcessedNotificationResponseKey = responseKey;
+    options.navigate(buildWeeklyDigestRoute(data));
     return;
   }
 

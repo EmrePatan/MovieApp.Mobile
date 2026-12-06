@@ -12,6 +12,7 @@ import { watchTogetherStrings } from './locales/watch-together';
 import { pickedTogetherStrings } from './locales/picked-together';
 import { sharedWatchlistStrings } from './locales/shared-watchlists';
 import { platformCoverageStrings } from './locales/platform-coverage';
+import { weeklyDigestStrings } from './locales/weekly-digest';
 import { pt } from './locales/pt';
 import { tr } from './locales/tr';
 import { normalizeUiLanguage, toFormatLocaleTag } from './locale-tags';
@@ -24,13 +25,13 @@ export async function ensureI18nInitialized(language: UiLanguage = 'en'): Promis
   if (!initialized) {
     await i18n.use(initReactI18next).init({
       resources: {
-        en: { translation: { ...en, libraryImport: libraryImportStrings.en, watchTogether: watchTogetherStrings.en, pickedTogether: pickedTogetherStrings.en, publicProfile: publicProfileStrings.en, dailyGuess: dailyGuessStrings.en, sharedWatchlists: sharedWatchlistStrings.en, platformCoverage: platformCoverageStrings.en } },
-        tr: { translation: { ...tr, libraryImport: libraryImportStrings.tr, watchTogether: watchTogetherStrings.tr, pickedTogether: pickedTogetherStrings.tr, publicProfile: publicProfileStrings.tr, dailyGuess: dailyGuessStrings.tr, sharedWatchlists: sharedWatchlistStrings.tr, platformCoverage: platformCoverageStrings.tr } },
-        es: { translation: { ...es, libraryImport: libraryImportStrings.es, watchTogether: watchTogetherStrings.es, pickedTogether: pickedTogetherStrings.es, publicProfile: publicProfileStrings.es, sharedWatchlists: sharedWatchlistStrings.es, platformCoverage: platformCoverageStrings.es } },
-        de: { translation: { ...de, libraryImport: libraryImportStrings.de, watchTogether: watchTogetherStrings.de, pickedTogether: pickedTogetherStrings.de, publicProfile: publicProfileStrings.de, sharedWatchlists: sharedWatchlistStrings.de, platformCoverage: platformCoverageStrings.de } },
-        fr: { translation: { ...fr, libraryImport: libraryImportStrings.fr, watchTogether: watchTogetherStrings.fr, pickedTogether: pickedTogetherStrings.fr, publicProfile: publicProfileStrings.fr, sharedWatchlists: sharedWatchlistStrings.fr, platformCoverage: platformCoverageStrings.fr } },
-        it: { translation: { ...it, libraryImport: libraryImportStrings.it, watchTogether: watchTogetherStrings.it, pickedTogether: pickedTogetherStrings.it, publicProfile: publicProfileStrings.it, sharedWatchlists: sharedWatchlistStrings.it, platformCoverage: platformCoverageStrings.it } },
-        pt: { translation: { ...pt, libraryImport: libraryImportStrings.pt, watchTogether: watchTogetherStrings.pt, pickedTogether: pickedTogetherStrings.pt, publicProfile: publicProfileStrings.pt, sharedWatchlists: sharedWatchlistStrings.pt, platformCoverage: platformCoverageStrings.pt } },
+        en: { translation: { ...en, libraryImport: libraryImportStrings.en, watchTogether: watchTogetherStrings.en, pickedTogether: pickedTogetherStrings.en, publicProfile: publicProfileStrings.en, dailyGuess: dailyGuessStrings.en, sharedWatchlists: sharedWatchlistStrings.en, platformCoverage: platformCoverageStrings.en, weeklyDigest: weeklyDigestStrings.en } },
+        tr: { translation: { ...tr, libraryImport: libraryImportStrings.tr, watchTogether: watchTogetherStrings.tr, pickedTogether: pickedTogetherStrings.tr, publicProfile: publicProfileStrings.tr, dailyGuess: dailyGuessStrings.tr, sharedWatchlists: sharedWatchlistStrings.tr, platformCoverage: platformCoverageStrings.tr, weeklyDigest: weeklyDigestStrings.tr } },
+        es: { translation: { ...es, libraryImport: libraryImportStrings.es, watchTogether: watchTogetherStrings.es, pickedTogether: pickedTogetherStrings.es, publicProfile: publicProfileStrings.es, sharedWatchlists: sharedWatchlistStrings.es, platformCoverage: platformCoverageStrings.es, weeklyDigest: weeklyDigestStrings.es } },
+        de: { translation: { ...de, libraryImport: libraryImportStrings.de, watchTogether: watchTogetherStrings.de, pickedTogether: pickedTogetherStrings.de, publicProfile: publicProfileStrings.de, sharedWatchlists: sharedWatchlistStrings.de, platformCoverage: platformCoverageStrings.de, weeklyDigest: weeklyDigestStrings.de } },
+        fr: { translation: { ...fr, libraryImport: libraryImportStrings.fr, watchTogether: watchTogetherStrings.fr, pickedTogether: pickedTogetherStrings.fr, publicProfile: publicProfileStrings.fr, sharedWatchlists: sharedWatchlistStrings.fr, platformCoverage: platformCoverageStrings.fr, weeklyDigest: weeklyDigestStrings.fr } },
+        it: { translation: { ...it, libraryImport: libraryImportStrings.it, watchTogether: watchTogetherStrings.it, pickedTogether: pickedTogetherStrings.it, publicProfile: publicProfileStrings.it, sharedWatchlists: sharedWatchlistStrings.it, platformCoverage: platformCoverageStrings.it, weeklyDigest: weeklyDigestStrings.it } },
+        pt: { translation: { ...pt, libraryImport: libraryImportStrings.pt, watchTogether: watchTogetherStrings.pt, pickedTogether: pickedTogetherStrings.pt, publicProfile: publicProfileStrings.pt, sharedWatchlists: sharedWatchlistStrings.pt, platformCoverage: platformCoverageStrings.pt, weeklyDigest: weeklyDigestStrings.pt } },
       },
       lng: language,
       fallbackLng: 'en',

@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
+import { getCalendars } from 'expo-localization';
 import * as Notifications from 'expo-notifications';
 import { getUiFormatLocaleTag } from '@/i18n';
 import { registerPushDevice, unregisterPushDevice } from '../api/push-devices-api';
@@ -10,6 +11,15 @@ import {
   getStoredExpoPushToken,
   saveRegisteredExpoPushToken,
 } from './push-device-storage';
+
+/** The device's IANA time zone, or undefined when the platform cannot tell. */
+function getDeviceTimeZone(): string | undefined {
+  try {
+    return getCalendars()[0]?.timeZone ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 let lastRegisteredExpoPushToken: string | null = null;
 let permissionRequestAttempted = false;
@@ -109,6 +119,7 @@ export async function ensurePushDeviceRegisteredAsync(
     expoPushToken,
     platform: Platform.OS === 'ios' ? 'ios' : 'android',
     contentLocale: getUiFormatLocaleTag(),
+    timeZone: getDeviceTimeZone(),
   });
 
   lastRegisteredExpoPushToken = expoPushToken;
