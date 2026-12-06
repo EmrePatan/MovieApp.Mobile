@@ -167,6 +167,83 @@ export function YearStoryCard({ kind, insights, year, width, coverPath }: YearSt
             </View>
           </>
         ) : null;
+      case 'streak': {
+        const longest = insights.yourRecords.longestStreakDays ?? 0;
+        const current = insights.streaks?.currentWatchStreakDays ?? 0;
+        const bestWeek = insights.yourRecords.bestMovieWeek?.count ?? 0;
+        return (
+          <>
+            {text(t('insights.story.streak.kicker'), 13, styles.kicker)}
+            {text(number(longest), 84, styles.hero, 1)}
+            {text(t('insights.story.streak.unit', { count: longest }), 20, styles.accent, 2)}
+            <View style={{ gap: 8 * scale, alignItems: 'center' }}>
+              {current >= 2
+                ? text(t('insights.story.streak.current', { count: current }), 15, styles.body, 2)
+                : null}
+              {bestWeek >= 2
+                ? text(t('insights.story.streak.bestWeek', { count: bestWeek }), 15, styles.body, 2)
+                : null}
+            </View>
+            {text(t('insights.story.dna.scope'), 11, styles.label, 2)}
+          </>
+        );
+      }
+      case 'ratings': {
+        const ratings = insights.yourRatings;
+        const oneDecimal = (value: number) =>
+          value.toLocaleString(getUiFormatLocaleTag(), {
+            minimumFractionDigits: 1,
+            maximumFractionDigits: 1,
+          });
+        const averageLabel = oneDecimal(ratings.averageStars ?? 0);
+        const loved = ratings.highestRatedGenre;
+        // A lone rated genre is both the best and the worst; say it once.
+        const toughest =
+          ratings.lowestRatedGenre && ratings.lowestRatedGenre.genreId !== loved?.genreId
+            ? ratings.lowestRatedGenre
+            : null;
+        const countByStars = new Map(ratings.distribution.map((item) => [item.stars, item.count]));
+        const distribution = [1, 2, 3, 4, 5].map((stars) => ({
+          stars,
+          count: countByStars.get(stars) ?? 0,
+        }));
+        const distributionMax = Math.max(1, ...distribution.map((item) => item.count));
+        const genreRow = (label: string, genre: { name: string; averageStars: number }) => (
+          <View key={label} style={{ gap: 3 * scale }}>
+            {text(label, 11, [styles.label, styles.alignStart], 1)}
+            <View style={styles.genreLine}>
+              {text(translateGenreName(genre.name), 14, styles.body, 1)}
+              {text(`★ ${oneDecimal(genre.averageStars)}`, 14, styles.accent)}
+            </View>
+          </View>
+        );
+        return (
+          <>
+            {text(t('insights.story.ratings.kicker'), 13, styles.kicker)}
+            {text(`★ ${averageLabel}`, 72, styles.hero, 1)}
+            {text(t('insights.story.ratings.average'), 18, styles.accent, 2)}
+            {text(t('insights.story.ratings.basedOn', { count: ratings.count }), 12, styles.label, 1)}
+            <View style={[styles.bars, { height: 64 * scale, gap: 6 * scale }]}>
+              {distribution.map((item) => (
+                <View key={item.stars} style={styles.barSlot}>
+                  <View
+                    style={[
+                      styles.bar,
+                      item.count === distributionMax && styles.barPeak,
+                      { height: Math.max(3, (item.count / distributionMax) * 64 * scale) },
+                    ]}
+                  />
+                </View>
+              ))}
+            </View>
+            <View style={{ alignSelf: 'stretch', gap: 10 * scale }}>
+              {loved ? genreRow(t('insights.story.ratings.loved'), loved) : null}
+              {toughest ? genreRow(t('insights.story.ratings.toughest'), toughest) : null}
+            </View>
+            {text(t('insights.story.dna.scope'), 11, styles.label, 2)}
+          </>
+        );
+      }
       case 'outlier':
         return outlier ? (
           <>
@@ -259,7 +336,8 @@ export function YearStoryCard({ kind, insights, year, width, coverPath }: YearSt
         <View style={[styles.footer, { paddingTop: 8 * scale, gap: 10 * scale }]}>
           <AppDownloadQr
             value={buildAppDownloadUrl('year')}
-            size={40 * scale}
+            // About 18% of the card width (~195 px in the 1080 px export), so it scans from a screen.
+            size={54 * scale}
             testID="year-story-qr"
           />
           <View style={{ gap: 2 * scale }}>
@@ -315,6 +393,9 @@ const styles = StyleSheet.create({
   label: {
     color: colors.textSecondary,
     textAlign: 'center',
+  },
+  alignStart: {
+    textAlign: 'left',
   },
   genreLine: {
     flexDirection: 'row',

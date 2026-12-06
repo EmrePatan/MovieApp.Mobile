@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { PixelRatio, Platform, Share } from 'react-native';
 import { toUpperForLocale } from '@/utils/uppercase';
+import { YearStoryCard } from '@/features/insights/components/YearStoryCard';
 import { storyCaptureSize, YearStorySheet } from '@/features/insights/components/YearStorySheet';
 import { trackProductMetric } from '@/features/metrics/track-product-metric';
 import type { InsightsV3Response, InsightsV3YearStory } from '@/features/insights/types';
@@ -64,15 +65,45 @@ function insightsWith(
 }
 
 describe('buildYearStoryCards', () => {
-  it('builds the full six-card story when every card has enough data', () => {
+  it('builds the full eight-card story when every card has enough data', () => {
     expect(buildYearStoryCards(insightsWith())).toEqual([
       'cover',
       'dna',
       'hours',
       'month',
+      'streak',
+      'ratings',
       'outlier',
       'summary',
     ]);
+  });
+
+  it('leaves the streak card out under three days and the ratings card under five ratings', () => {
+    const thin: InsightsV3Response = {
+      ...insightsWith(),
+      yourRecords: { ...insightsV3Fixture.yourRecords, longestStreakDays: 2 },
+      yourRatings: { ...insightsV3Fixture.yourRatings, count: 4 },
+    };
+    expect(buildYearStoryCards(thin)).not.toContain('streak');
+    expect(buildYearStoryCards(thin)).not.toContain('ratings');
+
+    const edge: InsightsV3Response = {
+      ...thin,
+      yourRecords: { ...thin.yourRecords, longestStreakDays: 3 },
+      yourRatings: { ...thin.yourRatings, count: 5 },
+    };
+    expect(buildYearStoryCards(edge)).toEqual(expect.arrayContaining(['streak', 'ratings']));
+  });
+
+  it('leaves the ratings card out without an average, and the streak card without a streak', () => {
+    const none: InsightsV3Response = {
+      ...insightsWith(),
+      yourRecords: { ...insightsV3Fixture.yourRecords, longestStreakDays: null },
+      yourRatings: { ...insightsV3Fixture.yourRatings, averageStars: null },
+    };
+    const cards = buildYearStoryCards(none);
+    expect(cards).not.toContain('streak');
+    expect(cards).not.toContain('ratings');
   });
 
   it('has no story without server figures, since undated watches could not be excluded', () => {
@@ -88,10 +119,14 @@ describe('buildYearStoryCards', () => {
   });
 
   it('drops each thin card on its own', () => {
-    const insights = insightsWith(
-      { datedMinutes: 119, ratingOutlier: null },
-      { peakMonth: { year: 2026, month: 6, movies: 4, episodes: 0, total: 4 } },
-    );
+    const insights: InsightsV3Response = {
+      ...insightsWith(
+        { datedMinutes: 119, ratingOutlier: null },
+        { peakMonth: { year: 2026, month: 6, movies: 4, episodes: 0, total: 4 } },
+      ),
+      yourRecords: { ...insightsV3Fixture.yourRecords, longestStreakDays: 1 },
+      yourRatings: { ...insightsV3Fixture.yourRatings, count: 0, averageStars: null },
+    };
     // Only the DNA is left, so there is nothing to recap.
     expect(buildYearStoryCards(insights)).toEqual(['cover', 'dna']);
   });
@@ -108,6 +143,8 @@ describe('buildYearStoryCards', () => {
     const insights: InsightsV3Response = {
       ...insightsWith({ datedMinutes: 0, ratingOutlier: null }, { peakMonth: null }),
       movieDna: { ...insightsV3Fixture.movieDna, topGenres: [] },
+      yourRecords: { ...insightsV3Fixture.yourRecords, longestStreakDays: 0 },
+      yourRatings: { ...insightsV3Fixture.yourRatings, count: 0, averageStars: null },
     };
     expect(buildYearStoryCards(insights)).toEqual([]);
   });
@@ -214,6 +251,70 @@ describe('YearStorySheet', () => {
     expect(spy).toHaveBeenCalled();
     expect(trackProductMetric).not.toHaveBeenCalled();
     spy.mockRestore();
+  });
+});
+
+describe('streak and ratings cards', () => {
+  const streaks = {
+    currentWatchStreakDays: 4,
+    longestWatchStreakDays: 9,
+    currentDailyStreakDays: 0,
+    longestDailyStreakDays: 0,
+    dailyPuzzlesSolved: 0,
+  };
+  const renderCard = (kind: 'streak' | 'ratings', insights: InsightsV3Response) =>
+    render(<YearStoryCard kind={kind} insights={insights} year={2026} width={300} />);
+
+  it('shows the longest streak, a live streak, the best week, and says it is all-time', () => {
+    renderCard('streak', { ...insightsWith(), streaks });
+
+    expect(screen.getByText('9')).toBeTruthy();
+    expect(screen.getByText('days in a row')).toBeTruthy();
+    expect(screen.getByText('Still going: 4 days')).toBeTruthy();
+    expect(screen.getByText('Best week: 5 films')).toBeTruthy();
+    expect(screen.getByText(stage2En.insights.story.dna.scope)).toBeTruthy();
+    // All-time figures: no "ignored dates" footnote on this card.
+    expect(screen.queryByTestId('year-story-footnote')).toBeNull();
+  });
+
+  it('hides the live streak when it ended or is a single day', () => {
+    renderCard('streak', { ...insightsWith(), streaks: { ...streaks, currentWatchStreakDays: 1 } });
+    expect(screen.queryByText(/Still going/)).toBeNull();
+  });
+
+  it('shows the average, the best and the toughest genre', () => {
+    renderCard('ratings', insightsWith());
+
+    expect(screen.getByText('★ 4.1')).toBeTruthy();
+    expect(screen.getByText('Based on 26 ratings')).toBeTruthy();
+    expect(screen.getByText('Highest-rated genre')).toBeTruthy();
+    expect(screen.getByText('Toughest on')).toBeTruthy();
+    expect(screen.getByText(`★ ${insightsV3Fixture.yourRatings.highestRatedGenre!.averageStars.toFixed(1)}`)).toBeTruthy();
+  });
+
+  it('names a lone rated genre once, not as both best and toughest', () => {
+    const lone = insightsV3Fixture.yourRatings.lowestRatedGenre!;
+    renderCard('ratings', {
+      ...insightsWith(),
+      yourRatings: {
+        ...insightsV3Fixture.yourRatings,
+        highestRatedGenre: null,
+        lowestRatedGenre: lone,
+      },
+    });
+
+    expect(screen.queryByText('Highest-rated genre')).toBeNull();
+    expect(screen.getByText('Toughest on')).toBeTruthy();
+
+    renderCard('ratings', {
+      ...insightsWith(),
+      yourRatings: {
+        ...insightsV3Fixture.yourRatings,
+        highestRatedGenre: lone,
+        lowestRatedGenre: lone,
+      },
+    });
+    expect(screen.getAllByText('Highest-rated genre').length).toBeGreaterThan(0);
   });
 });
 

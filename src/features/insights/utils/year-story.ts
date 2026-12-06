@@ -15,9 +15,21 @@ export const YEAR_STORY_THRESHOLDS = {
   peakMonthWatches: 5,
   /** With a single active month, calling it the best one says nothing. */
   activeMonths: 2,
+  /** Days in a row (all-time) before a streak is worth a card. */
+  streakDays: 3,
+  /** Ratings (all-time) before an average says something about taste. */
+  ratings: 5,
 } as const;
 
-export type YearStoryCardKind = 'cover' | 'dna' | 'hours' | 'month' | 'outlier' | 'summary';
+export type YearStoryCardKind =
+  | 'cover'
+  | 'dna'
+  | 'hours'
+  | 'month'
+  | 'streak'
+  | 'ratings'
+  | 'outlier'
+  | 'summary';
 
 /** Cards whose figures come from watch dates; they carry the excluded-dates footnote. */
 const TIME_BASED: ReadonlySet<YearStoryCardKind> = new Set([
@@ -61,6 +73,19 @@ export function buildYearStoryCards(insights: InsightsV3Response): YearStoryCard
     activeMonths >= YEAR_STORY_THRESHOLDS.activeMonths
   ) {
     highlights.push('month');
+  }
+
+  // Streaks and ratings are all-time figures (the server does not scope them to the year), so
+  // these two cards say so on the card and are not time-based.
+  if ((insights.yourRecords.longestStreakDays ?? 0) >= YEAR_STORY_THRESHOLDS.streakDays) {
+    highlights.push('streak');
+  }
+
+  if (
+    insights.yourRatings.count >= YEAR_STORY_THRESHOLDS.ratings &&
+    insights.yourRatings.averageStars !== null
+  ) {
+    highlights.push('ratings');
   }
 
   if (story.ratingOutlier) {
