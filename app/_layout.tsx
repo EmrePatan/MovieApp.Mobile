@@ -77,6 +77,10 @@ function RootNavigator() {
           }
         />
         <Stack.Screen name="profile" options={{ gestureEnabled: true }} />
+        <Stack.Screen
+          name="onboarding"
+          options={{ presentation: 'fullScreenModal', gestureEnabled: false }}
+        />
       </Stack>
     </ThemeProvider>
   );

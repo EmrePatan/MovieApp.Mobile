@@ -13,7 +13,10 @@ import {
 import { normalizeHomeComingUpSource } from '../utils/coming-up-source';
 import { mapTitleSearchItemsToHomeItems } from '../utils/map-search-item-to-home-item';
 import { mergeProgressiveHomeSections } from '../utils/merge-progressive-home-sections';
-import { selectHomeComingUpRailItems } from '../utils/home-coming-up-rail-items';
+import {
+  selectHomeCatalogComingUpRailItems,
+  selectHomeComingUpRailItems,
+} from '../utils/home-coming-up-rail-items';
 import { mapUpcomingCatalogItemsToHomeItems } from '../utils/map-upcoming-catalog-to-home-item';
 import { resolveHomeSectionTitle } from '../utils/resolve-home-section-title';
 import {
@@ -110,7 +113,7 @@ export function useHomeFeed(
         .filter((section): section is HomeSection => section != null);
     }
 
-    const catalogItems = selectHomeComingUpRailItems(
+    const catalogItems = selectHomeCatalogComingUpRailItems(
       mapUpcomingCatalogItemsToHomeItems(comingUpCatalogFallback.data?.items ?? []),
     );
     if (catalogItems.length === 0) {

@@ -3,6 +3,7 @@ import { BrowseQuickActionsProvider } from '@/features/browse-quick-actions/Brow
 import { ratedDetailStackScreenOptions } from '@/features/details/shared/navigation/detail-stack-options';
 import { LibraryImportIntroModal } from '@/features/library-import/LibraryImportIntroModal';
 import { LibraryImportJobSync } from '@/features/library-import/LibraryImportJobSync';
+import { OnboardingGate } from '@/features/onboarding/OnboardingGate';
 import { WatchHistoryHint } from '@/features/watch-history/components/WatchHistoryHint';
 import { colors } from '@/theme/colors';
 
@@ -60,6 +61,7 @@ export default function AppShellLayout() {
     <WatchHistoryHint />
     <LibraryImportJobSync />
     <LibraryImportIntroModal />
+    <OnboardingGate />
     </BrowseQuickActionsProvider>
   );
 }
