@@ -24,6 +24,14 @@ export const PRODUCT_METRICS = {
   storeReviewRequestedWatch: 'store_review_requested_watch',
   storeReviewRequestedImport: 'store_review_requested_import',
   storeReviewRequestedAchievement: 'store_review_requested_achievement',
+  onboardingStarted: 'onboarding_started',
+  onboardingPlatformsSaved: 'onboarding_platforms_saved',
+  onboardingPlatformsSkipped: 'onboarding_platforms_skipped',
+  onboardingTasteRated: 'onboarding_taste_rated',
+  onboardingTasteImport: 'onboarding_taste_import',
+  onboardingTasteSkipped: 'onboarding_taste_skipped',
+  onboardingSkippedAll: 'onboarding_skipped_all',
+  onboardingCompleted: 'onboarding_completed',
 } as const;
 
 export type ProductMetricName = (typeof PRODUCT_METRICS)[keyof typeof PRODUCT_METRICS];
