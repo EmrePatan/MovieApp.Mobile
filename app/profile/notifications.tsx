@@ -82,6 +82,11 @@ export default function NotificationPreferencesScreen() {
             t('extras.notificationPrefsReleases'),
             t('extras.notificationPrefsReleasesDescription'),
           )}
+          {renderToggle(
+            'weeklyDigestPushEnabled',
+            t('weeklyDigest.title'),
+            t('weeklyDigest.description'),
+          )}
         </View>
       )}
     </Screen>

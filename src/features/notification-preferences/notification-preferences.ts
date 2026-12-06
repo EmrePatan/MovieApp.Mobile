@@ -4,6 +4,7 @@ import { api } from '@/api/client';
 export interface NotificationPreferences {
   messagePushEnabled: boolean;
   releasePushEnabled: boolean;
+  weeklyDigestPushEnabled: boolean;
 }
 
 const PATH = '/api/notification-preferences';

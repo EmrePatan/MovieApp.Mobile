@@ -51,6 +51,7 @@ jest.mock('expo-secure-store', () => ({
 
 jest.mock('expo-localization', () => ({
   getLocales: jest.fn(() => [{ languageCode: 'en', regionCode: 'US' }]),
+  getCalendars: jest.fn(() => [{ timeZone: 'Europe/Istanbul' }]),
 }));
 
 jest.mock('@/features/locale/hooks/useLocalePreference', () => ({

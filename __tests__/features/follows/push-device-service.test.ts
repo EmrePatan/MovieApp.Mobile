@@ -77,6 +77,8 @@ describe('ensurePushDeviceRegisteredAsync', () => {
       expoPushToken: 'ExponentPushToken[abcdefghijklmnopqrstuvwxyz123456]',
       platform: 'ios',
       contentLocale: 'en-US',
+      // From the expo-localization mock in jest.setup.ts.
+      timeZone: 'Europe/Istanbul',
     });
     expect(saveRegisteredExpoPushToken).toHaveBeenCalledWith(
       'ExponentPushToken[abcdefghijklmnopqrstuvwxyz123456]',
