@@ -7,6 +7,7 @@ import {
   isStoreReviewWatchMilestone,
   parseStoreReviewState,
   recordStoreReviewPrompt,
+  STORE_REVIEW_COUNTED_KEYS_LIMIT,
   type StoreReviewState,
 } from './store-review-policy';
 
@@ -165,14 +166,23 @@ export async function requestStoreReviewNow(
   }
 }
 
-/** Counts one movie or episode marked watched and queues a request at a milestone. */
-export function recordWatchForStoreReview(): Promise<void> {
+/**
+ * Counts one movie or episode marked watched and queues a request at a milestone. `key` names the
+ * title (e.g. `movie:<id>`); a title already counted is not counted again.
+ */
+export function recordWatchForStoreReview(key: string): Promise<void> {
   return updateState((state) => {
+    if (state.countedWatchKeys.includes(key)) {
+      return { next: null, result: null };
+    }
     const watchCount = state.watchCount + 1;
-    return { next: { ...state, watchCount }, result: watchCount };
+    const countedWatchKeys = [...state.countedWatchKeys, key].slice(
+      -STORE_REVIEW_COUNTED_KEYS_LIMIT,
+    );
+    return { next: { ...state, watchCount, countedWatchKeys }, result: watchCount };
   })
     .then((watchCount) => {
-      if (isStoreReviewWatchMilestone(watchCount)) {
+      if (watchCount !== null && isStoreReviewWatchMilestone(watchCount)) {
         queueStoreReview('watch_milestone');
       }
     })

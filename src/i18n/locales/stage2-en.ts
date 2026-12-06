@@ -1424,6 +1424,23 @@ export const stage2En = {
         kicker: 'My {{year}} in one card',
         bestMonth: 'best month',
       },
+      streak: {
+        kicker: 'My longest streak',
+        unit_one: 'day in a row',
+        unit_other: 'days in a row',
+        current_one: 'Still going: {{count}} day',
+        current_other: 'Still going: {{count}} days',
+        bestWeek_one: 'Best week: {{count}} film',
+        bestWeek_other: 'Best week: {{count}} films',
+      },
+      ratings: {
+        kicker: 'My rating style',
+        average: 'average rating',
+        basedOn_one: 'Based on {{count}} rating',
+        basedOn_other: 'Based on {{count}} ratings',
+        loved: 'Highest-rated genre',
+        toughest: 'Toughest on',
+      },
       footnote: {
         yearOnly_one: '{{count}} watch with only a year is not counted.',
         yearOnly_other: '{{count}} watches with only a year are not counted.',

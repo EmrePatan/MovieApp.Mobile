@@ -1,10 +1,13 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 import { isApiError } from '@/api/errors';
-import { noteErrorForStoreReview } from '@/features/store-review/negative-experience';
+import {
+  noteErrorForStoreReview,
+  noteQueryErrorForStoreReview,
+} from '@/features/store-review/negative-experience';
 
 export const queryClient = new QueryClient({
-  // Failed loads and saves hold back the store rating request for a few days.
-  queryCache: new QueryCache({ onError: noteErrorForStoreReview }),
+  // Failed loads the member saw, and failed saves, hold back the store rating request for a few days.
+  queryCache: new QueryCache({ onError: noteQueryErrorForStoreReview }),
   mutationCache: new MutationCache({ onError: noteErrorForStoreReview }),
   defaultOptions: {
     queries: {

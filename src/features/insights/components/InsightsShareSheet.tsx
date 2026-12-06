@@ -45,6 +45,12 @@ function fitFont(text: string, base: number, maxChars: number, minScale = 0.6, s
 
 const upper = (value: string) => toUpperForLocale(value, getUiFormatLocaleTag());
 
+/**
+ * About a sixth of the card's width. Smaller codes read on the sharer's phone but are hard to
+ * scan from a friend's screen once the image is resized by a chat or story app.
+ */
+const DOWNLOAD_QR_SIZE = 60;
+
 function MiniStat({ value, label }: { value: string; label: string }) {
   return (
     <View style={styles.mini}>
@@ -310,7 +316,7 @@ export function InsightsShareSheet({
               </View>
             ) : null}
             <View style={styles.downloadRow} testID="insights-share-download">
-              <AppDownloadQr value={downloadUrl} size={46} testID="insights-share-qr" />
+              <AppDownloadQr value={downloadUrl} size={DOWNLOAD_QR_SIZE} testID="insights-share-qr" />
               <View style={styles.downloadCopy}>
                 <AppText variant="caption" style={styles.downloadCaption} numberOfLines={1}>
                   {t('insights.share.qrCaption')}

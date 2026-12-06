@@ -1449,6 +1449,23 @@ export const stage2Tr = {
         kicker: 'Tek kartta {{year}}',
         bestMonth: 'en yoğun ay',
       },
+      streak: {
+        kicker: 'En uzun serim',
+        unit_one: 'gün üst üste',
+        unit_other: 'gün üst üste',
+        current_one: 'Şu an {{count}} gündür sürüyor',
+        current_other: 'Şu an {{count}} gündür sürüyor',
+        bestWeek_one: 'En yoğun haftam: {{count}} film',
+        bestWeek_other: 'En yoğun haftam: {{count}} film',
+      },
+      ratings: {
+        kicker: 'Puan karakterim',
+        average: 'ortalama puanım',
+        basedOn_one: '{{count}} puana göre',
+        basedOn_other: '{{count}} puana göre',
+        loved: 'En yüksek puan verdiğim tür',
+        toughest: 'En sert olduğum tür',
+      },
       footnote: {
         yearOnly_one: 'Yalnız yılı bilinen {{count}} izleme sayılmadı.',
         yearOnly_other: 'Yalnız yılı bilinen {{count}} izleme sayılmadı.',

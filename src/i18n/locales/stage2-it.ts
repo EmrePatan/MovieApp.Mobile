@@ -1443,6 +1443,23 @@ export const stage2It = {
         kicker: 'Il mio {{year}} in una scheda',
         bestMonth: 'mese record',
       },
+      streak: {
+        kicker: 'La mia serie più lunga',
+        unit_one: 'giorno di fila',
+        unit_other: 'giorni di fila',
+        current_one: 'In corso: {{count}} giorno',
+        current_other: 'In corso: {{count}} giorni',
+        bestWeek_one: 'Settimana migliore: {{count}} film',
+        bestWeek_other: 'Settimana migliore: {{count}} film',
+      },
+      ratings: {
+        kicker: 'Il mio stile di voto',
+        average: 'voto medio',
+        basedOn_one: 'In base a {{count}} voto',
+        basedOn_other: 'In base a {{count}} voti',
+        loved: 'Genere più apprezzato',
+        toughest: 'Genere più severo',
+      },
       footnote: {
         yearOnly_one: '{{count}} visione con il solo anno non è conteggiata.',
         yearOnly_other: '{{count}} visioni con il solo anno non sono conteggiate.',

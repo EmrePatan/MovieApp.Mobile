@@ -1443,6 +1443,23 @@ export const stage2Pt = {
         kicker: 'Meu {{year}} em um cartão',
         bestMonth: 'melhor mês',
       },
+      streak: {
+        kicker: 'Minha maior sequência',
+        unit_one: 'dia seguido',
+        unit_other: 'dias seguidos',
+        current_one: 'Em andamento: {{count}} dia',
+        current_other: 'Em andamento: {{count}} dias',
+        bestWeek_one: 'Melhor semana: {{count}} filme',
+        bestWeek_other: 'Melhor semana: {{count}} filmes',
+      },
+      ratings: {
+        kicker: 'Meu estilo de avaliar',
+        average: 'nota média',
+        basedOn_one: 'Com base em {{count}} avaliação',
+        basedOn_other: 'Com base em {{count}} avaliações',
+        loved: 'Gênero mais bem avaliado',
+        toughest: 'Gênero mais criterioso',
+      },
       footnote: {
         yearOnly_one: '{{count}} registro só com o ano não foi contado.',
         yearOnly_other: '{{count}} registros só com o ano não foram contados.',
