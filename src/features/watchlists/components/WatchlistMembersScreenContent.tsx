@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { AppText } from '@/components/common/AppText';
 import { IconEmptyState } from '@/components/common/IconEmptyState';
 import { useAuth } from '@/auth/useAuth';
+import { InviteShareButton } from '@/features/invite-codes/components/InviteShareButton';
 import { returnFromLibraryStackScreen } from '@/features/library/navigation/library-stack-navigation';
 import { SocialSubscreenHeader } from '@/features/social/components/SocialSubscreenHeader';
 import { SocialUserListRow } from '@/features/social/components/SocialUserListRow';
@@ -206,6 +207,12 @@ export function WatchlistMembersScreenContent({ watchlistId }: WatchlistMembersS
               <AppText variant="bodySmall" muted>
                 {t('sharedWatchlists.inviteHint', { max: data.maxPeople })}
               </AppText>
+              <InviteShareButton
+                kind="watchlist"
+                target={watchlistId}
+                label={t('inviteCodes.inviteWithLink')}
+                testID="watchlist-invite-link"
+              />
             </View>
           );
         case 'noFollowers':
@@ -247,6 +254,7 @@ export function WatchlistMembersScreenContent({ watchlistId }: WatchlistMembersS
       remove.isPending,
       t,
       viewerId,
+      watchlistId,
     ],
   );
 

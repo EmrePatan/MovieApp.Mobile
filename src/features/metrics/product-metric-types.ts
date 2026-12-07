@@ -32,6 +32,13 @@ export const PRODUCT_METRICS = {
   onboardingTasteSkipped: 'onboarding_taste_skipped',
   onboardingSkippedAll: 'onboarding_skipped_all',
   onboardingCompleted: 'onboarding_completed',
+  // Invite funnel. "opened" and "joined" are counted by the server; the app reports the other two.
+  inviteSentRoom: 'invite_sent_room',
+  inviteSentWatchlist: 'invite_sent_watchlist',
+  inviteSentProfile: 'invite_sent_profile',
+  inviteInstalledRoom: 'invite_installed_room',
+  inviteInstalledWatchlist: 'invite_installed_watchlist',
+  inviteInstalledProfile: 'invite_installed_profile',
 } as const;
 
 export type ProductMetricName = (typeof PRODUCT_METRICS)[keyof typeof PRODUCT_METRICS];

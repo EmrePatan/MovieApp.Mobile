@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/auth/useAuth';
+import { shouldDeferOnboardingForInvite } from '@/features/invite-codes/onboarding-deferral';
 import { useOnboardingState } from './onboarding-api';
 
 /**
@@ -20,7 +21,12 @@ export function OnboardingGate() {
     }
 
     presentedForUserId.current = userId;
-    router.push('/onboarding');
+    // Someone who came by an invite sees the room, list or profile first; this flow waits for the next launch.
+    void shouldDeferOnboardingForInvite().then((defer) => {
+      if (!defer) {
+        router.push('/onboarding');
+      }
+    });
   }, [data?.eligible, router, userId]);
 
   return null;

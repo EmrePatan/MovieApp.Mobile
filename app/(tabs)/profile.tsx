@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { ScrollView, Share, StyleSheet, View } from 'react-native';
+import { Alert, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { runOnJS } from 'react-native-reanimated';
 import { createIosRefreshControl } from '@/components/refresh/createIosRefreshControl';
@@ -24,11 +24,13 @@ import { useRegionalPreference } from '@/features/regions/hooks/useRegionalPrefe
 import { getRegionLabel } from '@/features/regions/region-options';
 import { getLanguageLabel } from '@/i18n/locale-tags';
 import { useCurrentProfile } from '@/features/profile/hooks/useCurrentProfile';
+import { useInviteShare } from '@/features/invite-codes/useInviteShare';
 import { layout } from '@/theme/layout';
 import { spacing } from '@/theme/spacing';
 
 export default function ProfileScreen() {
   const router = useRouter();
+  const followMe = useInviteShare('profile');
   const { t } = useTranslation();
   const { logout } = useAuth();
   const profileQuery = useCurrentProfile();
@@ -150,6 +152,27 @@ export default function ProfileScreen() {
             label={t('extras.watchHistoryTitle')}
             subtitle={t('extras.watchHistorySubtitle')}
             onPress={() => router.push('/profile/history')}
+          />
+        </ProfileSection>
+
+        <ProfileSection title={t('inviteCodes.profileSection')}>
+          <ProfileMenuRow
+            label={t('inviteCodes.followMeTitle')}
+            subtitle={t('inviteCodes.followMeSubtitle')}
+            onPress={() =>
+              void followMe.share({ target: null }).then((result) => {
+                if (result.status === 'failed') {
+                  Alert.alert(t('inviteCodes.shareFailed'));
+                } else if (result.status === 'manual') {
+                  Alert.alert(t('inviteCodes.manualHint'), `${result.link}\n${result.code}`);
+                }
+              })
+            }
+          />
+          <ProfileMenuRow
+            label={t('inviteCodes.haveCode')}
+            subtitle={t('inviteCodes.haveCodeSubtitle')}
+            onPress={() => router.push('/invite-code')}
           />
         </ProfileSection>
 
