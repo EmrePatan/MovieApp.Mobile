@@ -1,7 +1,7 @@
 import type { ExpoConfig } from 'expo/config';
 import { getCatalogShareUniversalLinkHosts } from './config/catalog-share-hosts.js';
 
-const VERSION = '1.2.3';
+const VERSION = '1.2.4';
 
 /** Keep in sync with config/app-identity.ts (validated by validate:production). */
 const APP_IDENTITY = {
@@ -34,7 +34,7 @@ const config: ExpoConfig = {
   ios: {
     supportsTablet: true,
     bundleIdentifier: APP_IDENTITY.iosBundleIdentifier,
-    buildNumber: '19',
+    buildNumber: '20',
     usesAppleSignIn: true,
     associatedDomains: UNIVERSAL_LINK_HOSTS.map((host) => `applinks:${host}`),
     infoPlist: {
@@ -48,7 +48,7 @@ const config: ExpoConfig = {
       monochromeImage: './assets/branding/monochrome-icon.png',
     },
     package: APP_IDENTITY.androidPackage,
-    versionCode: 10,
+    versionCode: 11,
     predictiveBackGestureEnabled: false,
     softwareKeyboardLayoutMode: 'resize',
     intentFilters: [
