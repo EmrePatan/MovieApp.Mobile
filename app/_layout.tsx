@@ -15,6 +15,7 @@ import { queryClient } from '@/api/query-client';
 import { useAuthDeepLinkNavigation } from '@/hooks/useAuthDeepLinkNavigation';
 import { useCatalogDeepLinkNavigation } from '@/hooks/useCatalogDeepLinkNavigation';
 import { useProtectedRoute } from '@/hooks/useProtectedRoute';
+import { InviteBootstrap } from '@/features/invite-codes/InviteBootstrap';
 import { LoadingView } from '@/components/loading/LoadingView';
 import { useAuth } from '@/auth/useAuth';
 import { useAuthFonts } from '@/features/auth/useAuthFonts';
@@ -59,6 +60,7 @@ function RootNavigator() {
   return (
     <ThemeProvider value={navigationTheme}>
       <StatusBar style="light" />
+      <InviteBootstrap />
       <Stack
         screenOptions={{
           headerShown: false,
@@ -70,6 +72,8 @@ function RootNavigator() {
         <Stack.Screen name="public-watchlist/[token]" />
         <Stack.Screen name="u/[handle]" />
         <Stack.Screen name="watch/[token]" />
+        <Stack.Screen name="join/[code]" />
+        <Stack.Screen name="invite-code" />
         <Stack.Screen
           name="(tabs)"
           options={

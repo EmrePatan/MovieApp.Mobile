@@ -1,6 +1,7 @@
 import { resolveAuthDeepLinkRouterPath } from '@/auth/auth-deep-link-route';
 import { traceAuthDeepLink } from '@/auth/auth-deep-link-trace';
 import { resolveCatalogDeepLinkRouterPath } from '@/auth/catalog-deep-link-route';
+import { resolveInviteDeepLinkRouterPath } from '@/auth/invite-deep-link';
 import { captureAnonymousShareDeepLink } from '@/auth/pending-anonymous-share-deep-link';
 import { resolveProfileShareDeepLinkRouterPath } from '@/auth/profile-share-deep-link';
 import { resolveWatchRoomDeepLinkRouterPath } from '@/auth/watch-room-deep-link';
@@ -21,6 +22,12 @@ export function redirectSystemPath({
   if (watchRoomPath) {
     captureAnonymousShareDeepLink(path);
     return watchRoomPath;
+  }
+
+  const invitePath = resolveInviteDeepLinkRouterPath(path);
+  if (invitePath) {
+    captureAnonymousShareDeepLink(path);
+    return invitePath;
   }
 
   const watchlistSharePath = resolveWatchlistShareDeepLinkRouterPath(path);

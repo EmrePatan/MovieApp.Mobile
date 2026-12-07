@@ -14,6 +14,7 @@ import { AuthDivider } from '@/features/auth/components/AuthDivider';
 import { AuthFormMessage } from '@/features/auth/components/AuthFormMessage';
 import { AuthInput } from '@/features/auth/components/AuthInput';
 import { AuthLink } from '@/features/auth/components/AuthLink';
+import { PendingInviteBanner } from '@/features/invite-codes/components/PendingInviteBanner';
 import { AuthPrimaryButton } from '@/features/auth/components/AuthPrimaryButton';
 import { AuthScreenLayout } from '@/features/auth/components/AuthScreenLayout';
 import { SocialAuthSection } from '@/features/auth/components/SocialAuthSection';
@@ -66,12 +67,17 @@ export default function RegisterScreen() {
       headlineLines={[t('auth.registerHeadline1'), t('auth.registerHeadline2'), t('auth.registerHeadline3')]}
       headlineAccentLineIndex={1}
       footer={
-        <View style={styles.footerRow}>
-          <AppText variant="bodySmall" style={styles.footerText}>{t('auth.alreadyHaveAccount')}</AppText>
-          <AuthLink label={t('auth.signIn')} href="/(auth)/login" />
+        <View style={styles.footerStack}>
+          <View style={styles.footerRow}>
+            <AppText variant="bodySmall" style={styles.footerText}>{t('auth.alreadyHaveAccount')}</AppText>
+            <AuthLink label={t('auth.signIn')} href="/(auth)/login" />
+          </View>
+          <AuthLink label={t('inviteCodes.haveCode')} href="/invite-code" accent={false} />
         </View>
       }
     >
+      <PendingInviteBanner />
+
       <SocialAuthSection onError={setFormError} />
 
       <AuthDivider label={t('auth.registerDivider')} />
@@ -134,6 +140,10 @@ export default function RegisterScreen() {
 const styles = StyleSheet.create({
   form: {
     gap: spacing.md,
+  },
+  footerStack: {
+    alignItems: 'center',
+    gap: spacing.sm,
   },
   footerRow: {
     flexDirection: 'row',
