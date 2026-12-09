@@ -109,7 +109,23 @@ export function SocialAuthSection({ onError }: SocialAuthSectionProps) {
   return (
     <View style={styles.container}>
       {showGoogleWebButton ? (
-        <GoogleWebButton onIdToken={handleGoogleWebToken} onLoadError={handleGoogleWebLoadError} />
+        <GoogleWebButton
+          style={styles.providerButton}
+          onIdToken={handleGoogleWebToken}
+          onLoadError={handleGoogleWebLoadError}
+        >
+          {activeProvider === 'google' ? (
+            <ActivityIndicator color={colors.textPrimary} />
+          ) : (
+            <View style={styles.providerContent}>
+              <SocialAuthProviderIcon provider="google" size={22} />
+              <AppText variant="body" style={styles.providerLabel}>
+                {t('auth.continueWithGoogle')}
+              </AppText>
+              <View style={styles.providerIconSpacer} />
+            </View>
+          )}
+        </GoogleWebButton>
       ) : null}
       {visibleProviders.map((entry) => {
         const isLoading = activeProvider === entry.provider;
