@@ -12,7 +12,9 @@ import {
 import {
   shouldShowAppleSocialAuthButton,
   shouldShowGoogleSocialAuthButton,
+  shouldShowGoogleWebAuthButton,
 } from '@/auth/social-auth-ui';
+import { GoogleWebButton } from './GoogleWebButton';
 import type { SocialAuthProvider } from '@/models/api/auth';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
@@ -53,7 +55,7 @@ export function SocialAuthSection({ onError }: SocialAuthSectionProps) {
   );
 
   const handleSocialSignIn = useCallback(
-    async (provider: SocialAuthProvider) => {
+    async (provider: SocialAuthProvider, identityToken?: string) => {
       if (activeProvider) {
         return;
       }
@@ -62,7 +64,11 @@ export function SocialAuthSection({ onError }: SocialAuthSectionProps) {
       setActiveProvider(provider);
 
       try {
-        await signInWithSocial(provider);
+        if (identityToken) {
+          await signInWithSocial(provider, identityToken);
+        } else {
+          await signInWithSocial(provider);
+        }
       } catch (error) {
         if (error instanceof SocialAuthCancelledError) {
           return;
@@ -86,12 +92,25 @@ export function SocialAuthSection({ onError }: SocialAuthSectionProps) {
     [activeProvider, onError, signInWithSocial, t],
   );
 
-  if (visibleProviders.length === 0) {
+  const showGoogleWebButton = shouldShowGoogleWebAuthButton();
+  const handleGoogleWebToken = useCallback(
+    (idToken: string) => void handleSocialSignIn('google', idToken),
+    [handleSocialSignIn],
+  );
+  const handleGoogleWebLoadError = useCallback(
+    () => onError?.(t('auth.unableToContinueSocialSignIn')),
+    [onError, t],
+  );
+
+  if (visibleProviders.length === 0 && !showGoogleWebButton) {
     return null;
   }
 
   return (
     <View style={styles.container}>
+      {showGoogleWebButton ? (
+        <GoogleWebButton onIdToken={handleGoogleWebToken} onLoadError={handleGoogleWebLoadError} />
+      ) : null}
       {visibleProviders.map((entry) => {
         const isLoading = activeProvider === entry.provider;
         const isDisabled = activeProvider !== null && activeProvider !== entry.provider;

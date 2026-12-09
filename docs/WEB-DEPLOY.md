@@ -33,5 +33,6 @@ Cors__AllowedOrigins__0=https://app.moviecaveapp.com
 
 ## Bilinen eksikler
 
-- **Google / Apple ile giriş web'de yok.** Düğmeler web'de gizli. Web için Google Identity Services ve Apple JS ile Services ID gerekir; ikisi de kendi konsolunda web adresinin tanımlanmasını ister.
+- **Google ile giriş** web'de Google Identity Services düğmesiyle çalışır. Derlemede `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` tanımlıysa görünür. Aynı Web OAuth istemcisi API'de `Authentication__Social__Google__ClientIds__*` içinde olmalı ve Google Cloud Console'da **Authorized JavaScript origins** listesine web adresleri eklenmeli.
+- **Apple ile giriş web'de yok.** Düğme web'de gizli. Apple JS ve bir Services ID gerekir; Apple Developer hesabında web adresinin tanımlanmasını ister.
 - **Oturum tarayıcıda `localStorage`'da.** Erişim ve yenileme anahtarı sayfadaki herhangi bir betiğe açıktır (XSS). Daha güvenli yol, yenileme anahtarını `HttpOnly` çerezde tutmak; bunun için API'de çerezli giriş/yenileme uçları ve CSRF koruması gerekir.

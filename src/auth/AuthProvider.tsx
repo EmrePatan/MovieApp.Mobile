@@ -257,8 +257,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, []);
 
   const signInWithSocial = useCallback(
-    async (provider: SocialAuthProvider) => {
-      const identityToken = await requestSocialIdentityToken(provider);
+    async (provider: SocialAuthProvider, providedIdentityToken?: string) => {
+      const identityToken = providedIdentityToken ?? (await requestSocialIdentityToken(provider));
       const response = await socialAuthRequest({ provider, identityToken });
       await establishSession(response.accessToken, response.refreshToken, response.user);
     },
