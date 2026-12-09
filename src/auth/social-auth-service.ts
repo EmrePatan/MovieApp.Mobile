@@ -1,7 +1,12 @@
 import { requireOptionalNativeModule } from 'expo-modules-core';
 import { Keyboard, Platform, TurboModuleRegistry } from 'react-native';
 import * as AppleAuthentication from 'expo-apple-authentication';
-import { getGoogleSocialAuthConfig, isGoogleSocialAuthConfigured } from './social-auth-config';
+import { isAppleWebCancel, requestAppleWebIdentityToken } from './apple-web-identity';
+import {
+  getAppleWebClientId,
+  getGoogleSocialAuthConfig,
+  isGoogleSocialAuthConfigured,
+} from './social-auth-config';
 import type { SocialAuthProvider } from '@/models/api/auth';
 
 type GoogleSigninModule = typeof import('@react-native-google-signin/google-signin');
@@ -139,7 +144,28 @@ async function requestGoogleIdentityToken(): Promise<string> {
   }
 }
 
+async function requestAppleWebToken(clientId: string): Promise<string> {
+  try {
+    return await requestAppleWebIdentityToken(clientId);
+  } catch (error) {
+    if (isAppleWebCancel(error)) {
+      throw new SocialAuthCancelledError();
+    }
+
+    throw error;
+  }
+}
+
 async function requestAppleIdentityToken(): Promise<string> {
+  if (Platform.OS === 'web') {
+    const clientId = getAppleWebClientId();
+    if (!clientId) {
+      throw new SocialAuthConfigurationError('Apple sign-in is not configured for this build.');
+    }
+
+    return requestAppleWebToken(clientId);
+  }
+
   if (Platform.OS !== 'ios') {
     throw new SocialAuthConfigurationError('Apple sign-in is only available on iOS.');
   }
