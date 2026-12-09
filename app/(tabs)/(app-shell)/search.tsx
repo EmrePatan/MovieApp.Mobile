@@ -60,9 +60,11 @@ import { spacing } from '@/theme/spacing';
 import { commonStyles } from '@/theme/theme';
 import { ScrollToTopFab } from '@/features/navigation/ScrollToTopFab';
 import { useFlatListScrollToTopControl } from '@/features/navigation/useFlatListScrollToTopControl';
+import { useDesktopRowGrid } from '@/features/navigation/desktop-grid';
 
 export default function SearchScreen() {
   const { t } = useTranslation();
+  const { columns, renderCell } = useDesktopRowGrid();
   const router = useRouter();
   const queryClient = useQueryClient();
   const { explore, from, scope } = useLocalSearchParams<{
@@ -366,10 +368,10 @@ export default function SearchScreen() {
   ]);
 
   const renderResultItem = useCallback(
-    ({ item }: { item: SearchResultItem }) => (
+    ({ item }: { item: SearchResultItem }) => renderCell(
       <SearchResultCard item={item} onPress={handleResultPress} />
     ),
-    [handleResultPress],
+    [handleResultPress, renderCell],
   );
 
   const searchScreenHeader = (
@@ -403,6 +405,8 @@ export default function SearchScreen() {
       >
         <View style={styles.listHost}>
         <PlatformRefreshFlatList
+          key={`columns-${columns}`}
+          numColumns={columns}
           ref={resultsListRef}
           testID="search-results-list"
           refreshing={activeSearchQuery.isRefetching && !catalogSearchQuery.isFetchingNextPage}

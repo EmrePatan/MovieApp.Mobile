@@ -1,4 +1,4 @@
-import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { DISCOVER_HUB_RAIL_GAP } from '@/features/discover/discover-hub-rail-tile';
 import { useDiscoverHubRailTileSize } from '@/features/discover/useDiscoverHubRailTileSize';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +7,7 @@ import { DiscoverPreviewPosterCard } from './DiscoverPreviewPosterCard';
 import type { SearchResultItem } from '@/features/search/types';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import { RailList } from '@/features/navigation/RailList';
 
 interface DiscoverPreviewCarouselProps {
   title: string;
@@ -46,7 +47,7 @@ export function DiscoverPreviewCarousel({
           </Pressable>
         ) : null}
       </View>
-      <FlatList
+      <RailList
         horizontal
         data={items}
         key={tileSize.width}

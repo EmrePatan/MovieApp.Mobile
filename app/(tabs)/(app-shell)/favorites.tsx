@@ -36,12 +36,14 @@ import { layout } from '@/theme/layout';
 import { spacing } from '@/theme/spacing';
 import { ScrollToTopFab } from '@/features/navigation/ScrollToTopFab';
 import { useFlatListScrollToTopControl } from '@/features/navigation/useFlatListScrollToTopControl';
+import { useDesktopRowGrid } from '@/features/navigation/desktop-grid';
 
 const FAVORITES_SORT_OPTIONS = getAvailableSortOptions(false);
 const DEFAULT_FAVORITES_SORT: LibrarySortOption = 'titleAsc';
 
 export default function FavoritesScreen() {
   const { t } = useTranslation();
+  const { columns, renderCell } = useDesktopRowGrid();
   const router = useRouter();
   const { isAuthenticated } = useAuth();
   const favoritesQuery = useFavoritesItems();
@@ -120,7 +122,7 @@ export default function FavoritesScreen() {
   }, [favoritesQuery]);
 
   const renderItem = useCallback(
-    ({ item }: { item: LibraryItem }) => (
+    ({ item }: { item: LibraryItem }) => renderCell(
       <LibraryContentCard
         item={item}
         isRemoving={removingItemKey === getLibraryItemKey(item)}
@@ -130,7 +132,7 @@ export default function FavoritesScreen() {
         onRemove={handleRemoveItem}
       />
     ),
-    [handleItemPress, handleRemoveItem, removingItemKey],
+    [handleItemPress, handleRemoveItem, removingItemKey, renderCell],
   );
 
   const listControls = (
@@ -230,6 +232,8 @@ export default function FavoritesScreen() {
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
       <View style={styles.listHost}>
       <FlatList
+        key={`columns-${columns}`}
+        numColumns={columns}
         ref={listRef}
         data={displayItems}
         keyExtractor={getLibraryItemKey}

@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -17,6 +17,7 @@ import { StreamingProviderPosterCard } from './StreamingProviderPosterCard';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
 import { interaction } from '@/theme/interaction';
+import { RailList } from '@/features/navigation/RailList';
 
 const STREAMING_PLATFORMS_DIRECTORY_ROUTE = '/streaming-platforms';
 
@@ -68,7 +69,7 @@ export function StreamingPlatformsHubSection() {
         </Pressable>
       </View>
 
-      <FlatList
+      <RailList
         horizontal
         data={railProviders}
         key={hubTileSize.width}

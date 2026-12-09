@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import {  } from 'react-native';
 import { useLayoutWindow } from '@/features/navigation/desktop-layout';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { resolveTabBarLayoutMetrics } from '@/features/navigation/tab-bar-layout-metrics';

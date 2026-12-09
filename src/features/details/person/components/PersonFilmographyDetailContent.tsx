@@ -24,6 +24,7 @@ import {
 } from '../utils/person-filmography-scroll-state';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import { useGridColumns } from '@/features/navigation/desktop-grid';
 
 const GRID_COLUMNS = 2;
 const GRID_GAP = spacing.md;
@@ -52,12 +53,13 @@ export function PersonFilmographyDetailContent({ person }: PersonFilmographyDeta
   const router = useRouter();
   const queryClient = useQueryClient();
   const { width } = useLayoutWindow();
+  const gridColumns = useGridColumns(GRID_COLUMNS);
   const resolvingKeyRef = useRef<string | null>(null);
   const listRef = useRef<FlatList<PersonFilmographyEntry>>(null);
   const [activeFilter, setActiveFilter] = useState<FilmographyFilter>('all');
   const [resolvingKey, setResolvingKey] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const itemWidth = (width - spacing.lg * 2 - GRID_GAP * (GRID_COLUMNS - 1)) / GRID_COLUMNS;
+  const itemWidth = (width - spacing.lg * 2 - GRID_GAP * (gridColumns - 1)) / gridColumns;
 
   const filteredFilmography = useMemo(
     () => filterFilmography(person.filmography, activeFilter),
@@ -151,7 +153,8 @@ export function PersonFilmographyDetailContent({ person }: PersonFilmographyDeta
       ref={listRef}
       data={filteredFilmography}
       keyExtractor={(entry) => `${entry.mediaType}-${entry.tmdbId}`}
-      numColumns={GRID_COLUMNS}
+      key={`grid-${gridColumns}`}
+      numColumns={gridColumns}
       columnWrapperStyle={styles.row}
       contentContainerStyle={styles.content}
       style={styles.list}

@@ -43,6 +43,7 @@ import { ScrollToTopFab } from '@/features/navigation/ScrollToTopFab';
 import { useFlatListScrollToTopControl } from '@/features/navigation/useFlatListScrollToTopControl';
 import { useWatchlists } from '@/features/watchlists/hooks/useWatchlists';
 import { useTabBarOverlayInset } from '@/features/navigation/useTabBarOverlayInset';
+import { useGridColumns } from '@/features/navigation/desktop-grid';
 
 const GRID_COLUMNS = 3;
 const GRID_GAP = spacing.sm;
@@ -66,6 +67,7 @@ export function LibraryHubContent({
   const queryClient = useQueryClient();
   const { isAuthenticated } = useAuth();
   const { width } = useLayoutWindow();
+  const gridColumns = useGridColumns(GRID_COLUMNS);
   const [category, setCategory] = useState<LibraryCategory>(DEFAULT_CATEGORY);
   const [mediaType, setMediaType] = useState<CatalogMediaFilter>(DEFAULT_MEDIA_FILTER);
   const {
@@ -116,8 +118,8 @@ export function LibraryHubContent({
   );
 
   const itemWidth = useMemo(
-    () => (width - spacing.lg * 2 - GRID_GAP * (GRID_COLUMNS - 1)) / GRID_COLUMNS,
-    [width],
+    () => (width - spacing.lg * 2 - GRID_GAP * (gridColumns - 1)) / gridColumns,
+    [gridColumns, width],
   );
   const itemHeight = itemWidth / layout.posterAspectRatio;
 
@@ -397,7 +399,8 @@ export function LibraryHubContent({
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           keyExtractor={getLibraryGridItemKey}
-          numColumns={GRID_COLUMNS}
+          key={`grid-${gridColumns}`}
+          numColumns={gridColumns}
           columnWrapperStyle={styles.row}
           renderItem={renderItem}
           ListEmptyComponent={emptyComponent}
@@ -425,8 +428,8 @@ export function LibraryHubContent({
           onEndReachedThreshold={0.4}
           onScroll={handleGridScroll}
           scrollEventThrottle={scrollEventThrottle}
-          initialNumToRender={layout.verticalList.initialNumToRender * GRID_COLUMNS}
-          maxToRenderPerBatch={layout.verticalList.maxToRenderPerBatch * GRID_COLUMNS}
+          initialNumToRender={layout.verticalList.initialNumToRender * gridColumns}
+          maxToRenderPerBatch={layout.verticalList.maxToRenderPerBatch * gridColumns}
           windowSize={layout.verticalList.windowSize}
         />
         <ScrollToTopFab visible={fabVisible} onPress={scrollToTop} testID="library-scroll-to-top-fab" />

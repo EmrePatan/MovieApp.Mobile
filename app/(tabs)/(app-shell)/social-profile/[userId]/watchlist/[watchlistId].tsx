@@ -26,6 +26,7 @@ import { mapWatchlistPageToLibraryItems } from '@/features/watchlists/utils/libr
 import { colors } from '@/theme/colors';
 import { layout } from '@/theme/layout';
 import { spacing } from '@/theme/spacing';
+import { useGridColumns } from '@/features/navigation/desktop-grid';
 
 const GRID_COLUMNS = 3;
 const GRID_GAP = spacing.sm;
@@ -35,6 +36,7 @@ export default function SocialProfileWatchlistScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const { width } = useLayoutWindow();
+  const gridColumns = useGridColumns(GRID_COLUMNS);
   const params = useLocalSearchParams<{ userId: string | string[]; watchlistId: string | string[] }>();
   const userId = useMemo(() => normalizeRouteParam(params.userId), [params.userId]);
   const watchlistId = useMemo(() => normalizeRouteParam(params.watchlistId), [params.watchlistId]);
@@ -55,7 +57,7 @@ export default function SocialProfileWatchlistScreen() {
     [itemsQuery.data],
   );
 
-  const cardWidth = (width - spacing.lg * 2 - GRID_GAP * (GRID_COLUMNS - 1)) / GRID_COLUMNS;
+  const cardWidth = (width - spacing.lg * 2 - GRID_GAP * (gridColumns - 1)) / gridColumns;
   const cardHeight = cardWidth / layout.posterAspectRatio;
   const emptyCopy = resolveLibraryEmptyCopy('watchlist', 'all');
 
@@ -111,7 +113,8 @@ export default function SocialProfileWatchlistScreen() {
       <FlatList
         data={gridItems}
         keyExtractor={(item) => `${item.type}-${item.id}`}
-        numColumns={GRID_COLUMNS}
+        key={`grid-${gridColumns}`}
+        numColumns={gridColumns}
         columnWrapperStyle={styles.row}
         contentContainerStyle={styles.listContent}
         ListHeaderComponent={header}

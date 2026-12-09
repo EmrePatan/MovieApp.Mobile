@@ -39,6 +39,7 @@ import { layout } from '@/theme/layout';
 import { spacing } from '@/theme/spacing';
 import { ScrollToTopFab } from '@/features/navigation/ScrollToTopFab';
 import { useFlatListScrollToTopControl } from '@/features/navigation/useFlatListScrollToTopControl';
+import { useGridColumns } from '@/features/navigation/desktop-grid';
 
 const WATCHLIST_SORT_OPTIONS = getAvailableSortOptions(true);
 const DEFAULT_WATCHLIST_SORT: LibrarySortOption = 'recentlyAdded';
@@ -57,6 +58,7 @@ export function LibraryWatchlistDetailContent({
   const { isAuthenticated, user } = useAuth();
   const watchlistShare = useWatchlistShareActions(watchlistId, isAuthenticated);
   const { width } = useLayoutWindow();
+  const gridColumns = useGridColumns(GRID_COLUMNS);
   const [typeFilter, setTypeFilter] = useState<CatalogMediaFilter>('all');
   const [sort, setSort] = useState<LibrarySortOption>(DEFAULT_WATCHLIST_SORT);
   const watchlistsQuery = useWatchlists();
@@ -112,8 +114,8 @@ export function LibraryWatchlistDetailContent({
   );
 
   const itemWidth = useMemo(
-    () => (width - spacing.lg * 2 - GRID_GAP * (GRID_COLUMNS - 1)) / GRID_COLUMNS,
-    [width],
+    () => (width - spacing.lg * 2 - GRID_GAP * (gridColumns - 1)) / gridColumns,
+    [gridColumns, width],
   );
   const itemHeight = itemWidth / layout.posterAspectRatio;
 
@@ -332,7 +334,8 @@ export function LibraryWatchlistDetailContent({
       testID="library-watchlist-detail"
       data={gridItems}
       keyExtractor={getLibraryGridItemKey}
-      numColumns={GRID_COLUMNS}
+      key={`grid-${gridColumns}`}
+      numColumns={gridColumns}
       columnWrapperStyle={styles.row}
       renderItem={renderItem}
       ListHeaderComponent={listHeader}
@@ -350,8 +353,8 @@ export function LibraryWatchlistDetailContent({
       onEndReachedThreshold={0.4}
       onScroll={onListScroll}
       scrollEventThrottle={scrollEventThrottle}
-      initialNumToRender={layout.verticalList.initialNumToRender * GRID_COLUMNS}
-      maxToRenderPerBatch={layout.verticalList.maxToRenderPerBatch * GRID_COLUMNS}
+      initialNumToRender={layout.verticalList.initialNumToRender * gridColumns}
+      maxToRenderPerBatch={layout.verticalList.maxToRenderPerBatch * gridColumns}
       windowSize={layout.verticalList.windowSize}
       />
       <ScrollToTopFab visible={fabVisible} onPress={scrollToTop} />

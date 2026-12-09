@@ -15,6 +15,7 @@ import { galleryImageKey } from '../utils/gallery-images';
 import { ImageViewerModal } from './ImageViewerModal';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import { useGridColumns } from '@/features/navigation/desktop-grid';
 
 const GRID_COLUMNS = 3;
 const GRID_GAP = spacing.sm;
@@ -27,11 +28,12 @@ interface GalleryGridProps {
 export function GalleryGrid({ images, emptyMessage }: GalleryGridProps) {
   const { t } = useTranslation();
   const { width } = useLayoutWindow();
+  const gridColumns = useGridColumns(GRID_COLUMNS);
   const resolvedEmptyMessage = emptyMessage ?? t('gallery.empty');
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const itemSize = useMemo(
-    () => (width - spacing.lg * 2 - GRID_GAP * (GRID_COLUMNS - 1)) / GRID_COLUMNS,
-    [width],
+    () => (width - spacing.lg * 2 - GRID_GAP * (gridColumns - 1)) / gridColumns,
+    [gridColumns, width],
   );
 
   const handlePress = useCallback((index: number) => {
@@ -57,7 +59,8 @@ export function GalleryGrid({ images, emptyMessage }: GalleryGridProps) {
       <FlatList
         data={images}
         keyExtractor={(image, index) => galleryImageKey(image, index)}
-        numColumns={GRID_COLUMNS}
+        key={`grid-${gridColumns}`}
+        numColumns={gridColumns}
         columnWrapperStyle={styles.row}
         contentContainerStyle={styles.content}
         testID="gallery-grid"
