@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/common/AppText';
 import { GlassSurface } from '@/components/common/GlassSurface';
 import { premiumSheet, premiumSheetChrome } from '@/theme/premium-sheet';
+import { useDesktopSheetStyle } from './desktop-sheet';
 import { useSheetSwipeDismiss } from './useSheetSwipeDismiss';
 
 type AppBottomSheetAlign = 'center' | 'stretch';
@@ -43,6 +44,7 @@ function AppBottomSheetFrame({
   const { t } = useTranslation();
   const swipe = useSheetSwipeDismiss(onClose);
   const insets = useSafeAreaInsets();
+  const desktopStyle = useDesktopSheetStyle();
   // The sheet is bottom-anchored inside a Modal, so a KeyboardAvoidingView nested in the sheet
   // cannot lift it: the overlay itself has to make room for the keyboard.
   const Overlay = avoidKeyboard ? KeyboardAvoidingView : View;
@@ -63,9 +65,15 @@ function AppBottomSheetFrame({
         style={premiumSheetChrome.backdrop}
         onPress={onClose}
       />
-      <Animated.View style={swipe.sheetStyle}>
+      <Animated.View
+        style={[swipe.sheetStyle, desktopStyle && [desktopStyle, styles.desktopMaxHeight]]}
+      >
         <SafeAreaView
-          style={[styles.sheet, align === 'center' && styles.sheetCentered]}
+          style={[
+            styles.sheet,
+            align === 'center' && styles.sheetCentered,
+            desktopStyle && styles.sheetDesktop,
+          ]}
           edges={['bottom']}
         >
           <GlassSurface pointerEvents="none" style={[StyleSheet.absoluteFill, styles.glassLayer]} />
@@ -144,6 +152,9 @@ export function AppBottomSheetChrome({
 }
 
 const styles = StyleSheet.create({
+  desktopMaxHeight: {
+    maxHeight: '90%',
+  },
   sheet: {
     ...premiumSheetChrome.sheet,
     backgroundColor: 'transparent',
@@ -153,6 +164,11 @@ const styles = StyleSheet.create({
   glassLayer: {
     borderTopLeftRadius: premiumSheet.cornerRadius,
     borderTopRightRadius: premiumSheet.cornerRadius,
+  },
+  sheetDesktop: {
+    borderBottomLeftRadius: premiumSheet.cornerRadius,
+    borderBottomRightRadius: premiumSheet.cornerRadius,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   sheetCentered: {
     alignItems: 'center',
