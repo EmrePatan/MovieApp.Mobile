@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, Share, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Image, Platform, Pressable, Share, StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +10,7 @@ import { useAuthFonts } from '@/features/auth/useAuthFonts';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
 import { getShareScore } from '../daily-guess-logic';
+import { shareImageOnWeb, shareTextOnWeb } from '../share-image-web';
 import type { DailyGuessState, DailyGuessStats } from '../types';
 
 const SQUARE_COLORS = {
@@ -59,6 +60,11 @@ export function DailyGuessShareSheet({ visible, onClose, state, stats, shareText
   const backdrop = scene?.startsWith(SCENE_URI_PREFIX) ? scene : null;
 
   const shareAsText = useCallback(async () => {
+    if (Platform.OS === 'web') {
+      await shareTextOnWeb(shareText);
+      return;
+    }
+
     await Share.share({ message: shareText });
   }, [shareText]);
 
@@ -76,6 +82,11 @@ export function DailyGuessShareSheet({ visible, onClose, state, stats, shareText
       const Sharing = require('expo-sharing');
       /* eslint-enable @typescript-eslint/no-require-imports */
       const uri: string = await captureRef(cardRef, { format: 'png', quality: 1 });
+      if (Platform.OS === 'web') {
+        await shareImageOnWeb(uri, shareText);
+        return;
+      }
+
       if (await Sharing.isAvailableAsync()) {
         await Sharing.shareAsync(uri, { mimeType: 'image/png' });
         return;
@@ -97,7 +108,7 @@ export function DailyGuessShareSheet({ visible, onClose, state, stats, shareText
     } finally {
       setBusy(false);
     }
-  }, [busy, shareAsText, t]);
+  }, [busy, shareAsText, shareText, t]);
 
   return (
     <AppBottomSheet

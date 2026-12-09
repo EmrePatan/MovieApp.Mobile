@@ -6,6 +6,7 @@ import {
   View,
 } from 'react-native';
 import { useLayoutWindow } from '@/features/navigation/desktop-layout';
+import { useGridColumns } from '@/features/navigation/desktop-grid';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/common/AppText';
@@ -26,7 +27,7 @@ import { colors } from '@/theme/colors';
 import { layout } from '@/theme/layout';
 import { spacing } from '@/theme/spacing';
 
-const COLUMNS = 3;
+const PHONE_COLUMNS = 3;
 const GAP = spacing.sm;
 const DEFAULT_CATEGORY: LibraryCategory = 'watching';
 const DEFAULT_MEDIA: CatalogMediaFilter = 'all';
@@ -72,10 +73,13 @@ export function SocialProfileLibrary({
   const watchlistsQuery = useSocialProfileWatchlists(userId, isWatchlistCategory);
   const watchlists = watchlistsQuery.data ?? [];
 
-  const posterWidth = useMemo(
-    () => (width - spacing.lg * 2 - GAP * (COLUMNS - 1)) / COLUMNS,
-    [width],
-  );
+  const columns = useGridColumns(PHONE_COLUMNS);
+  // Measured, not derived from the window: a desktop scrollbar eats width and would wrap the last column.
+  const [gridWidth, setGridWidth] = useState(0);
+  const posterWidth = useMemo(() => {
+    const available = gridWidth > 0 ? gridWidth : width - spacing.lg * 2;
+    return Math.floor((available - GAP * (columns - 1)) / columns);
+  }, [columns, gridWidth, width]);
   const posterHeight = posterWidth / layout.posterAspectRatio;
 
   const categoryTitles = useMemo(
@@ -163,7 +167,12 @@ export function SocialProfileLibrary({
     }
 
     return (
-      <View style={styles.grid}>
+      <View
+        style={styles.grid}
+        onLayout={(event) =>
+          setGridWidth(Math.floor(event.nativeEvent.layout.width - spacing.lg * 2))
+        }
+      >
         {visibleTitles.map((item) => {
           const libraryItem = mapSocialShelfToLibraryItem(item, category);
           return (

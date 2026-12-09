@@ -24,7 +24,11 @@ export interface AuthContextValue extends AuthState {
   register: (email: string, password: string, displayName: string) => Promise<RegisterResult>;
   verifyEmail: (token: string) => Promise<void>;
   resendVerification: (email: string) => Promise<string>;
-  signInWithSocial: (provider: import('@/models/api/auth').SocialAuthProvider) => Promise<void>;
+  /** On web the identity token comes from Google's rendered button, so it is passed in. */
+  signInWithSocial: (
+    provider: import('@/models/api/auth').SocialAuthProvider,
+    identityToken?: string,
+  ) => Promise<void>;
   logout: () => Promise<void>;
   completeAccountDeletion: () => Promise<void>;
   refreshUser: () => Promise<void>;
