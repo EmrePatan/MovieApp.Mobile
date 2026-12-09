@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { isApiError } from '@/api/errors';
 import { AppText } from '@/components/common/AppText';
@@ -13,6 +13,7 @@ import { useSimilarTvShows } from '../hooks/useSimilarTvShows';
 import type { RecommendationItem } from '../types';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import { RailScrollView } from '@/features/navigation/RailList';
 
 interface SimilarContentSectionProps {
   contentType: 'movie' | 'tv';
@@ -82,7 +83,7 @@ export function SimilarContentSection({
   return (
     <View style={styles.container}>
       <HomeSectionHeader title={resolvedTitle} />
-      <ScrollView
+      <RailScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.listContent}
@@ -95,7 +96,7 @@ export function SimilarContentSection({
             showReason={false}
           />
         ))}
-      </ScrollView>
+      </RailScrollView>
     </View>
   );
 }

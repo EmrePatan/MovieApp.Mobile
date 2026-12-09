@@ -18,6 +18,7 @@ import { formatTvDetailMetadataLine } from '../../shared/utils/format-detail-met
 import type { TvShowDetailsResponse } from '../types';
 import { DetailFacts } from '../../shared/components/DetailFacts';
 import { useDetailCertification } from '../../shared/hooks/useDetailCertification';
+import { DetailDesktopColumns } from '../../shared/components/DetailDesktopColumns';
 
 interface TvShowDetailContentProps {
   show: TvShowDetailsResponse;
@@ -67,26 +68,64 @@ export function TvShowDetailContent({ show }: TvShowDetailContentProps) {
         showPersonalRatingRow
       />
       </DetailHeaderStack>
-      <DetailOverview
-        overview={show.overview}
-        tagline={show.extras?.tagline}
-        compactTop
+      <DetailDesktopColumns
+        main={
+          <>
+            <DetailOverview
+              overview={show.overview}
+              tagline={show.extras?.tagline}
+              compactTop
+            />
+            <SeasonList tvShowId={show.id} seasons={show.seasons} showTitle={show.title} />
+            <ReviewsLinkRow
+              contentType="tv"
+              contentId={show.id}
+              contentTitle={show.title}
+            />
+            <WhereToWatchRail contentType="tv" contentId={show.id} />
+          </>
+        }
+        side={
+          <>
+            <DetailKeywords keywords={show.keywords} />
+            <DetailFacts extras={show.extras} />
+          </>
+        }
+        wide={
+          <>
+            <CatalogGallerySection
+              query={galleryQuery}
+              seeAllRoute={buildTvGalleryRoute(show.id)}
+            />
+            <CastRail contentType="tv" contentId={show.id} title={show.title} />
+            <SimilarContentSection contentType="tv" contentId={show.id} />
+          </>
+        }
+        phone={
+          <>
+                <DetailOverview
+                  overview={show.overview}
+                  tagline={show.extras?.tagline}
+                  compactTop
+                />
+                          <SeasonList tvShowId={show.id} seasons={show.seasons} showTitle={show.title} />
+                          <ReviewsLinkRow
+                  contentType="tv"
+                  contentId={show.id}
+                  contentTitle={show.title}
+                />
+                          <WhereToWatchRail contentType="tv" contentId={show.id} />
+                          <DetailKeywords keywords={show.keywords} />
+                          <DetailFacts extras={show.extras} />
+                          <CatalogGallerySection
+                  query={galleryQuery}
+                  seeAllRoute={buildTvGalleryRoute(show.id)}
+                />
+                          <CastRail contentType="tv" contentId={show.id} title={show.title} />
+                          <SimilarContentSection contentType="tv" contentId={show.id} />
+                    </>
+        }
       />
-      <SeasonList tvShowId={show.id} seasons={show.seasons} showTitle={show.title} />
-      <ReviewsLinkRow
-        contentType="tv"
-        contentId={show.id}
-        contentTitle={show.title}
-      />
-      <WhereToWatchRail contentType="tv" contentId={show.id} />
-      <DetailKeywords keywords={show.keywords} />
-      <DetailFacts extras={show.extras} />
-      <CatalogGallerySection
-        query={galleryQuery}
-        seeAllRoute={buildTvGalleryRoute(show.id)}
-      />
-      <CastRail contentType="tv" contentId={show.id} title={show.title} />
-      <SimilarContentSection contentType="tv" contentId={show.id} />
     </View>
   );
 }
