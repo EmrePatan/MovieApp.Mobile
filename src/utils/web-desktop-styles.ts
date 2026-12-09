@@ -17,6 +17,16 @@ export const DESKTOP_WEB_CSS = `
   }
 }
 
+/* Screens scroll inside the content column, so a native scrollbar would sit in the middle of the window. */
+@media (min-width: 1024px) {
+  * {
+    scrollbar-width: none;
+  }
+  *::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 [role="button"]:focus-visible,
 a[href]:focus-visible,
 [role="tab"]:focus-visible {
