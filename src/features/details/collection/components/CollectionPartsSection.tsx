@@ -27,13 +27,14 @@ export function CollectionPartsSection({ collection }: CollectionPartsSectionPro
   const router = useRouter();
   const query = useCollectionDetail(collection?.tmdbId);
 
+  const parts = query.data?.parts;
   const items = useMemo((): RecommendationItem[] => {
-    if (!query.data?.parts.length) {
+    if (!parts?.length) {
       return [];
     }
 
-    return sortCollectionParts(query.data.parts).map(mapCollectionPartToRecommendationItem);
-  }, [query.data?.parts]);
+    return sortCollectionParts(parts).map(mapCollectionPartToRecommendationItem);
+  }, [parts]);
 
   const handleItemPress = useCallback(
     (item: RecommendationItem) => {
