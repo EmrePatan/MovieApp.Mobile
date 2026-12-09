@@ -1,6 +1,7 @@
 import { memo, useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useIsDesktopWeb, useLayoutWindow } from '@/features/navigation/desktop-layout';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '@/components/common/AppText';
@@ -17,6 +18,8 @@ import { glass } from '@/theme/glass';
 import { borderRadius, spacing } from '@/theme/spacing';
 import { interaction } from '@/theme/interaction';
 import { i18n } from '@/i18n';
+
+const DESKTOP_HERO_HEIGHT = 140;
 
 interface PersonHeroProps {
   name: string;
@@ -36,9 +39,15 @@ export const PersonHero = memo(function PersonHero({
   placeOfBirth,
 }: PersonHeroProps) {
   const { t } = useTranslation();
-  const { width } = useWindowDimensions();
+  const { width } = useLayoutWindow();
   const insets = useSafeAreaInsets();
-  const heroHeight = Math.round(Math.min(360, Math.max(260, width * 0.62)));
+  const isDesktop = useIsDesktopWeb();
+  // A portrait stretched across a desktop-wide banner crops to a few pixels of face,
+  // so desktop gets a short plain banner and the portrait stays in the frame below.
+  const showBackdropImage = Boolean(profileImagePath) && !isDesktop;
+  const heroHeight = isDesktop
+    ? DESKTOP_HERO_HEIGHT
+    : Math.round(Math.min(360, Math.max(260, width * 0.62)));
   const portraitSize = Math.round(Math.min(148, width * 0.36));
   const portraitInnerSize = portraitSize - DETAIL_DIRECTIONAL_FRAME_BORDER * 2;
 
@@ -91,7 +100,7 @@ export const PersonHero = memo(function PersonHero({
   return (
     <View style={styles.container}>
       <View style={[styles.mediaContainer, { height: heroHeight }]}>
-        {profileImagePath ? (
+        {showBackdropImage ? (
           <CatalogImage
             path={profileImagePath}
             width={width}

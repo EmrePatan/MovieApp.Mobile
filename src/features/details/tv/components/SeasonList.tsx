@@ -10,6 +10,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppText } from '@/components/common/AppText';
 import { FeedbackMessage } from '@/components/feedback/FeedbackMessage';
 import { HomeSectionHeader } from '@/features/home/components/HomeSectionHeader';
+import { useIsDesktopWeb } from '@/features/navigation/desktop-layout';
 import { CatalogImage } from '../../shared/components/CatalogImage';
 import { WaxSealMedallion } from '../../shared/components/WaxSealMedallion';
 import { waxSealCardStyles } from '../../shared/components/waxSealCardStyles';
@@ -243,6 +244,7 @@ export function SeasonList({
 }: SeasonListProps) {
   const { t } = useTranslation();
   const { isAuthenticated } = useAuth();
+  const isDesktop = useIsDesktopWeb();
   const [seasonsExpanded, setSeasonsExpanded] = useState(false);
   const tvProgressQuery = useTvShowProgress(tvShowId);
   const progressBySeason = useMemo(
@@ -299,16 +301,17 @@ export function SeasonList({
         </View>
       ) : null}
 
-      <View style={styles.sealList}>
+      <View style={[styles.sealList, isDesktop && styles.sealListDesktop]}>
         {visibleSeasons.map((season) => (
-          <SeasonListItem
-            key={season.id}
-            tvShowId={tvShowId}
-            season={season}
-            showWatchedControl={isAuthenticated}
-            seasonProgress={progressBySeason.get(season.seasonNumber)}
-            progressReady={progressReady}
-          />
+          <View key={season.id} style={isDesktop ? styles.sealCellDesktop : styles.seasonRow}>
+            <SeasonListItem
+              tvShowId={tvShowId}
+              season={season}
+              showWatchedControl={isAuthenticated}
+              seasonProgress={progressBySeason.get(season.seasonNumber)}
+              progressReady={progressReady}
+            />
+          </View>
         ))}
       </View>
 
@@ -360,6 +363,14 @@ const styles = StyleSheet.create({
   sealList: {
     marginHorizontal: layout.screenPaddingHorizontal,
     gap: spacing.sm,
+  },
+  sealListDesktop: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  },
+  // Two cards per row; the leftover 1% covers the gap.
+  sealCellDesktop: {
+    width: '49.5%',
   },
   seasonRow: {
     width: '100%',

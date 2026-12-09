@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SkeletonBlock } from '@/components/loading/SkeletonBlock';
 import { HomeSectionHeader } from '@/features/home/components/HomeSectionHeader';
@@ -11,9 +11,14 @@ import { useMovieCredits, useTvShowCredits } from '../hooks/useCredits';
 import type { CastMember } from '../types';
 import { CastRailItem } from './CastRailItem';
 import { spacing } from '@/theme/spacing';
+import { RailScrollView } from '@/features/navigation/RailList';
+import { useIsDesktopWeb } from '@/features/navigation/desktop-layout';
 
 const MAX_CAST_ITEMS = 8;
 const PORTRAIT_SIZE = 72;
+// A wide screen has room for larger portraits and a longer row.
+const DESKTOP_MAX_CAST_ITEMS = 12;
+const DESKTOP_PORTRAIT_SIZE = 112;
 
 interface CastRailProps {
   contentType: 'movie' | 'tv';
@@ -24,6 +29,9 @@ interface CastRailProps {
 export function CastRail({ contentType, contentId, title }: CastRailProps) {
   const { t } = useTranslation();
   const router = useRouter();
+  const isDesktop = useIsDesktopWeb();
+  const portraitSize = isDesktop ? DESKTOP_PORTRAIT_SIZE : PORTRAIT_SIZE;
+  const maxCastItems = isDesktop ? DESKTOP_MAX_CAST_ITEMS : MAX_CAST_ITEMS;
   const movieQuery = useMovieCredits(contentType === 'movie' ? contentId : '');
   const tvQuery = useTvShowCredits(contentType === 'tv' ? contentId : '');
   const query = contentType === 'movie' ? movieQuery : tvQuery;
@@ -47,19 +55,23 @@ export function CastRail({ contentType, contentId, title }: CastRailProps) {
     return (
       <View style={styles.container} testID="cast-rail-loading">
         <HomeSectionHeader title={t('details.credits.title')} />
-        <ScrollView
+        <RailScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.listContent}
         >
           {Array.from({ length: 6 }, (_, index) => (
-            <View key={index} style={styles.skeletonItem}>
-              <SkeletonBlock width={PORTRAIT_SIZE} height={PORTRAIT_SIZE} style={styles.skeletonPortrait} />
-              <SkeletonBlock width={PORTRAIT_SIZE} height={12} />
-              <SkeletonBlock width={PORTRAIT_SIZE * 0.8} height={10} />
+            <View key={index} style={[styles.skeletonItem, { width: portraitSize }]}>
+              <SkeletonBlock
+                width={portraitSize}
+                height={portraitSize}
+                style={{ borderRadius: portraitSize / 2 }}
+              />
+              <SkeletonBlock width={portraitSize} height={12} />
+              <SkeletonBlock width={portraitSize * 0.8} height={10} />
             </View>
           ))}
-        </ScrollView>
+        </RailScrollView>
       </View>
     );
   }
@@ -72,13 +84,13 @@ export function CastRail({ contentType, contentId, title }: CastRailProps) {
   const crew = query.data.crew ?? [];
   const hasCast = cast.length > 0;
   const hasCrew = crew.length > 0;
-  const showSeeAll = cast.length > MAX_CAST_ITEMS || hasCrew;
+  const showSeeAll = cast.length > maxCastItems || hasCrew;
 
   if (!hasCast && !hasCrew) {
     return null;
   }
 
-  const previewCast = cast.slice(0, MAX_CAST_ITEMS);
+  const previewCast = cast.slice(0, maxCastItems);
 
   return (
     <View
@@ -90,7 +102,7 @@ export function CastRail({ contentType, contentId, title }: CastRailProps) {
         onSeeAllPress={showSeeAll ? handleSeeAllPress : undefined}
       />
       {hasCast ? (
-        <ScrollView
+        <RailScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.listContent}
@@ -99,11 +111,11 @@ export function CastRail({ contentType, contentId, title }: CastRailProps) {
             <CastRailItem
               key={`${member.providerPersonId ?? member.name}-${index}`}
               member={member}
-              size={PORTRAIT_SIZE}
+              size={portraitSize}
               onPress={handleCastPress}
             />
           ))}
-        </ScrollView>
+        </RailScrollView>
       ) : null}
     </View>
   );

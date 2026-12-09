@@ -7,9 +7,9 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  useWindowDimensions,
   View,
 } from 'react-native';
+import { useLayoutWindow } from '@/features/navigation/desktop-layout';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
@@ -95,7 +95,7 @@ export default function PickSomethingScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { width } = useWindowDimensions();
+  const { width } = useLayoutWindow();
   const [mediaType, setMediaType] = useState<PickSomethingMediaType>('all');
   const [sessionExcludedIds, setSessionExcludedIds] = useState<string[]>([]);
   const lastTrackedPickIdRef = useRef<string | null>(null);

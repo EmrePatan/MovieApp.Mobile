@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { openGalleryDetail } from '@/features/details/shared/navigation/gallery-detail-navigation';
 import { SkeletonBlock } from '@/components/loading/SkeletonBlock';
@@ -12,9 +12,12 @@ import { ImageViewerModal } from './ImageViewerModal';
 import { colors } from '@/theme/colors';
 import { layout } from '@/theme/layout';
 import { spacing } from '@/theme/spacing';
+import { RailScrollView } from '@/features/navigation/RailList';
+import { useIsDesktopWeb } from '@/features/navigation/desktop-layout';
 
 const PREVIEW_WIDTH = 112;
-const PREVIEW_HEIGHT = Math.round(PREVIEW_WIDTH * 0.67);
+const DESKTOP_PREVIEW_WIDTH = 220;
+const PREVIEW_ASPECT = 0.67;
 
 interface GalleryPreviewSectionProps {
   title: string;
@@ -31,6 +34,9 @@ export function GalleryPreviewSection({
 }: GalleryPreviewSectionProps) {
   const { t } = useTranslation();
   const router = useRouter();
+  const isDesktop = useIsDesktopWeb();
+  const previewWidth = isDesktop ? DESKTOP_PREVIEW_WIDTH : PREVIEW_WIDTH;
+  const previewHeight = Math.round(previewWidth * PREVIEW_ASPECT);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const previewImages = useMemo(() => getGalleryPreviewImages(images), [images]);
 
@@ -54,7 +60,7 @@ export function GalleryPreviewSection({
     return (
       <View style={styles.container} testID="gallery-preview-loading">
         <HomeSectionHeader title={title} />
-        <ScrollView
+        <RailScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.listContent}
@@ -62,12 +68,12 @@ export function GalleryPreviewSection({
           {Array.from({ length: 4 }, (_, index) => (
             <SkeletonBlock
               key={`gallery-preview-skeleton-${index}`}
-              width={PREVIEW_WIDTH}
-              height={PREVIEW_HEIGHT}
+              width={previewWidth}
+              height={previewHeight}
               style={styles.previewItem}
             />
           ))}
-        </ScrollView>
+        </RailScrollView>
       </View>
     );
   }
@@ -82,7 +88,7 @@ export function GalleryPreviewSection({
         title={title}
         onSeeAllPress={seeAllRoute ? handleSeeAllPress : undefined}
       />
-      <ScrollView
+      <RailScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.listContent}
@@ -96,7 +102,11 @@ export function GalleryPreviewSection({
               accessibilityRole="button"
               accessibilityLabel={t('gallery.previewImageAccessibility', { index: index + 1 })}
               onPress={() => handleImagePress(index)}
-              style={[styles.previewItem, styles.previewFrame]}
+              style={[
+                styles.previewItem,
+                styles.previewFrame,
+                { width: previewWidth, height: previewHeight },
+              ]}
               testID={`gallery-preview-item-${index}`}
             >
               {uri ? (
@@ -107,7 +117,7 @@ export function GalleryPreviewSection({
             </Pressable>
           );
         })}
-      </ScrollView>
+      </RailScrollView>
 
       {viewerIndex !== null ? (
         <ImageViewerModal
@@ -136,7 +146,7 @@ const styles = StyleSheet.create({
   },
   previewFrame: {
     width: PREVIEW_WIDTH,
-    height: PREVIEW_HEIGHT,
+    height: Math.round(PREVIEW_WIDTH * PREVIEW_ASPECT),
   },
   image: {
     width: '100%',

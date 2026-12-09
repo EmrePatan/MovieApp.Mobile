@@ -20,6 +20,8 @@ import { GlassSurface } from '@/components/common/GlassSurface';
 import { colors } from '@/theme/colors';
 import { hapticSelection } from '@/utils/haptics';
 import { isTabBarOverlayActive } from '@/features/navigation/tab-bar-overlay';
+import { DesktopTopBar } from '@/features/navigation/DesktopTopBar';
+import { useIsDesktopWeb } from '@/features/navigation/desktop-layout';
 import { handlePrimaryTabPress } from '@/features/navigation/primary-tab-press';
 import { resolveBottomNavVisibility } from '@/features/navigation/bottom-nav-visibility';
 import {
@@ -87,6 +89,7 @@ export function PrimaryTabBar({ insets: navigationInsets }: PrimaryTabBarProps =
     [hookInsets, navigationInsets],
   );
   const { t } = useTranslation();
+  const isDesktop = useIsDesktopWeb();
   const onTabBarHeightChange = useContext(BottomTabBarHeightCallbackContext);
   const layoutMetrics = useMemo(() => resolveTabBarLayoutMetrics(insets), [insets]);
   const tabPressHitSlop = useMemo(
@@ -148,6 +151,16 @@ export function PrimaryTabBar({ insets: navigationInsets }: PrimaryTabBarProps =
       router,
     });
   };
+
+  if (isDesktop) {
+    return (
+      <DesktopTopBar
+        tabs={PRIMARY_TABS}
+        highlightedTab={highlightedTab}
+        onTabPress={handleTabPress}
+      />
+    );
+  }
 
   return (
     <View

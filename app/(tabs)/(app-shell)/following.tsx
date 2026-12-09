@@ -35,9 +35,11 @@ import { layout } from '@/theme/layout';
 import { spacing } from '@/theme/spacing';
 import { ScrollToTopFab } from '@/features/navigation/ScrollToTopFab';
 import { useFlatListScrollToTopControl } from '@/features/navigation/useFlatListScrollToTopControl';
+import { useDesktopRowGrid } from '@/features/navigation/desktop-grid';
 
 export default function FollowingScreen() {
   const { t } = useTranslation();
+  const { columns, renderCell } = useDesktopRowGrid();
   const router = useRouter();
   const { isAuthenticated } = useAuth();
   const followingQuery = useFollowingCatalog();
@@ -88,10 +90,10 @@ export default function FollowingScreen() {
   }, [followingQuery]);
 
   const renderItem = useCallback(
-    ({ item }: { item: FollowingCatalogItem }) => (
+    ({ item }: { item: FollowingCatalogItem }) => renderCell(
       <FollowingListCard item={item} onPress={handleItemPress} />
     ),
-    [handleItemPress],
+    [handleItemPress, renderCell],
   );
 
   const listControls = (
@@ -182,6 +184,8 @@ export default function FollowingScreen() {
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
       <View style={styles.listHost}>
       <FlatList
+        key={`columns-${columns}`}
+        numColumns={columns}
         ref={listRef}
         data={displayItems}
         keyExtractor={catalogItemKeyExtractor}

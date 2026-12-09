@@ -37,9 +37,11 @@ import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
 import { ScrollToTopFab } from '@/features/navigation/ScrollToTopFab';
 import { useFlatListScrollToTopControl } from '@/features/navigation/useFlatListScrollToTopControl';
+import { useDesktopRowGrid } from '@/features/navigation/desktop-grid';
 
 export default function NowInTheatersScreen() {
   const { t } = useTranslation();
+  const { columns, renderCell } = useDesktopRowGrid();
   const router = useRouter();
   const queryClient = useQueryClient();
   const rawParams = useLocalSearchParams();
@@ -137,12 +139,14 @@ export default function NowInTheatersScreen() {
     >
       <View style={styles.listHost}>
       <PlatformRefreshFlatList
+        key={`columns-${columns}`}
+        numColumns={columns}
         ref={listRef}
         refreshing={resultsQuery.isRefetching && !resultsQuery.isFetchingNextPage}
         onRefresh={() => void resultsQuery.refetch()}
         data={items}
         keyExtractor={searchResultKeyExtractor}
-        renderItem={({ item }) => (
+        renderItem={({ item }) => renderCell(
           <SearchResultCard item={item} onPress={handleResultPress} />
         )}
         ListHeaderComponent={listHeader}

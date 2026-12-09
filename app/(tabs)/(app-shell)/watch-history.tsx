@@ -50,9 +50,11 @@ import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
 import { ScrollToTopFab } from '@/features/navigation/ScrollToTopFab';
 import { useFlatListScrollToTopControl } from '@/features/navigation/useFlatListScrollToTopControl';
+import { useDesktopRowGrid } from '@/features/navigation/desktop-grid';
 
 export default function WatchHistoryScreen() {
   const { t } = useTranslation();
+  const { columns, renderCell } = useDesktopRowGrid();
   const router = useRouter();
   const { isAuthenticated } = useAuth();
   const [undatedTab, setUndatedTab] = useState(false);
@@ -191,7 +193,7 @@ export default function WatchHistoryScreen() {
 
   const renderItem = useCallback(
     ({ item }: { item: WatchHistoryRow }) =>
-      item.kind === 'show' ? (
+      renderCell(item.kind === 'show' ? (
         <RecentHistoryGroupCard
           group={item}
           onOpenEpisode={handleRowPress}
@@ -207,8 +209,8 @@ export default function WatchHistoryScreen() {
           onOpenShow={handleOpenShow}
           selected={selection ? selection.has(getSelectionKey(item.item) ?? '') : undefined}
         />
-      ),
-    [handleOpenShow, handleRowPress, handleSelectWholeShow, selection, toggleItems],
+      )),
+    [handleOpenShow, handleRowPress, handleSelectWholeShow, renderCell, selection, toggleItems],
   );
 
   const listHeader = (
@@ -312,6 +314,8 @@ export default function WatchHistoryScreen() {
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
       <View style={styles.listHost}>
       <FlatList
+        key={`columns-${columns}`}
+        numColumns={columns}
         ref={listRef}
         data={rows}
         keyExtractor={(row) => row.key}

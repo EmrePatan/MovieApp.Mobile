@@ -3,9 +3,9 @@ import {
   ActivityIndicator,
   FlatList,
   StyleSheet,
-  useWindowDimensions,
   View,
 } from 'react-native';
+import { useLayoutWindow } from '@/features/navigation/desktop-layout';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/common/AppText';
 import { StackListScreen } from '@/components/layout/StackListScreen';
@@ -18,13 +18,15 @@ import type { Genre } from '@/features/discovery/types';
 import { colors } from '@/theme/colors';
 import { layout } from '@/theme/layout';
 import { spacing } from '@/theme/spacing';
+import { useGridColumns } from '@/features/navigation/desktop-grid';
 
 const GRID_COLUMNS = 3;
 const GRID_GAP = spacing.md;
 
 export function GenresDirectoryScreen() {
   const { t } = useTranslation();
-  const { width: windowWidth } = useWindowDimensions();
+  const { width: windowWidth } = useLayoutWindow();
+  const gridColumns = useGridColumns(GRID_COLUMNS);
   const genresQuery = useGenres();
   const genres = useMemo(
     () => selectGenreHubDirectoryGenres(genresQuery.data ?? []),
@@ -33,10 +35,12 @@ export function GenresDirectoryScreen() {
   const covers = useGenreCoverSlots(genres);
 
   const gridLayout = useMemo(() => {
-    const contentWidth = Math.min(windowWidth, layout.maxContentWidth);
+    // Desktop adds columns, so the grid may use the whole content column.
+    const contentWidth =
+      gridColumns > GRID_COLUMNS ? windowWidth : Math.min(windowWidth, layout.maxContentWidth);
     const horizontalPadding = layout.screenPaddingHorizontal;
     const innerWidth = contentWidth - horizontalPadding * 2;
-    const tileWidth = (innerWidth - GRID_GAP * (GRID_COLUMNS - 1)) / GRID_COLUMNS;
+    const tileWidth = (innerWidth - GRID_GAP * (gridColumns - 1)) / gridColumns;
     const tileHeight = tileWidth / layout.posterAspectRatio;
 
     return {
@@ -44,7 +48,7 @@ export function GenresDirectoryScreen() {
       tileWidth,
       tileHeight,
     };
-  }, [windowWidth]);
+  }, [gridColumns, windowWidth]);
 
   const tileSize = useMemo<GenreHubTileSize>(
     () => ({ width: gridLayout.tileWidth, height: gridLayout.tileHeight }),
@@ -92,8 +96,8 @@ export function GenresDirectoryScreen() {
       ) : (
         <FlatList
           data={genres}
-          key={gridLayout.tileWidth}
-          numColumns={GRID_COLUMNS}
+          key={`grid-${gridColumns}-${gridLayout.tileWidth}`}
+          numColumns={gridColumns}
           keyExtractor={(item) => item.id}
           renderItem={renderItem}
           ListHeaderComponent={listHeader}

@@ -1,6 +1,6 @@
 import { memo, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import type { HomeItem, HomeSection as HomeSectionModel } from '../types';
 import { HomeSectionHeader } from './HomeSectionHeader';
 import { HomeContentCard } from './HomeContentCard';
@@ -11,6 +11,7 @@ import { resolveHomeSectionHeaderIcon } from '../utils/home-section-header-icon'
 import { resolveHomeSectionTitle } from '../utils/resolve-home-section-title';
 import { layout } from '@/theme/layout';
 import { resolveHomeSectionPosterSize } from '../utils/home-hero-image';
+import { RailList } from '@/features/navigation/RailList';
 
 interface HomeSectionProps {
   section: HomeSectionModel;
@@ -77,7 +78,7 @@ export const HomeSection = memo(function HomeSection({
         onSeeAllPress={onSeeAllPress}
       />
       {section.items.length > 0 ? (
-        <FlatList
+        <RailList
           horizontal
           data={section.items}
           keyExtractor={homeItemKeyExtractor}

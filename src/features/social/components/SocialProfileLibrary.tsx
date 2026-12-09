@@ -3,9 +3,9 @@ import {
   ActivityIndicator,
   Pressable,
   StyleSheet,
-  useWindowDimensions,
   View,
 } from 'react-native';
+import { useLayoutWindow } from '@/features/navigation/desktop-layout';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/common/AppText';
@@ -60,7 +60,7 @@ export function SocialProfileLibrary({
   quickActionsEnabled = true,
 }: SocialProfileLibraryProps) {
   const { t } = useTranslation();
-  const { width } = useWindowDimensions();
+  const { width } = useLayoutWindow();
   const [category, setCategory] = useState<LibraryCategory>(DEFAULT_CATEGORY);
   const [mediaType, setMediaType] = useState<CatalogMediaFilter>(DEFAULT_MEDIA);
   const [searchOpen, setSearchOpen] = useState(false);

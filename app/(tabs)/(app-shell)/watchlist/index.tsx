@@ -38,12 +38,14 @@ import { layout } from '@/theme/layout';
 import { spacing } from '@/theme/spacing';
 import { ScrollToTopFab } from '@/features/navigation/ScrollToTopFab';
 import { useFlatListScrollToTopControl } from '@/features/navigation/useFlatListScrollToTopControl';
+import { useDesktopRowGrid } from '@/features/navigation/desktop-grid';
 
 const WATCHLIST_SORT_OPTIONS = getAvailableSortOptions(true);
 const DEFAULT_WATCHLIST_SORT: LibrarySortOption = 'recentlyAdded';
 
 export default function WatchlistScreen() {
   const { t } = useTranslation();
+  const { columns, renderCell } = useDesktopRowGrid();
   const router = useRouter();
   const { isAuthenticated } = useAuth();
   const [userSelectedWatchlistId, setUserSelectedWatchlistId] = useState<string | null>(null);
@@ -179,7 +181,7 @@ export default function WatchlistScreen() {
   }, [itemsQuery]);
 
   const renderItem = useCallback(
-    ({ item }: { item: LibraryItem }) => (
+    ({ item }: { item: LibraryItem }) => renderCell(
       <LibraryContentCard
         item={item}
         isRemoving={removingItemKey === getLibraryItemKey(item)}
@@ -189,7 +191,7 @@ export default function WatchlistScreen() {
         onRemove={handleRemoveItem}
       />
     ),
-    [handleItemPress, handleRemoveItem, removingItemKey],
+    [handleItemPress, handleRemoveItem, removingItemKey, renderCell],
   );
 
   const listControls = (
@@ -355,6 +357,8 @@ export default function WatchlistScreen() {
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
       <View style={styles.listHost}>
       <FlatList
+        key={`columns-${columns}`}
+        numColumns={columns}
         ref={listRef}
         data={displayItems}
         keyExtractor={getLibraryItemKey}

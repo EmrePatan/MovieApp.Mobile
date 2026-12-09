@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { isApiError } from '@/api/errors';
@@ -15,6 +15,7 @@ import { spacing } from '@/theme/spacing';
 import type { PersonFilmographyEntry } from '../types';
 import { rankFilmographyForKnownForPreview } from '../utils/rank-filmography-for-known-for-preview';
 import { PersonFilmographyPreviewCard } from './PersonFilmographyPreviewCard';
+import { RailList } from '@/features/navigation/RailList';
 
 export const FILMOGRAPHY_PREVIEW_LIMIT = 10;
 
@@ -91,7 +92,7 @@ export function PersonFilmographyPreviewSection({
         tone="error"
         onDismiss={() => setErrorMessage(null)}
       />
-      <FlatList
+      <RailList
         horizontal
         data={previewItems}
         keyExtractor={(entry) => `${entry.mediaType}-${entry.tmdbId}`}

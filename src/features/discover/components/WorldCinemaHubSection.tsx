@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
@@ -21,6 +21,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { DiscoverPreviewSection } from './DiscoverPreviewSection';
 import { premiumSheet } from '@/theme/premium-sheet';
 import { borderRadius, spacing } from '@/theme/spacing';
+import { RailList } from '@/features/navigation/RailList';
 
 export function WorldCinemaHubSection() {
   const { t } = useTranslation();
@@ -77,7 +78,7 @@ export function WorldCinemaHubSection() {
         </Pressable>
       </View>
 
-      <FlatList
+      <RailList
         horizontal
         data={WORLD_CINEMA_CURATED_COLLECTIONS}
         keyExtractor={(item) => item.originCountry}

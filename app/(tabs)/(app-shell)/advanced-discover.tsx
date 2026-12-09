@@ -66,6 +66,7 @@ import { ScrollToTopFab } from '@/features/navigation/ScrollToTopFab';
 import { useFlatListScrollToTopControl } from '@/features/navigation/useFlatListScrollToTopControl';
 import { borderRadius, spacing } from '@/theme/spacing';
 import { glass } from '@/theme/glass';
+import { useDesktopRowGrid } from '@/features/navigation/desktop-grid';
 
 function getMediaTypeLabel(mediaType: AdvancedDiscoverMediaType): string {
   return translateAdvancedDiscoverMediaType(mediaType);
@@ -73,6 +74,7 @@ function getMediaTypeLabel(mediaType: AdvancedDiscoverMediaType): string {
 
 export default function AdvancedDiscoverScreen() {
   const { t } = useTranslation();
+  const { columns, renderCell } = useDesktopRowGrid();
   const router = useRouter();
   const queryClient = useQueryClient();
   const rawParams = useLocalSearchParams();
@@ -222,10 +224,10 @@ export default function AdvancedDiscoverScreen() {
   }, [filters.sort]);
 
   const renderResult = useCallback(
-    ({ item }: { item: SearchResultItem }) => (
+    ({ item }: { item: SearchResultItem }) => renderCell(
       <SearchResultCard item={item} onPress={handleResultPress} />
     ),
-    [handleResultPress],
+    [handleResultPress, renderCell],
   );
 
   const pageHeader = useMemo(
@@ -339,6 +341,8 @@ export default function AdvancedDiscoverScreen() {
     <StackListScreen topBar={topBar}>
       <View style={styles.listHost}>
       <PlatformRefreshFlatList
+        key={`columns-${columns}`}
+        numColumns={columns}
         ref={listRef}
         refreshing={isRefetching && !isFetchingNextPage}
         onRefresh={handleRefresh}
