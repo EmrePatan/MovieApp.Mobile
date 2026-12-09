@@ -19,13 +19,16 @@ import { InviteBootstrap } from '@/features/invite-codes/InviteBootstrap';
 import { LoadingView } from '@/components/loading/LoadingView';
 import { useAuth } from '@/auth/useAuth';
 import { useAuthFonts } from '@/features/auth/useAuthFonts';
+import { DESKTOP_CONTENT_MAX_WIDTH, useIsDesktopWeb } from '@/features/navigation/desktop-layout';
 import { NotificationBootstrapProvider } from '@/features/notifications/services/notification-bootstrap';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@/theme/colors';
 import { installWebAlertPolyfill } from '@/utils/web-alert-polyfill';
+import { installWebDesktopStyles } from '@/utils/web-desktop-styles';
 import { WebAlertHost } from '@/components/feedback/WebAlertHost';
 
 installWebAlertPolyfill();
+installWebDesktopStyles();
 preloadExternalRatingBrandAssets();
 
 void SplashScreen.preventAutoHideAsync();
@@ -48,6 +51,18 @@ const navigationTheme = {
 function RootNavigator() {
   const { t } = useTranslation();
   const { isLoading } = useAuth();
+  const isDesktop = useIsDesktopWeb();
+  // Screens outside the tabs would otherwise stretch across the whole window on desktop.
+  const cappedOptions = isDesktop
+    ? {
+        contentStyle: {
+          backgroundColor: colors.background,
+          width: '100%' as const,
+          maxWidth: DESKTOP_CONTENT_MAX_WIDTH,
+          alignSelf: 'center' as const,
+        },
+      }
+    : undefined;
   useAuthFonts();
   useAuthDeepLinkNavigation();
   useCatalogDeepLinkNavigation();
@@ -69,11 +84,11 @@ function RootNavigator() {
       >
         <Stack.Screen name="index" />
         <Stack.Screen name="(auth)" />
-        <Stack.Screen name="public-watchlist/[token]" />
-        <Stack.Screen name="u/[handle]" />
-        <Stack.Screen name="watch/[token]" />
-        <Stack.Screen name="join/[code]" />
-        <Stack.Screen name="invite-code" />
+        <Stack.Screen name="public-watchlist/[token]" options={cappedOptions} />
+        <Stack.Screen name="u/[handle]" options={cappedOptions} />
+        <Stack.Screen name="watch/[token]" options={cappedOptions} />
+        <Stack.Screen name="join/[code]" options={cappedOptions} />
+        <Stack.Screen name="invite-code" options={cappedOptions} />
         <Stack.Screen
           name="(tabs)"
           options={
@@ -83,7 +98,11 @@ function RootNavigator() {
         <Stack.Screen name="profile" options={{ gestureEnabled: true }} />
         <Stack.Screen
           name="onboarding"
-          options={{ presentation: 'fullScreenModal', gestureEnabled: false }}
+          options={{
+            presentation: 'fullScreenModal',
+            gestureEnabled: false,
+            ...cappedOptions,
+          }}
         />
       </Stack>
     </ThemeProvider>

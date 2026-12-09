@@ -6,6 +6,8 @@ import { glass } from '@/theme/glass';
 import { borderRadius, spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 
+const OWN_RING_PROPS: object = { dataSet: { ownRing: '1' } };
+
 interface AppInputProps extends TextInputProps {
   label: string;
   error?: string;
@@ -26,6 +28,9 @@ export const AppInput = forwardRef<TextInput, AppInputProps>(function AppInput(
         ref={ref}
         accessibilityLabel={label}
         nativeID={inputId}
+        // The input draws its own frame, so the desktop focus ring goes on it, not its parent.
+        // `dataSet` is a react-native-web prop that the native typings do not know.
+        {...OWN_RING_PROPS}
         placeholderTextColor={colors.textMuted}
         style={[styles.input, error && styles.inputError, style]}
         {...props}
