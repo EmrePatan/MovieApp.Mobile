@@ -3,11 +3,11 @@ import {
   Linking,
   Pressable,
   StyleSheet,
-  useWindowDimensions,
   View,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import { useLayoutWindow } from '@/features/navigation/desktop-layout';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -301,7 +301,7 @@ export function ProfileIdentityHeader({
   useAuthFonts();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width } = useLayoutWindow();
   const coverImageHeight = Math.round(width / COVER_ASPECT);
   const coverHeight = insets.top + coverImageHeight;
   const avatarOverlap = Math.round(PROFILE_AVATAR_SIZE * 0.42);

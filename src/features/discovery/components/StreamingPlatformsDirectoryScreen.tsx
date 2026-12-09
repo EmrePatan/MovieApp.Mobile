@@ -3,9 +3,9 @@ import {
   ActivityIndicator,
   FlatList,
   StyleSheet,
-  useWindowDimensions,
   View,
 } from 'react-native';
+import { useLayoutWindow } from '@/features/navigation/desktop-layout';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/common/AppText';
 import { StackListScreen } from '@/components/layout/StackListScreen';
@@ -27,7 +27,7 @@ const GRID_GAP = spacing.md;
 
 export function StreamingPlatformsDirectoryScreen() {
   const { t } = useTranslation();
-  const { width: windowWidth } = useWindowDimensions();
+  const { width: windowWidth } = useLayoutWindow();
   const { region: watchRegion, isHydrated } = useRegionalPreference();
   const providersQuery = useDiscoveryWatchProviders(
     DEFAULT_STREAMING_HUB_MEDIA_TYPE,

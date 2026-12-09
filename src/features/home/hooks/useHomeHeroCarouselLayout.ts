@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { useWindowDimensions } from 'react-native';
+import {  } from 'react-native';
+import { useLayoutWindow } from '@/features/navigation/desktop-layout';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { resolveTabBarLayoutMetrics } from '@/features/navigation/tab-bar-layout-metrics';
 import { layout } from '@/theme/layout';
@@ -11,7 +12,7 @@ import {
 import { useHomeHeaderLayout } from './useHomeHeaderLayout';
 
 export function useHomeHeroCarouselLayout(includePaginationDots: boolean) {
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useLayoutWindow();
   const insets = useSafeAreaInsets();
   const headerLayout = useHomeHeaderLayout();
   const tabBarMetrics = useMemo(() => resolveTabBarLayoutMetrics(insets), [insets]);

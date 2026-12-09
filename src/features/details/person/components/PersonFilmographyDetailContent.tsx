@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next';
 import {
   FlatList,
   StyleSheet,
-  useWindowDimensions,
   View,
 } from 'react-native';
+import { useLayoutWindow } from '@/features/navigation/desktop-layout';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
@@ -51,7 +51,7 @@ export function PersonFilmographyDetailContent({ person }: PersonFilmographyDeta
   const { t } = useTranslation();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { width } = useWindowDimensions();
+  const { width } = useLayoutWindow();
   const resolvingKeyRef = useRef<string | null>(null);
   const listRef = useRef<FlatList<PersonFilmographyEntry>>(null);
   const [activeFilter, setActiveFilter] = useState<FilmographyFilter>('all');

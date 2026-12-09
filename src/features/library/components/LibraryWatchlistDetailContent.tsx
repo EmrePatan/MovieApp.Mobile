@@ -4,9 +4,9 @@ import {
   ActivityIndicator,
   FlatList,
   StyleSheet,
-  useWindowDimensions,
   View,
 } from 'react-native';
+import { useLayoutWindow } from '@/features/navigation/desktop-layout';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/auth/useAuth';
 import { ErrorView } from '@/components/common/ErrorView';
@@ -56,7 +56,7 @@ export function LibraryWatchlistDetailContent({
   const router = useRouter();
   const { isAuthenticated, user } = useAuth();
   const watchlistShare = useWatchlistShareActions(watchlistId, isAuthenticated);
-  const { width } = useWindowDimensions();
+  const { width } = useLayoutWindow();
   const [typeFilter, setTypeFilter] = useState<CatalogMediaFilter>('all');
   const [sort, setSort] = useState<LibrarySortOption>(DEFAULT_WATCHLIST_SORT);
   const watchlistsQuery = useWatchlists();

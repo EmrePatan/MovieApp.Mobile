@@ -5,9 +5,9 @@ import {
   Image,
   Pressable,
   StyleSheet,
-  useWindowDimensions,
   View,
 } from 'react-native';
+import { useLayoutWindow } from '@/features/navigation/desktop-layout';
 import { AppText } from '@/components/common/AppText';
 import { resolveThumbnailImageUri } from '@/utils/image-url';
 import type { GalleryImage } from '../types';
@@ -26,7 +26,7 @@ interface GalleryGridProps {
 
 export function GalleryGrid({ images, emptyMessage }: GalleryGridProps) {
   const { t } = useTranslation();
-  const { width } = useWindowDimensions();
+  const { width } = useLayoutWindow();
   const resolvedEmptyMessage = emptyMessage ?? t('gallery.empty');
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const itemSize = useMemo(

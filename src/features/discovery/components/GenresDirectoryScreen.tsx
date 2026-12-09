@@ -3,9 +3,9 @@ import {
   ActivityIndicator,
   FlatList,
   StyleSheet,
-  useWindowDimensions,
   View,
 } from 'react-native';
+import { useLayoutWindow } from '@/features/navigation/desktop-layout';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/common/AppText';
 import { StackListScreen } from '@/components/layout/StackListScreen';
@@ -24,7 +24,7 @@ const GRID_GAP = spacing.md;
 
 export function GenresDirectoryScreen() {
   const { t } = useTranslation();
-  const { width: windowWidth } = useWindowDimensions();
+  const { width: windowWidth } = useLayoutWindow();
   const genresQuery = useGenres();
   const genres = useMemo(
     () => selectGenreHubDirectoryGenres(genresQuery.data ?? []),

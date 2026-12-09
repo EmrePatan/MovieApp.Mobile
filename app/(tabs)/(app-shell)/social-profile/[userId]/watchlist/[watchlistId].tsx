@@ -5,9 +5,9 @@ import {
   FlatList,
   Pressable,
   StyleSheet,
-  useWindowDimensions,
   View,
 } from 'react-native';
+import { useLayoutWindow } from '@/features/navigation/desktop-layout';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '@/components/common/AppText';
@@ -34,7 +34,7 @@ const GRID_GAP = spacing.sm;
 export default function SocialProfileWatchlistScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { width } = useWindowDimensions();
+  const { width } = useLayoutWindow();
   const params = useLocalSearchParams<{ userId: string | string[]; watchlistId: string | string[] }>();
   const userId = useMemo(() => normalizeRouteParam(params.userId), [params.userId]);
   const watchlistId = useMemo(() => normalizeRouteParam(params.watchlistId), [params.watchlistId]);

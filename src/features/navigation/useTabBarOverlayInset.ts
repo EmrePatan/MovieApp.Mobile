@@ -1,5 +1,6 @@
 import { usePathname, useSegments } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useIsDesktopWeb } from '@/features/navigation/desktop-layout';
 import { isTabBarOverlayActive } from '@/features/navigation/tab-bar-overlay';
 import { resolveTabBarLayoutMetrics } from '@/features/navigation/tab-bar-layout-metrics';
 
@@ -11,8 +12,10 @@ export function useTabBarOverlayInset(): number {
   const pathname = usePathname();
   const segments = useSegments();
   const insets = useSafeAreaInsets();
+  const isDesktop = useIsDesktopWeb();
 
-  if (!isTabBarOverlayActive(pathname, segments)) {
+  // Desktop has the menu at the top, so nothing floats over the last row.
+  if (isDesktop || !isTabBarOverlayActive(pathname, segments)) {
     return 0;
   }
 

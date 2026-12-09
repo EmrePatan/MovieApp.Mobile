@@ -1,6 +1,7 @@
 import { memo, useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useLayoutWindow } from '@/features/navigation/desktop-layout';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '@/components/common/AppText';
@@ -36,7 +37,7 @@ export const PersonHero = memo(function PersonHero({
   placeOfBirth,
 }: PersonHeroProps) {
   const { t } = useTranslation();
-  const { width } = useWindowDimensions();
+  const { width } = useLayoutWindow();
   const insets = useSafeAreaInsets();
   const heroHeight = Math.round(Math.min(360, Math.max(260, width * 0.62)));
   const portraitSize = Math.round(Math.min(148, width * 0.36));

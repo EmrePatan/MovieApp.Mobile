@@ -1,6 +1,7 @@
 import { memo, useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useLayoutWindow } from '@/features/navigation/desktop-layout';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '@/components/common/AppText';
 import { ImageViewerModal } from '@/features/gallery/components/ImageViewerModal';
@@ -71,7 +72,7 @@ export const DetailHero = memo(function DetailHero({
 }: DetailHeroProps) {
   const { t } = useTranslation();
   useAuthFonts();
-  const { width } = useWindowDimensions();
+  const { width } = useLayoutWindow();
   const insets = useSafeAreaInsets();
 
   const heroHeight = useMemo(
