@@ -12,6 +12,7 @@ import {
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { DesktopColumn } from '@/components/layout/DesktopColumn';
 import { AppText } from '@/components/common/AppText';
 import { useAuth } from '@/auth/useAuth';
 import { DirectMessageBubble } from '@/features/messages/components/DirectMessageBubble';
@@ -91,6 +92,7 @@ export default function DirectMessageThreadScreen() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
+      <DesktopColumn>
       <KeyboardAvoidingView
         style={[styles.flex, styles.screen]}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -169,6 +171,7 @@ export default function DirectMessageThreadScreen() {
           onSelect={handleShareTitle}
         />
       </KeyboardAvoidingView>
+      </DesktopColumn>
     </SafeAreaView>
   );
 }

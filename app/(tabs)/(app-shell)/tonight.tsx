@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/common/AppText';
 import { Screen } from '@/components/common/Screen';
+import { DesktopColumn } from '@/components/layout/DesktopColumn';
 import { DetailBackButton } from '@/features/details/shared/components/DetailScreenScaffold';
 import { DiscoverFeatureEntry } from '@/features/discover/components/DiscoverFeatureEntry';
 import { discoverFeatureBackgrounds } from '@/features/discover/discover-feature-backgrounds';
@@ -15,6 +16,7 @@ export default function TonightScreen() {
 
   return (
     <Screen scrollable>
+      <DesktopColumn>
       <View style={styles.content}>
         <DetailBackButton />
         <AppText variant="title" accessibilityRole="header">
@@ -35,6 +37,7 @@ export default function TonightScreen() {
           backgroundSource={discoverFeatureBackgrounds.pickSomething}
         />
       </View>
+      </DesktopColumn>
     </Screen>
   );
 }
