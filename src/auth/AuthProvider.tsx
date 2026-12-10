@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { Platform } from 'react-native';
 import { api } from '@/api/client';
 import { isApiError } from '@/api/errors';
 import {
@@ -93,6 +94,8 @@ async function hydrateCurrentUser(
   }
 }
 
+const IS_WEB = Platform.OS === 'web';
+
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [token, setToken] = useState<string | null>(null);
@@ -130,8 +133,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
   );
 
   const refreshSession = useCallback(async (): Promise<boolean> => {
-    const storedRefreshToken = await getRefreshToken();
-    if (!storedRefreshToken) {
+    // On web the browser sends the HttpOnly refresh cookie itself, so there is no token to read.
+    const storedRefreshToken = IS_WEB ? undefined : ((await getRefreshToken()) ?? undefined);
+    if (!IS_WEB && !storedRefreshToken) {
       return false;
     }
 
@@ -184,6 +188,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
       let storedToken: string | null = null;
 
       try {
+        if (IS_WEB) {
+          // Older web builds kept the tokens in localStorage; remove them, then restore from the cookie.
+          await removeAccessToken();
+          await removeRefreshToken();
+          const restored = await refreshSession();
+          if (!restored && isMounted) {
+            syncToken(null);
+            setUser(null);
+          }
+          return;
+        }
+
         storedToken = await getAccessToken();
 
         if (!storedToken) {
@@ -266,10 +282,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
   );
 
   const logout = useCallback(async () => {
-    const refreshToken = await getRefreshToken();
-    if (refreshToken) {
+    const refreshToken = IS_WEB ? undefined : await getRefreshToken();
+    if (IS_WEB || refreshToken) {
       try {
-        await logoutRequest(refreshToken);
+        await logoutRequest(refreshToken ?? undefined);
       } catch {
         // Local session teardown should continue even if revoke fails.
       }

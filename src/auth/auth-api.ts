@@ -57,7 +57,7 @@ export async function refreshSessionRequest(payload: RefreshTokenRequest): Promi
   });
 }
 
-export async function logoutRequest(refreshToken: string): Promise<void> {
+export async function logoutRequest(refreshToken?: string): Promise<void> {
   await api.post<void>('/api/auth/logout', { refreshToken }, {
     authenticated: false,
     suppressUnauthorizedHandler: true,

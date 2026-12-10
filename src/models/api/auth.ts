@@ -17,12 +17,13 @@ export interface AuthResponse {
   user: UserProfile;
 }
 
+/** The web client sends no token: its refresh token lives in an HttpOnly cookie. */
 export interface RefreshTokenRequest {
-  refreshToken: string;
+  refreshToken?: string;
 }
 
 export interface LogoutRequest {
-  refreshToken: string;
+  refreshToken?: string;
 }
 
 export interface LoginRequest {
