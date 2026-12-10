@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { ActivityIndicator, Keyboard, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { DesktopColumn } from '@/components/layout/DesktopColumn';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/common/AppText';
 import { ErrorView } from '@/components/common/ErrorView';
@@ -42,6 +43,7 @@ export default function DailyGuessScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+      <DesktopColumn>
       <ScrollView
         ref={scrollRef}
         contentContainerStyle={styles.content}
@@ -143,6 +145,7 @@ export default function DailyGuessScreen() {
           </View>
         ) : null}
       </ScrollView>
+      </DesktopColumn>
     </SafeAreaView>
   );
 }

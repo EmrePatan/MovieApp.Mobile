@@ -29,7 +29,8 @@ export default function TvShowDetailScreen() {
     }, [isDetailPathActive, queryClient, tvShowId]),
   );
 
-  if (!tvShowId || !isDetailPathActive) {
+  // Stay blank only for an unfocused stacked screen; a malformed id must show the invalid state.
+  if (!isInvalid && (!tvShowId || !isDetailPathActive)) {
     return null;
   }
 

@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { useLayoutWindow } from '@/features/navigation/desktop-layout';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { DesktopColumn } from '@/components/layout/DesktopColumn';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -225,6 +226,7 @@ export default function PickSomethingScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+      <DesktopColumn>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <DetailBackButton />
@@ -269,6 +271,7 @@ export default function PickSomethingScreen() {
 
         {content}
       </ScrollView>
+      </DesktopColumn>
     </SafeAreaView>
   );
 }

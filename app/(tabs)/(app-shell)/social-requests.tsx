@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { DesktopColumn } from '@/components/layout/DesktopColumn';
 import { AppText } from '@/components/common/AppText';
 import { SocialSubscreenHeader } from '@/features/social/components/SocialSubscreenHeader';
 import { SocialUserListRow } from '@/features/social/components/SocialUserListRow';
@@ -56,6 +57,7 @@ export default function SocialRequestsScreen() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
+      <DesktopColumn>
       <SocialSubscreenHeader title={t('social.followRequests')} onBack={() => router.back()} />
       {requests.isLoading ? (
         <View style={styles.center}>
@@ -88,6 +90,7 @@ export default function SocialRequestsScreen() {
           }
         />
       )}
+      </DesktopColumn>
     </SafeAreaView>
   );
 }
