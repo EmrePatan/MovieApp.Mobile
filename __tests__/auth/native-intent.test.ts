@@ -1,6 +1,34 @@
 import { redirectSystemPath } from '../../app/+native-intent';
+import {
+  consumeShareIntakePending,
+  resetShareIntakePendingForTests,
+} from '@/features/share-intake/share-intake-route';
 
 describe('+native-intent redirectSystemPath', () => {
+  beforeEach(() => {
+    resetShareIntakePendingForTests();
+  });
+
+  it('routes an expo-sharing URL to the share intake screen and holds it for a login', () => {
+    for (const path of ['movieapp://expo-sharing', 'com.movieapp.mobile://expo-sharing?x=1']) {
+      resetShareIntakePendingForTests();
+      expect(redirectSystemPath({ path, initial: true })).toBe('/share-intake');
+      expect(consumeShareIntakePending()).toBe(true);
+      expect(consumeShareIntakePending()).toBe(false);
+    }
+  });
+
+  it('does not treat other hosts or malformed paths as a share', () => {
+    expect(redirectSystemPath({ path: 'movieapp://expo-sharing.evil.example', initial: false })).not.toBe(
+      '/share-intake',
+    );
+    expect(redirectSystemPath({ path: 'https://evil.example/expo-sharing', initial: false })).not.toBe(
+      '/share-intake',
+    );
+    expect(redirectSystemPath({ path: '/not a url', initial: false })).toBe('/not a url');
+    expect(consumeShareIntakePending()).toBe(false);
+  });
+
   it('redirects cold-start verify-email URLs to grouped auth routes', () => {
     expect(
       redirectSystemPath({

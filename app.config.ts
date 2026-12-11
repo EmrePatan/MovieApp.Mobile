@@ -118,6 +118,22 @@ const config: ExpoConfig = {
       },
     ],
     'expo-apple-authentication',
+    [
+      'expo-sharing',
+      {
+        ios: {
+          enabled: true,
+          activationRule: {
+            supportsText: true,
+            supportsWebUrlWithMaxCount: 1,
+          },
+        },
+        android: {
+          enabled: true,
+          singleShareMimeTypes: ['text/plain'],
+        },
+      },
+    ],
   ],
   extra: {
     appEnv: process.env.EXPO_PUBLIC_APP_ENV ?? 'development',
