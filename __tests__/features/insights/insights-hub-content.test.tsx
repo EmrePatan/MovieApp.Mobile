@@ -11,6 +11,10 @@ jest.mock('@/features/navigation/useTabBarOverlayInset', () => ({
   useTabBarOverlayInset: () => 0,
 }));
 
+jest.mock('@/features/watch-goals/components/WatchGoalCard', () => ({
+  WatchGoalCard: () => null,
+}));
+
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush }),
 }));

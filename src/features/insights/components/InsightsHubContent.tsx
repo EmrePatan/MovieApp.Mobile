@@ -37,6 +37,8 @@ import { InsightsTasteSection } from './InsightsTasteSection';
 import { InsightsTimeInStoriesSection } from './InsightsTimeInStoriesSection';
 import { InsightsYourYearSection } from './InsightsYourYearSection';
 import { YearStoryEntry } from './YearStoryEntry';
+import { WatchGoalCard } from '@/features/watch-goals/components/WatchGoalCard';
+import { shouldOfferNextYearGoal } from '@/features/watch-goals/goal-season';
 import { YearStorySheet } from './YearStorySheet';
 import { buildYearStoryCards } from '../utils/year-story';
 import { colors } from '@/theme/colors';
@@ -183,6 +185,8 @@ export function InsightsHubContent() {
         backdropImagePath={dnaCover.coverPath ?? insights.yourEra.oldestTitle?.posterPath}
         onChangeCover={() => setCoverOpen(true)}
       />
+      <WatchGoalCard year={activeYear} />
+      {shouldOfferNextYearGoal(activeYear, new Date()) ? <WatchGoalCard year={activeYear + 1} /> : null}
       <InsightsYourYearSection
         yourYear={insights.yourYear}
         year={activeYear}
