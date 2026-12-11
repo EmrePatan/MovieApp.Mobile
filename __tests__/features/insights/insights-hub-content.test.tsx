@@ -15,6 +15,10 @@ jest.mock('@/features/watch-goals/components/WatchGoalCard', () => ({
   WatchGoalCard: () => null,
 }));
 
+jest.mock('@/features/watch-goals/watch-goals', () => ({
+  useWatchGoal: () => ({ data: undefined }),
+}));
+
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush }),
 }));

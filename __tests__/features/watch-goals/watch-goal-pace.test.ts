@@ -1,5 +1,5 @@
 import { computeGoalPace } from '@/features/watch-goals/pace';
-import { selectableGoalYears, shouldOfferNextYearGoal } from '@/features/watch-goals/goal-season';
+import { homeGoalPromptYear, selectableGoalYears, shouldOfferNextYearGoal } from '@/features/watch-goals/goal-season';
 import { buildWatchGoalPath, clampTarget } from '@/features/watch-goals/watch-goals';
 
 // Local-time dates, like the device clock the app uses.
@@ -81,5 +81,13 @@ describe('goal helpers', () => {
     expect(selectableGoalYears(2026)).toEqual([2026, 2027]);
     expect(selectableGoalYears(2026, 2025)).toEqual([2025, 2026, 2027]);
     expect(selectableGoalYears(2026, 2019)).toEqual([2026, 2027]);
+  });
+
+  it('prompts on Home only from December 15 through January', () => {
+    expect(homeGoalPromptYear(new Date(2026, 11, 14))).toBeNull();
+    expect(homeGoalPromptYear(new Date(2026, 11, 15))).toBe(2027);
+    expect(homeGoalPromptYear(new Date(2027, 0, 31))).toBe(2027);
+    expect(homeGoalPromptYear(new Date(2027, 1, 1))).toBeNull();
+    expect(homeGoalPromptYear(new Date(2027, 6, 1))).toBeNull();
   });
 });
