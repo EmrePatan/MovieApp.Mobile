@@ -122,7 +122,8 @@ const config: ExpoConfig = {
       'expo-sharing',
       {
         ios: {
-          enabled: true,
+          // Off until the Apple App ID, App Group and provisioning profiles exist.
+          enabled: false,
           activationRule: {
             supportsText: true,
             supportsWebUrlWithMaxCount: 1,
