@@ -38,6 +38,15 @@ export default function WatchPlatformsScreen() {
             <AppText style={styles.link}>{t('platformCoverage.entry')}</AppText>
           </Pressable>
         ) : null}
+        {selectedCount > 0 ? (
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => router.push('/profile/subscription-audit')}
+            testID="watch-platforms-audit-link"
+          >
+            <AppText style={styles.link}>{t('subscriptionAudit.entry')}</AppText>
+          </Pressable>
+        ) : null}
       </View>
 
       <WatchPlatformPicker />
