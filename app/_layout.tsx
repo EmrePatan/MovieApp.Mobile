@@ -89,6 +89,7 @@ function RootNavigator() {
         <Stack.Screen name="watch/[token]" options={cappedOptions} />
         <Stack.Screen name="join/[code]" options={cappedOptions} />
         <Stack.Screen name="invite-code" options={cappedOptions} />
+        <Stack.Screen name="share-intake" options={cappedOptions} />
         <Stack.Screen
           name="(tabs)"
           options={

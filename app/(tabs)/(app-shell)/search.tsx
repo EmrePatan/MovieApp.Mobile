@@ -29,6 +29,7 @@ import { shouldRequestNextInfinitePage } from '@/utils/should-request-next-infin
 import { SearchExploreLanding } from '@/features/discovery/components/SearchExploreLanding';
 import { openCatalogDetailFromTab } from '@/features/details/shared/navigation/open-catalog-detail-from-tab';
 import { openPersonDetail } from '@/features/details/shared/navigation/person-detail-navigation';
+import { PasteLinkButton } from '@/features/share-intake/components/PasteLinkButton';
 import { SearchEmptyState } from '@/features/search/components/SearchEmptyState';
 import { SearchFilterControl } from '@/features/search/components/SearchFilterControl';
 import { SearchHistorySection } from '@/features/search/components/SearchHistorySection';
@@ -67,10 +68,11 @@ export default function SearchScreen() {
   const { columns, renderCell } = useDesktopRowGrid();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { explore, from, scope } = useLocalSearchParams<{
+  const { explore, from, scope, q } = useLocalSearchParams<{
     explore?: string;
     from?: string;
     scope?: string;
+    q?: string;
   }>();
   const searchReturnOrigin = parseSearchReturnOrigin(from);
   const searchScope = parseSearchScope(scope);
@@ -101,6 +103,19 @@ export default function SearchScreen() {
     setSubmittedQuery('');
     router.replace('/search');
   }, [explore, router]);
+
+  // Share intake sends the title it read here when nothing matched.
+  const handledPrefillRef = useRef<string | null>(null);
+  useEffect(() => {
+    const prefill = typeof q === 'string' ? normalizeSearchQuery(q) : '';
+    if (!prefill || handledPrefillRef.current === prefill || !isValidSearchQuery(prefill)) {
+      return;
+    }
+
+    handledPrefillRef.current = prefill;
+    setInputText(prefill);
+    setSubmittedQuery(prefill);
+  }, [q]);
 
   const debouncedInput = useDebouncedValue(inputText, AUTOCOMPLETE_DEBOUNCE_MS);
   const normalizedInput = normalizeSearchQuery(inputText);
@@ -465,6 +480,7 @@ export default function SearchScreen() {
             onClearAll={handleClearRecentSearches}
           />
         ) : null}
+        {showExplore && !isLibrarySearch ? <PasteLinkButton /> : null}
         {showExplore ? <SearchExploreLanding /> : null}
         {isLibrarySearch && !hasActiveSearch && !showAutocomplete ? (
           <View style={styles.libraryIdleHint}>

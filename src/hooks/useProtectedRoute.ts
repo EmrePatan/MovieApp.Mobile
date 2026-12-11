@@ -10,6 +10,7 @@ import {
   consumePendingAnonymousShareDeepLinkPath,
   peekPendingAnonymousShareDeepLinkPath,
 } from '@/auth/pending-anonymous-share-deep-link';
+import { consumeShareIntakePending } from '@/features/share-intake/share-intake-route';
 import { traceAuthDeepLink } from '@/auth/auth-deep-link-trace';
 import { useAuth } from '@/auth/useAuth';
 
@@ -60,6 +61,12 @@ export function useProtectedRoute(): void {
     }
 
     if (isAuthenticated) {
+      // A share that arrived while signed out: continue to it now that there is a session.
+      if (!segmentList.includes('share-intake') && consumeShareIntakePending()) {
+        router.replace('/share-intake');
+        return;
+      }
+
       const pendingSharePath = consumePendingAnonymousShareDeepLinkPath();
       if (pendingSharePath) {
         router.replace(pendingSharePath);
