@@ -17,6 +17,9 @@ import {
   formatMovieDnaDisplayTitle,
   formatWatchTimeBreakdown,
 } from '../utils/insights-format';
+import type { WatchGoal } from '@/features/watch-goals/watch-goals';
+import { computeGoalPace } from '@/features/watch-goals/pace';
+import { paceText } from '@/features/watch-goals/components/WatchGoalCard';
 import { isTimeBasedStoryCard, type YearStoryCardKind } from '../utils/year-story';
 
 /** Card width the type sizes below are drawn for; other widths scale from it. */
@@ -28,13 +31,14 @@ interface YearStoryCardProps {
   year: number;
   width: number;
   coverPath?: string | null;
+  goal?: WatchGoal | null;
 }
 
 /**
  * One 9:16 story frame. It is captured to an image, so every size follows the card width and the
  * system font scale is ignored: the picture must look the same on every phone.
  */
-export function YearStoryCard({ kind, insights, year, width, coverPath }: YearStoryCardProps) {
+export function YearStoryCard({ kind, insights, year, width, coverPath, goal }: YearStoryCardProps) {
   const { t } = useTranslation();
   const story = insights.yourYear.story;
   const scale = width / YEAR_STORY_BASE_WIDTH;
@@ -146,6 +150,21 @@ export function YearStoryCard({ kind, insights, year, width, coverPath }: YearSt
             {text(t('insights.story.hours.estimate'), 11, styles.label, 3)}
           </>
         );
+      case 'goal': {
+        if (!goal?.goal) {
+          return null;
+        }
+
+        const goalPace = computeGoalPace(goal.goal.movieTarget, goal.progress.moviesWatched, year, new Date());
+        return (
+          <>
+            {text(t('watchGoals.storyKicker', { year }), 13, styles.kicker)}
+            {text(number(goal.progress.moviesWatched), 84, styles.hero, 1)}
+            {text(t('watchGoals.progressFilms', { watched: goal.progress.moviesWatched, target: goal.goal.movieTarget }), 20, styles.accent, 2)}
+            {text(paceText(t, goalPace, goal.progress.moviesWatched, goal.goal.movieTarget), 15, styles.body, 2)}
+          </>
+        );
+      }
       case 'month':
         return peak ? (
           <>

@@ -1,3 +1,4 @@
+import type { WatchGoal } from '@/features/watch-goals/watch-goals';
 import type { InsightsV3Response, InsightsV3YearStory } from '../types';
 
 /**
@@ -25,6 +26,7 @@ export type YearStoryCardKind =
   | 'cover'
   | 'dna'
   | 'hours'
+  | 'goal'
   | 'month'
   | 'streak'
   | 'ratings'
@@ -48,7 +50,10 @@ export function isTimeBasedStoryCard(kind: YearStoryCardKind): boolean {
  * The cards to show, in order. Empty when the year is too thin, or when the server predates the
  * story figures (without them undated watches could not be kept out of the time cards).
  */
-export function buildYearStoryCards(insights: InsightsV3Response): YearStoryCardKind[] {
+export function buildYearStoryCards(
+  insights: InsightsV3Response,
+  goal?: WatchGoal | null,
+): YearStoryCardKind[] {
   const story: InsightsV3YearStory | undefined = insights.yourYear.story;
   if (!story || story.datedMovies + story.datedEpisodes < YEAR_STORY_THRESHOLDS.datedWatches) {
     return [];
@@ -64,6 +69,11 @@ export function buildYearStoryCards(insights: InsightsV3Response): YearStoryCard
 
   if (story.datedMinutes >= YEAR_STORY_THRESHOLDS.datedMinutes) {
     highlights.push('hours');
+  }
+
+  // The goal card needs a goal and at least one film counted toward it.
+  if (goal?.goal && goal.progress.moviesWatched > 0) {
+    highlights.push('goal');
   }
 
   const activeMonths = yourYear.months.filter((month) => month.total > 0).length;

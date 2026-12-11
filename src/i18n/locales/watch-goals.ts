@@ -1,5 +1,6 @@
 /** Yearly watch goal: Insights card, profile row and the goal screen. */
 const en = {
+  storyKicker: 'Goal {{year}}',
   cardTitle: 'My {{year}} goal',
   setTitle: 'Set your {{year}} goal',
   setSubtitle: 'Choose how many films you want to watch and follow your pace all year.',
@@ -38,6 +39,7 @@ const en = {
 type WatchGoalStrings = typeof en;
 
 const tr: WatchGoalStrings = {
+  storyKicker: 'Hedef {{year}}',
   cardTitle: '{{year}} hedefim',
   setTitle: '{{year}} hedefini koy',
   setSubtitle: 'Kaç film izlemek istediğini seç, yıl boyunca temponu takip et.',
@@ -74,6 +76,7 @@ const tr: WatchGoalStrings = {
 };
 
 const es: WatchGoalStrings = {
+  storyKicker: 'Meta {{year}}',
   cardTitle: 'Mi meta de {{year}}',
   setTitle: 'Fija tu meta de {{year}}',
   setSubtitle: 'Elige cuántas películas quieres ver y sigue tu ritmo todo el año.',
@@ -110,6 +113,7 @@ const es: WatchGoalStrings = {
 };
 
 const de: WatchGoalStrings = {
+  storyKicker: 'Ziel {{year}}',
   cardTitle: 'Mein Ziel für {{year}}',
   setTitle: 'Setze dein Ziel für {{year}}',
   setSubtitle: 'Wähle, wie viele Filme du sehen willst, und behalte dein Tempo das ganze Jahr im Blick.',
@@ -146,6 +150,7 @@ const de: WatchGoalStrings = {
 };
 
 const fr: WatchGoalStrings = {
+  storyKicker: 'Objectif {{year}}',
   cardTitle: 'Mon objectif {{year}}',
   setTitle: 'Fixe ton objectif {{year}}',
   setSubtitle: 'Choisis combien de films tu veux voir et suis ton rythme toute l’année.',
@@ -182,6 +187,7 @@ const fr: WatchGoalStrings = {
 };
 
 const it: WatchGoalStrings = {
+  storyKicker: 'Obiettivo {{year}}',
   cardTitle: 'Il mio obiettivo {{year}}',
   setTitle: 'Fissa il tuo obiettivo {{year}}',
   setSubtitle: 'Scegli quanti film vuoi vedere e segui il tuo ritmo per tutto l’anno.',
@@ -218,6 +224,7 @@ const it: WatchGoalStrings = {
 };
 
 const pt: WatchGoalStrings = {
+  storyKicker: 'Meta {{year}}',
   cardTitle: 'Minha meta de {{year}}',
   setTitle: 'Defina sua meta de {{year}}',
   setSubtitle: 'Escolha quantos filmes quer ver e acompanhe seu ritmo o ano todo.',

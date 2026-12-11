@@ -167,7 +167,7 @@ function WatchGoalForm({ year, saved }: { year: number; saved: WatchGoalTargets 
         ) : null}
       </View>
 
-      <AppText variant="caption" muted>
+      <AppText variant="caption" muted style={styles.note}>
         {t('watchGoals.rulesNote')}
       </AppText>
 
@@ -177,7 +177,8 @@ function WatchGoalForm({ year, saved }: { year: number; saved: WatchGoalTargets 
         </AppText>
       ) : null}
 
-      <AppButton title={t('watchGoals.save')} onPress={handleSave} loading={save.isPending} disabled={busy} testID="goal-save" />
+      <View style={styles.actions}>
+        <AppButton title={t('watchGoals.save')} onPress={handleSave} loading={save.isPending} disabled={busy} testID="goal-save" />
       {saved ? (
         <AppButton
           title={t('watchGoals.remove')}
@@ -188,7 +189,8 @@ function WatchGoalForm({ year, saved }: { year: number; saved: WatchGoalTargets 
           testID="goal-remove"
         />
       ) : null}
-</>
+      </View>
+    </>
   );
 }
 
@@ -323,6 +325,13 @@ const styles = StyleSheet.create({
   },
   switchLabel: {
     flex: 1,
+  },
+  note: {
+    marginTop: spacing.lg,
+  },
+  actions: {
+    gap: spacing.sm,
+    marginTop: spacing.lg,
   },
   error: {
     color: colors.error,
