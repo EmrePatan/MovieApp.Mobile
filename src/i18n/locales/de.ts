@@ -7,6 +7,8 @@ const stage1De = {
     tryAgain: 'Erneut versuchen',
     somethingWentWrong: 'Etwas ist schiefgelaufen',
     cancel: 'Abbrechen',
+    previous: 'Zurück',
+    next: 'Weiter',
     ok: 'OK',
     save: 'Speichern',
     saveChanges: 'Änderungen speichern',

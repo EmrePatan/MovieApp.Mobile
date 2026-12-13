@@ -5,9 +5,9 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  useWindowDimensions,
   View,
 } from 'react-native';
+import { useLayoutWindow } from '@/features/navigation/desktop-layout';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText } from '@/components/common/AppText';
@@ -50,7 +50,7 @@ export function ReviewsLinkRow({
 }: ReviewsLinkRowProps) {
   const { t } = useTranslation();
   const router = useRouter();
-  const { width: screenWidth } = useWindowDimensions();
+  const { width: screenWidth } = useLayoutWindow();
   const cardDimensions = useMemo(
     () => getDetailReviewPreviewCardDimensions(screenWidth),
     [screenWidth],

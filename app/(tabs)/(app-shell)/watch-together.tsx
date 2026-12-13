@@ -7,6 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppButton } from '@/components/buttons/AppButton';
 import { AppText } from '@/components/common/AppText';
 import { Screen } from '@/components/common/Screen';
+import { DesktopColumn } from '@/components/layout/DesktopColumn';
 import { DetailBackButton } from '@/features/details/shared/components/DetailScreenScaffold';
 import { getRegionLabel } from '@/features/regions/region-options';
 import { useRegionalPreference } from '@/features/regions/hooks/useRegionalPreference';
@@ -84,6 +85,7 @@ export default function WatchTogetherScreen() {
 
   return (
     <Screen scrollable>
+      <DesktopColumn>
       <View style={styles.content}>
         <DetailBackButton />
         <RoomHero
@@ -155,6 +157,7 @@ export default function WatchTogetherScreen() {
           </>
         ) : null}
       </View>
+      </DesktopColumn>
     </Screen>
   );
 }

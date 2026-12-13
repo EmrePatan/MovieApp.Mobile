@@ -20,6 +20,7 @@ import { formatMovieDetailMetadataLine } from '../../shared/utils/format-detail-
 import type { MovieDetailsResponse } from '../types';
 import { DetailFacts } from '../../shared/components/DetailFacts';
 import { useDetailCertification } from '../../shared/hooks/useDetailCertification';
+import { DetailDesktopColumns } from '../../shared/components/DetailDesktopColumns';
 
 interface MovieDetailContentProps {
   movie: MovieDetailsResponse;
@@ -75,26 +76,64 @@ export function MovieDetailContent({ movie }: MovieDetailContentProps) {
         />
       </DetailPersonalRatingProvider>
       </DetailHeaderStack>
-      <DetailOverview
-        overview={movie.overview}
-        tagline={movie.extras?.tagline}
-        compactTop
+      <DetailDesktopColumns
+        main={
+          <>
+            <DetailOverview
+              overview={movie.overview}
+              tagline={movie.extras?.tagline}
+              compactTop
+            />
+            <ReviewsLinkRow
+              contentType="movie"
+              contentId={movie.id}
+              contentTitle={movie.title}
+            />
+            <WhereToWatchRail contentType="movie" contentId={movie.id} />
+          </>
+        }
+        side={
+          <>
+            <DetailKeywords keywords={movie.keywords} />
+            <DetailFacts extras={movie.extras} />
+          </>
+        }
+        wide={
+          <>
+            <CatalogGallerySection
+              query={galleryQuery}
+              seeAllRoute={buildMovieGalleryRoute(movie.id)}
+            />
+            <CastRail contentType="movie" contentId={movie.id} title={movie.title} />
+            <CollectionPartsSection collection={movie.collection} />
+            <SimilarContentSection contentType="movie" contentId={movie.id} />
+          </>
+        }
+        phone={
+          <>
+                <DetailOverview
+                  overview={movie.overview}
+                  tagline={movie.extras?.tagline}
+                  compactTop
+                />
+                          <ReviewsLinkRow
+                  contentType="movie"
+                  contentId={movie.id}
+                  contentTitle={movie.title}
+                />
+                          <WhereToWatchRail contentType="movie" contentId={movie.id} />
+                          <DetailKeywords keywords={movie.keywords} />
+                          <DetailFacts extras={movie.extras} />
+                          <CatalogGallerySection
+                  query={galleryQuery}
+                  seeAllRoute={buildMovieGalleryRoute(movie.id)}
+                />
+                          <CastRail contentType="movie" contentId={movie.id} title={movie.title} />
+                          <CollectionPartsSection collection={movie.collection} />
+                          <SimilarContentSection contentType="movie" contentId={movie.id} />
+                    </>
+        }
       />
-      <ReviewsLinkRow
-        contentType="movie"
-        contentId={movie.id}
-        contentTitle={movie.title}
-      />
-      <WhereToWatchRail contentType="movie" contentId={movie.id} />
-      <DetailKeywords keywords={movie.keywords} />
-      <DetailFacts extras={movie.extras} />
-      <CatalogGallerySection
-        query={galleryQuery}
-        seeAllRoute={buildMovieGalleryRoute(movie.id)}
-      />
-      <CastRail contentType="movie" contentId={movie.id} title={movie.title} />
-      <CollectionPartsSection collection={movie.collection} />
-      <SimilarContentSection contentType="movie" contentId={movie.id} />
     </View>
   );
 }

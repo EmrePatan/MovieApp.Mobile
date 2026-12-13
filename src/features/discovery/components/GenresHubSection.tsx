@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { DISCOVER_HUB_RAIL_GAP } from '@/features/discover/discover-hub-rail-tile';
 import { useDiscoverHubRailTileSize } from '@/features/discover/useDiscoverHubRailTileSize';
 import { Ionicons } from '@expo/vector-icons';
@@ -14,6 +14,7 @@ import { openLibraryStackScreen } from '@/features/library/navigation/library-st
 import { colors } from '@/theme/colors';
 import { interaction } from '@/theme/interaction';
 import { spacing } from '@/theme/spacing';
+import { RailList } from '@/features/navigation/RailList';
 
 const DISCOVER_GENRES_DIRECTORY_ROUTE = '/discover-genres';
 
@@ -60,7 +61,7 @@ export function GenresHubSection() {
         </Pressable>
       </View>
 
-      <FlatList
+      <RailList
         horizontal
         data={genres}
         key={hubTileSize.width}

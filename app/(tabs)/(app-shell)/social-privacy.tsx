@@ -2,6 +2,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'reac
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { DesktopColumn } from '@/components/layout/DesktopColumn';
 import { useAuth } from '@/auth/useAuth';
 import { AppSwitch } from '@/components/common/AppSwitch';
 import { PublicProfileSettingsSection } from '@/features/public-profile/components/PublicProfileSettingsSection';
@@ -55,6 +56,7 @@ export default function SocialPrivacyScreen() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
+      <DesktopColumn>
       <SocialSubscreenHeader
         title={t('social.privacyTitle')}
         subtitle={t('social.privacyDescription')}
@@ -138,6 +140,7 @@ export default function SocialPrivacyScreen() {
           )}
         </ScrollView>
       )}
+      </DesktopColumn>
     </SafeAreaView>
   );
 }

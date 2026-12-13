@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Screen } from '@/components/common/Screen';
+import { DesktopColumn } from '@/components/layout/DesktopColumn';
 import { ProfileSubscreenHeader } from '@/features/profile/components/ProfileSubscreenHeader';
 import { normalizeRouteParam } from '@/features/navigation/normalize-route-param';
 import { MyCommentsContent } from '@/features/reviews/components/MyCommentsContent';
@@ -14,6 +15,7 @@ export default function UserCommentsScreen() {
 
   return (
     <Screen padded={false}>
+      <DesktopColumn>
       <ProfileSubscreenHeader title={t('profile.myComments.otherTitle')} />
       {userId ? (
         <MyCommentsContent
@@ -21,6 +23,7 @@ export default function UserCommentsScreen() {
           reviewsReturnHref={buildUserCommentsReturnHref(userId)}
         />
       ) : null}
+      </DesktopColumn>
     </Screen>
   );
 }

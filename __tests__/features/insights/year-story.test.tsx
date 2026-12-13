@@ -78,6 +78,21 @@ describe('buildYearStoryCards', () => {
     ]);
   });
 
+  it('adds the goal card after hours only when a goal exists with films counted', () => {
+    const goal = (watched: number, target: number | null) => ({
+      year: 2026,
+      goal: target === null ? null : { movieTarget: target, showTarget: null, updatedAtUtc: 'x' },
+      progress: { moviesWatched: watched, moviesByMonth: Array(12).fill(0), yearOnlyMovies: 0, showsCompleted: 0 },
+    });
+
+    expect(buildYearStoryCards(insightsWith(), goal(10, 50))).toContain('goal');
+    const cards = buildYearStoryCards(insightsWith(), goal(10, 50));
+    expect(cards.indexOf('goal')).toBe(cards.indexOf('hours') + 1);
+    expect(buildYearStoryCards(insightsWith(), goal(0, 50))).not.toContain('goal');
+    expect(buildYearStoryCards(insightsWith(), goal(10, null))).not.toContain('goal');
+    expect(buildYearStoryCards(insightsWith())).not.toContain('goal');
+  });
+
   it('leaves the streak card out under three days and the ratings card under five ratings', () => {
     const thin: InsightsV3Response = {
       ...insightsWith(),

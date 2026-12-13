@@ -1,7 +1,7 @@
 import { getCatalogShareCanonicalHost } from '@/config/catalog-share-hosts';
 
 /** Which shared card a download link came from, so visits can be told apart on the web side. */
-export type AppDownloadLinkSource = 'dna' | 'year';
+export type AppDownloadLinkSource = 'dna' | 'year' | 'awards';
 
 /**
  * The public "get the app" page. It sends phones to the App Store or Google Play, so one link

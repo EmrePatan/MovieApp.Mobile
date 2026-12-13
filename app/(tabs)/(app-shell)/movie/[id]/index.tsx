@@ -11,7 +11,8 @@ export default function MovieDetailScreen() {
   const query = useMovieDetails(isDetailPathActive ? movieId : undefined);
   useWarmExternalRatingsDetail('movie', movieId, isDetailPathActive);
 
-  if (!movieId || !isDetailPathActive) {
+  // Stay blank only for an unfocused stacked screen; a malformed id must show the invalid state.
+  if (!isInvalid && (!movieId || !isDetailPathActive)) {
     return null;
   }
 

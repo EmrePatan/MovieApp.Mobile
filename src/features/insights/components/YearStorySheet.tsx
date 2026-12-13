@@ -22,6 +22,7 @@ import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
 import type { InsightsV3Response } from '../types';
 import type { YearStoryCardKind } from '../utils/year-story';
+import type { WatchGoal } from '@/features/watch-goals/watch-goals';
 import { YEAR_STORY_BASE_WIDTH, YearStoryCard } from './YearStoryCard';
 
 /** Instagram story frame, in pixels. */
@@ -46,6 +47,7 @@ interface YearStorySheetProps {
   year: number;
   cards: YearStoryCardKind[];
   coverPath?: string | null;
+  goal?: WatchGoal | null;
 }
 
 export function YearStorySheet({ visible, onClose, year, ...rest }: YearStorySheetProps) {
@@ -69,6 +71,7 @@ function YearStoryPager({
   year,
   cards,
   coverPath,
+  goal,
 }: Omit<YearStorySheetProps, 'visible' | 'onClose'>) {
   useAuthFonts();
   const { t } = useTranslation();
@@ -186,6 +189,7 @@ function YearStoryPager({
             year={year}
             width={width}
             coverPath={coverPath}
+            goal={goal}
           />
         </View>
         {/* Story-style tap zones, outside the captured view. */}

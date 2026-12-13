@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { DesktopColumn } from '@/components/layout/DesktopColumn';
 import { AppText } from '@/components/common/AppText';
 import { PlatformRefreshFlatList } from '@/components/refresh/PlatformRefreshFlatList';
 import { useAuth } from '@/auth/useAuth';
@@ -30,6 +31,7 @@ export default function MessagesInboxScreen() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
+      <DesktopColumn>
       <SocialSubscreenHeader
         title={t('messages.inbox')}
         onBack={() => router.back()}
@@ -88,6 +90,7 @@ export default function MessagesInboxScreen() {
           ) : null
         }
       />
+      </DesktopColumn>
     </SafeAreaView>
   );
 }

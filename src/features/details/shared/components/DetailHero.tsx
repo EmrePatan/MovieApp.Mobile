@@ -1,6 +1,7 @@
 import { memo, useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useIsDesktopWeb, useLayoutWindow } from '@/features/navigation/desktop-layout';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '@/components/common/AppText';
 import { ImageViewerModal } from '@/features/gallery/components/ImageViewerModal';
@@ -18,6 +19,8 @@ import { layout } from '@/theme/layout';
 import { spacing } from '@/theme/spacing';
 import { interaction } from '@/theme/interaction';
 import type { CatalogShareContentType } from '@/features/sharing/build-catalog-share-url';
+
+const DESKTOP_HERO_MAX_HEIGHT = 420;
 
 export interface DetailHeroProps {
   title: string;
@@ -71,12 +74,17 @@ export const DetailHero = memo(function DetailHero({
 }: DetailHeroProps) {
   const { t } = useTranslation();
   useAuthFonts();
-  const { width } = useWindowDimensions();
+  const { width } = useLayoutWindow();
   const insets = useSafeAreaInsets();
 
+  const isDesktop = useIsDesktopWeb();
+
   const heroHeight = useMemo(
-    () => Math.round(Math.min(320, Math.max(220, width * 0.52))),
-    [width],
+    () =>
+      isDesktop
+        ? Math.round(Math.min(DESKTOP_HERO_MAX_HEIGHT, width * 0.34))
+        : Math.round(Math.min(320, Math.max(220, width * 0.52))),
+    [isDesktop, width],
   );
 
   const heroImagePath = useStillAsHero ? stillPath : (backdropPath ?? posterPath);

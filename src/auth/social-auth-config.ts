@@ -17,3 +17,8 @@ export function isGoogleSocialAuthConfigured(): boolean {
   const config = getGoogleSocialAuthConfig();
   return Boolean(config.webClientId || config.iosClientId);
 }
+
+/** The Apple Services ID used by Sign in with Apple on the web. Null when not configured. */
+export function getAppleWebClientId(): string | null {
+  return process.env.EXPO_PUBLIC_APPLE_WEB_CLIENT_ID?.trim() || null;
+}

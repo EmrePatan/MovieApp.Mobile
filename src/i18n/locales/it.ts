@@ -7,6 +7,8 @@ const stage1It = {
     tryAgain: 'Riprova',
     somethingWentWrong: 'Qualcosa è andato storto',
     cancel: 'Annulla',
+    previous: 'Precedente',
+    next: 'Successivo',
     ok: 'OK',
     save: 'Salva',
     saveChanges: 'Salva modifiche',

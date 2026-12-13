@@ -3,9 +3,9 @@ import {
   ActivityIndicator,
   FlatList,
   StyleSheet,
-  useWindowDimensions,
   View,
 } from 'react-native';
+import { useLayoutWindow } from '@/features/navigation/desktop-layout';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/common/AppText';
 import { StackListScreen } from '@/components/layout/StackListScreen';
@@ -21,13 +21,15 @@ import { useRegionalPreference } from '@/features/regions/hooks/useRegionalPrefe
 import { colors } from '@/theme/colors';
 import { layout } from '@/theme/layout';
 import { spacing } from '@/theme/spacing';
+import { useGridColumns } from '@/features/navigation/desktop-grid';
 
 const GRID_COLUMNS = 3;
 const GRID_GAP = spacing.md;
 
 export function StreamingPlatformsDirectoryScreen() {
   const { t } = useTranslation();
-  const { width: windowWidth } = useWindowDimensions();
+  const { width: windowWidth } = useLayoutWindow();
+  const gridColumns = useGridColumns(GRID_COLUMNS);
   const { region: watchRegion, isHydrated } = useRegionalPreference();
   const providersQuery = useDiscoveryWatchProviders(
     DEFAULT_STREAMING_HUB_MEDIA_TYPE,
@@ -41,10 +43,12 @@ export function StreamingPlatformsDirectoryScreen() {
   );
 
   const gridLayout = useMemo(() => {
-    const contentWidth = Math.min(windowWidth, layout.maxContentWidth);
+    // Desktop adds columns, so the grid may use the whole content column.
+    const contentWidth =
+      gridColumns > GRID_COLUMNS ? windowWidth : Math.min(windowWidth, layout.maxContentWidth);
     const horizontalPadding = layout.screenPaddingHorizontal;
     const innerWidth = contentWidth - horizontalPadding * 2;
-    const tileWidth = (innerWidth - GRID_GAP * (GRID_COLUMNS - 1)) / GRID_COLUMNS;
+    const tileWidth = (innerWidth - GRID_GAP * (gridColumns - 1)) / gridColumns;
     const tileHeight = tileWidth / layout.posterAspectRatio;
 
     return {
@@ -52,7 +56,7 @@ export function StreamingPlatformsDirectoryScreen() {
       tileWidth,
       tileHeight,
     };
-  }, [windowWidth]);
+  }, [gridColumns, windowWidth]);
 
   const tileSize = useMemo(
     () => ({ width: gridLayout.tileWidth, height: gridLayout.tileHeight }),
@@ -101,8 +105,8 @@ export function StreamingPlatformsDirectoryScreen() {
       ) : (
         <FlatList
           data={providers}
-          key={gridLayout.tileWidth}
-          numColumns={GRID_COLUMNS}
+          key={`grid-${gridColumns}-${gridLayout.tileWidth}`}
+          numColumns={gridColumns}
           keyExtractor={(item) => String(item.providerId)}
           renderItem={renderItem}
           ListHeaderComponent={listHeader}

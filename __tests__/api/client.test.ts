@@ -2,6 +2,7 @@ jest.mock('react-native', () => ({
   Platform: { OS: 'ios' },
 }));
 
+import { Platform } from 'react-native';
 import { api } from '@/api/client';
 import { ApiError } from '@/api/errors';
 import { queryClient } from '@/api/query-client';
@@ -42,6 +43,38 @@ describe('api client', () => {
         }),
       }),
     );
+  });
+
+  it('sends the session cookie to auth endpoints on web only', async () => {
+    const ok = {
+      ok: true,
+      status: 200,
+      headers: { get: () => 'application/json' },
+      json: async () => ({}),
+    };
+
+    Platform.OS = 'web';
+    try {
+      global.fetch = jest.fn().mockResolvedValue(ok) as unknown as typeof fetch;
+      await api.post('/api/auth/refresh', {}, { authenticated: false });
+      await api.get('/api/movies/1');
+
+      const [, authInit] = (global.fetch as jest.Mock).mock.calls[0] as [string, RequestInit];
+      expect(authInit.credentials).toBe('include');
+      expect(authInit.headers).toEqual(expect.objectContaining({ 'X-Client': 'web' }));
+
+      const [, otherInit] = (global.fetch as jest.Mock).mock.calls[1] as [string, RequestInit];
+      expect(otherInit.credentials).toBeUndefined();
+      expect(otherInit.headers).not.toHaveProperty('X-Client');
+    } finally {
+      Platform.OS = 'ios';
+    }
+
+    global.fetch = jest.fn().mockResolvedValue(ok) as unknown as typeof fetch;
+    await api.post('/api/auth/refresh', {}, { authenticated: false });
+    const [, nativeInit] = (global.fetch as jest.Mock).mock.calls[0] as [string, RequestInit];
+    expect(nativeInit.credentials).toBeUndefined();
+    expect(nativeInit.headers).not.toHaveProperty('X-Client');
   });
 
   it('serializes object POST bodies as JSON with Content-Type application/json', async () => {

@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { getApiBaseUrl, API_REQUEST_TIMEOUT_MS } from './config';
 import { ApiError, mapStatusToErrorKind, type ProblemDetails } from './errors';
 
@@ -136,6 +137,12 @@ class ApiClient {
       }
     }
 
+    // On web the refresh token is an HttpOnly cookie that only the auth endpoints read or set.
+    const usesSessionCookie = Platform.OS === 'web' && normalizedPath.startsWith('/api/auth/');
+    if (usesSessionCookie) {
+      requestHeaders['X-Client'] = 'web';
+    }
+
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), API_REQUEST_TIMEOUT_MS);
 
@@ -157,6 +164,7 @@ class ApiClient {
               : JSON.stringify(body)
             : undefined,
         signal: controller.signal,
+        ...(usesSessionCookie ? { credentials: 'include' as const } : {}),
       });
 
       if (response.status === 204) {

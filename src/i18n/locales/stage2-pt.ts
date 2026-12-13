@@ -1342,6 +1342,10 @@ export const stage2Pt = {
       activityWeeks: { name: 'Constante', goal: 'Fique ativo 3+ dias por semana, {{count}} semanas seguidas' },
       hours: { name: 'Maratonista', goal: 'Assista a {{count}} horas no total' },
       tenure: { name: 'Fiel', goal: '{{count}} dias com o Movie Cave' },
+      awardBallots: { name: 'Jurado', goal: 'Complete {{count}} palpites de premiações', goal_one: 'Complete um palpite de premiação' },
+      awardWinners: { name: 'Oráculo', goal: 'Acerte {{count}} vencedores', goal_one: 'Acerte um vencedor' },
+      awardTop: { name: 'Favorito', goal: 'Fique entre os 10% melhores em {{count}} cerimônias', goal_one: 'Fique entre os 10% melhores em uma cerimônia' },
+      awardPerfect: { name: 'Gabarito', goal: 'Acerte todas as categorias de {{count}} cerimônias', goal_one: 'Acerte todas as categorias de uma cerimônia' },
     },
     tiers: {
       1: 'Bronze',

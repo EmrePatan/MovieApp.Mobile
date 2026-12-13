@@ -47,9 +47,11 @@ import { SearchLoadingState } from '@/features/search/components/SearchLoadingSt
 import { translateDiscoverySort } from '@/i18n/catalog-labels';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import { useDesktopRowGrid } from '@/features/navigation/desktop-grid';
 
 export default function LeavingSoonScreen() {
   const { t } = useTranslation();
+  const { columns, renderCell } = useDesktopRowGrid();
   const router = useRouter();
   const queryClient = useQueryClient();
   const rawParams = useLocalSearchParams();
@@ -163,12 +165,14 @@ export default function LeavingSoonScreen() {
     >
       <View style={styles.listHost}>
         <PlatformRefreshFlatList
+          key={`columns-${columns}`}
+          numColumns={columns}
           ref={listRef}
           refreshing={resultsQuery.isRefetching && !resultsQuery.isFetchingNextPage}
           onRefresh={() => void resultsQuery.refetch()}
           data={items}
           keyExtractor={(item: LeavingSoonItem) => `${item.type}:${item.id}`}
-          renderItem={({ item }: { item: LeavingSoonItem }) => (
+          renderItem={({ item }: { item: LeavingSoonItem }) => renderCell(
             <CatalogResultRow
               contentId={item.id}
               title={item.title}

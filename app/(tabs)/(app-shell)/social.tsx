@@ -12,6 +12,7 @@ import { useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { DesktopColumn } from '@/components/layout/DesktopColumn';
 import { AppText } from '@/components/common/AppText';
 import { AppButton } from '@/components/buttons/AppButton';
 import { GlassSurface } from '@/components/common/GlassSurface';
@@ -217,6 +218,7 @@ export default function SocialFeedScreen() {
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
       <View style={styles.content}>
         <SocialFeedFilmTexture />
+        <DesktopColumn>
         <FlatList
           style={styles.list}
           data={feedRows}
@@ -286,6 +288,7 @@ export default function SocialFeedScreen() {
           }
         />
         {pinnedBar}
+        </DesktopColumn>
       </View>
       <SocialReportReasonSheet {...reportSheetProps} />
       <SocialFeedQuickPostSheet visible={composerOpen} onClose={closeComposer} />

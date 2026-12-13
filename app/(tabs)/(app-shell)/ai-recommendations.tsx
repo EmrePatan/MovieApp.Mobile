@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { DesktopColumn } from '@/components/layout/DesktopColumn';
 import { AiRecommendationsContent } from '@/features/ai-recommendations/components/AiRecommendationsContent';
 import { useTrackProductMetricOnFocus } from '@/features/metrics/use-track-product-metric-on-focus';
 import { PRODUCT_METRICS } from '@/features/metrics/product-metric-types';
@@ -10,7 +11,9 @@ export default function AiRecommendationsScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <AiRecommendationsContent />
+      <DesktopColumn>
+        <AiRecommendationsContent />
+      </DesktopColumn>
     </SafeAreaView>
   );
 }

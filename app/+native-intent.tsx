@@ -6,6 +6,10 @@ import { captureAnonymousShareDeepLink } from '@/auth/pending-anonymous-share-de
 import { resolveProfileShareDeepLinkRouterPath } from '@/auth/profile-share-deep-link';
 import { resolveWatchRoomDeepLinkRouterPath } from '@/auth/watch-room-deep-link';
 import { resolveWatchlistShareDeepLinkRouterPath } from '@/auth/watchlist-share-deep-link-route';
+import {
+  markShareIntakePending,
+  resolveShareIntakeRouterPath,
+} from '@/features/share-intake/share-intake-route';
 
 /**
  * Expo Router entry point for standalone iOS/Android cold-start URLs.
@@ -18,6 +22,13 @@ export function redirectSystemPath({
   path: string;
   initial: boolean;
 }): string {
+  // A film or show shared from another app (expo-sharing). The payload is read on the screen.
+  const shareIntakePath = resolveShareIntakeRouterPath(path);
+  if (shareIntakePath) {
+    markShareIntakePending();
+    return shareIntakePath;
+  }
+
   const watchRoomPath = resolveWatchRoomDeepLinkRouterPath(path);
   if (watchRoomPath) {
     captureAnonymousShareDeepLink(path);

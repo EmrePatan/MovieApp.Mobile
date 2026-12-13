@@ -61,9 +61,11 @@ import { layout } from '@/theme/layout';
 import { commonStyles } from '@/theme/theme';
 import { ScrollToTopFab } from '@/features/navigation/ScrollToTopFab';
 import { useFlatListScrollToTopControl } from '@/features/navigation/useFlatListScrollToTopControl';
+import { useDesktopRowGrid } from '@/features/navigation/desktop-grid';
 
 export default function DiscoverScreen() {
   const { t } = useTranslation();
+  const { columns, renderCell } = useDesktopRowGrid();
   const router = useRouter();
   const queryClient = useQueryClient();
   const rawParams = useLocalSearchParams();
@@ -250,16 +252,18 @@ export default function DiscoverScreen() {
   ) : null;
 
   const renderItem = useCallback(
-    ({ item }: { item: SearchResultItem }) => (
+    ({ item }: { item: SearchResultItem }) => renderCell(
       <SearchResultCard item={item} onPress={handleResultPress} />
     ),
-    [handleResultPress],
+    [handleResultPress, renderCell],
   );
 
   return (
     <View style={commonStyles.screen} testID="discover-browse-screen">
       <View style={styles.listHost}>
       <PlatformRefreshFlatList
+        key={`columns-${columns}`}
+        numColumns={columns}
         ref={listRef}
         testID="discover-browse-list"
         refreshing={isRefetching && !isFetchingNextPage}

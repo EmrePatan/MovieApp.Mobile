@@ -7,6 +7,8 @@ const stage1Tr = {
     tryAgain: 'Tekrar dene',
     somethingWentWrong: 'Bir şeyler ters gitti',
     cancel: 'İptal',
+    previous: 'Önceki',
+    next: 'Sonraki',
     ok: 'Tamam',
     save: 'Kaydet',
     saveChanges: 'Değişiklikleri kaydet',

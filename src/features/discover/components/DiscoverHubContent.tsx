@@ -61,6 +61,10 @@ export function DiscoverHubContent() {
     router.push('/daily-guess');
   }, [router]);
 
+  const openAwards = useCallback(() => {
+    router.push('/awards');
+  }, [router]);
+
   const openAiRecommendations = useCallback(() => {
     router.push('/ai-recommendations');
   }, [router]);
@@ -114,6 +118,15 @@ export function DiscoverHubContent() {
           accessibilityLabel={t('dailyGuess.hubAccessibility')}
           backgroundSource={discoverFeatureBackgrounds.pickSomething}
           backgroundTestID="discover-feature-backdrop-daily-guess"
+        />
+        <DiscoverFeatureEntry
+          title={t('awardLeague.hubTitle')}
+          subtitle={t('awardLeague.hubSubtitle')}
+          icon="trophy-outline"
+          onPress={openAwards}
+          accessibilityLabel={t('awardLeague.hubAccessibility')}
+          backgroundSource={discoverFeatureBackgrounds.pickSomething}
+          backgroundTestID="discover-feature-backdrop-awards"
         />
         {config.features.aiRecommendations ? (
           <DiscoverFeatureEntry

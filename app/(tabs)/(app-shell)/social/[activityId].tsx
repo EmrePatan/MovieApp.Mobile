@@ -13,6 +13,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { DesktopColumn } from '@/components/layout/DesktopColumn';
 import { AppText } from '@/components/common/AppText';
 import { AppButton } from '@/components/buttons/AppButton';
 import { useAuth } from '@/auth/useAuth';
@@ -28,7 +29,8 @@ import {
 import type { SocialComment } from '@/features/social/types';
 import { buildSocialCommentBody } from '@/features/social/utils/social-comment-media';
 import { PickedTogetherCard } from '@/features/social/components/PickedTogetherCard';
-import { isPickedTogetherActivity } from '@/features/social/utils/social-feed-visibility';
+import { AwardPicksCard } from '@/features/social/components/AwardPicksCard';
+import { isAwardPicksActivity, isPickedTogetherActivity } from '@/features/social/utils/social-feed-visibility';
 import { SocialActivityContextStrip } from '@/features/social/components/SocialActivityContextStrip';
 import { SocialCommentContent } from '@/features/social/components/SocialCommentContent';
 import { SocialCommentThreadRow } from '@/features/social/components/SocialCommentThreadRow';
@@ -202,6 +204,7 @@ export default function SocialCommentsScreen() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
+      <DesktopColumn>
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -214,7 +217,9 @@ export default function SocialCommentsScreen() {
               ? `${activity.displayName} · ${
                 isPickedTogetherActivity(activity)
                   ? t('pickedTogether.kicker')
-                  : activity.targetTitle || t('social.contentFallback')
+                  : isAwardPicksActivity(activity)
+                    ? t('awardFeed.kicker')
+                    : activity.targetTitle || t('social.contentFallback')
               }`
               : undefined
           }
@@ -265,7 +270,16 @@ export default function SocialCommentsScreen() {
             onEndReachedThreshold={0.4}
             ListHeaderComponent={
               <View style={styles.listHeader}>
-                {activity && isPickedTogetherActivity(activity) ? (
+                {activity && isAwardPicksActivity(activity) ? (
+                  <View style={styles.sharedRoom}>
+                    <AwardPicksCard
+                      item={activity}
+                      currentUserId={user?.id}
+                      onReport={() => openActivityReport(activity)}
+                      onGone={() => router.back()}
+                    />
+                  </View>
+                ) : activity && isPickedTogetherActivity(activity) ? (
                   <View style={styles.sharedRoom}>
                     <PickedTogetherCard
                       item={activity}
@@ -336,6 +350,7 @@ export default function SocialCommentsScreen() {
           deleteComment.mutate(deleteTargetId, { onSuccess: () => setDeleteTargetId(null) });
         }}
       />
+      </DesktopColumn>
     </SafeAreaView>
   );
 }

@@ -4,11 +4,11 @@ import {
   Animated,
   Pressable,
   StyleSheet,
-  useWindowDimensions,
   View,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import { useLayoutWindow } from '@/features/navigation/desktop-layout';
 import { Image } from 'expo-image';
 import {
   getHomeHeroCardWidth,
@@ -249,7 +249,7 @@ export const HomeHero = memo(function HomeHero({
   repaintPosterOnLayout = false,
 }: HomeHeroProps) {
   const { t } = useTranslation();
-  const { width } = useWindowDimensions();
+  const { width } = useLayoutWindow();
 
   const posterHeight = useMemo(
     () => heroHeightProp ?? getHomeHeroHeight(width),

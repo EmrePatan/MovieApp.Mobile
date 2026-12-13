@@ -1,4 +1,5 @@
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { useLayoutWindow } from '@/features/navigation/desktop-layout';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SkeletonBlock } from '@/components/loading/SkeletonBlock';
 import { DetailBackButton } from './DetailBackButton';
@@ -6,7 +7,7 @@ import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
 
 export function DetailLoadingSkeleton() {
-  const { width } = useWindowDimensions();
+  const { width } = useLayoutWindow();
   const insets = useSafeAreaInsets();
   const heroHeight = Math.round(Math.min(320, Math.max(220, width * 0.52)));
 

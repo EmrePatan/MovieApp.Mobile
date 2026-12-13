@@ -3,11 +3,11 @@ import {
   Linking,
   Pressable,
   StyleSheet,
-  useWindowDimensions,
   View,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import { useIsDesktopWeb, useLayoutWindow } from '@/features/navigation/desktop-layout';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -25,6 +25,8 @@ import type { ProfileSocialLinks } from '../types';
 import { COVER_ASPECT } from '../utils/cover-crop';
 import { filledSocialLinks, PROFILE_SOCIAL_PLATFORMS } from '../utils/profile-social-links';
 import { ProfileSocialPlatformIcon } from './ProfileSocialPlatformIcon';
+
+const DESKTOP_COVER_MAX_HEIGHT = 240;
 
 export const PROFILE_AVATAR_SIZE = 76;
 const ICON_SIZE = 30;
@@ -301,8 +303,12 @@ export function ProfileIdentityHeader({
   useAuthFonts();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
-  const coverImageHeight = Math.round(width / COVER_ASPECT);
+  const { width } = useLayoutWindow();
+  const isDesktop = useIsDesktopWeb();
+  // A 1280px cover at the phone aspect would be a tall empty slab.
+  const coverImageHeight = Math.round(
+    isDesktop ? Math.min(DESKTOP_COVER_MAX_HEIGHT, width / COVER_ASPECT) : width / COVER_ASPECT,
+  );
   const coverHeight = insets.top + coverImageHeight;
   const avatarOverlap = Math.round(PROFILE_AVATAR_SIZE * 0.42);
   const stageStyle: StyleProp<ViewStyle> = bleed

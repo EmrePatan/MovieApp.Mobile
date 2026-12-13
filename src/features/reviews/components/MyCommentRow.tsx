@@ -1,6 +1,7 @@
 import { memo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useLayoutWindow } from '@/features/navigation/desktop-layout';
 import { Ionicons } from '@expo/vector-icons';
 import { AppText } from '@/components/common/AppText';
 import { CatalogImage } from '@/features/details/shared/components/CatalogImage';
@@ -40,7 +41,7 @@ export const MyCommentRow = memo(function MyCommentRow({
   gateSpoiler = false,
 }: MyCommentRowProps) {
   const [expanded, setExpanded] = useState(false);
-  const { width: screenWidth } = useWindowDimensions();
+  const { width: screenWidth } = useLayoutWindow();
   const { width: posterWidth, height: posterHeight } = getMyCommentPosterSize(screenWidth);
   const { t } = useTranslation();
   const metadata = buildMyCommentMetadataLabel(

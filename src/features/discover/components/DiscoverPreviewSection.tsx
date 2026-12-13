@@ -1,4 +1,4 @@
-import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { DISCOVER_HUB_RAIL_GAP } from '@/features/discover/discover-hub-rail-tile';
 import { useDiscoverHubRailTileSize } from '@/features/discover/useDiscoverHubRailTileSize';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,6 +9,7 @@ import { DiscoverPreviewPosterCard } from './DiscoverPreviewPosterCard';
 import type { SearchResultItem } from '@/features/search/types';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import { RailList } from '@/features/navigation/RailList';
 
 interface DiscoverPreviewSectionProps {
   title?: string;
@@ -92,7 +93,7 @@ export function DiscoverPreviewSection({
       {sectionHeader}
 
       {isLoading ? (
-        <FlatList
+        <RailList
           horizontal
           data={[0, 1, 2, 3]}
           key={tileSize.width}
@@ -128,7 +129,7 @@ export function DiscoverPreviewSection({
       ) : null}
 
       {!isLoading && !isError && items.length > 0 ? (
-        <FlatList
+        <RailList
           horizontal
           data={items}
           key={tileSize.width}

@@ -1,6 +1,6 @@
 import { memo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import type { HomeItem, HomeSection as HomeSectionModel } from '../types';
 import { HomeComingUpCard } from './HomeComingUpCard';
 import { HomeSectionHeader } from './HomeSectionHeader';
@@ -9,6 +9,7 @@ import { getHomeRailItemLayout } from '../utils/home-list-layout';
 import { resolveHomeSectionHeaderIcon } from '../utils/home-section-header-icon';
 import { resolveHomeSectionTitle } from '../utils/resolve-home-section-title';
 import { layout } from '@/theme/layout';
+import { RailList } from '@/features/navigation/RailList';
 
 interface HomeComingUpSectionProps {
   section: HomeSectionModel;
@@ -45,7 +46,7 @@ export const HomeComingUpSection = memo(function HomeComingUpSection({
         icon={headerIcon}
         onSeeAllPress={onSeeAllPress}
       />
-      <FlatList
+      <RailList
         horizontal
         data={section.items}
         keyExtractor={homeComingUpItemKeyExtractor}

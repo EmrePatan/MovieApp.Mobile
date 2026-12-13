@@ -63,6 +63,17 @@ export function buildCoverageRows(
 }
 
 /**
+ * Negative when pausing `a` costs fewer watchlist titles than pausing `b`: fewer titles only
+ * there first, then fewer titles overall. Shared with the subscription audit.
+ */
+export function comparePauseCost(
+  a: Pick<PlatformCoverageProvider, 'titleCount' | 'exclusiveTitleCount'>,
+  b: Pick<PlatformCoverageProvider, 'titleCount' | 'exclusiveTitleCount'>,
+): number {
+  return a.exclusiveTitleCount - b.exclusiveTitleCount || a.titleCount - b.titleCount;
+}
+
+/**
  * The platform whose pause costs the fewest titles: the "you could pause this" line.
  * Needs two platforms or more; with one, pausing it loses everything it carries.
  */
@@ -70,12 +81,7 @@ export function pickCheapestPause(rows: CoverageRow[]): CoverageRow | null {
   if (rows.length < 2) {
     return null;
   }
-  return rows.reduce((best, row) =>
-    row.exclusiveTitleCount < best.exclusiveTitleCount ||
-    (row.exclusiveTitleCount === best.exclusiveTitleCount && row.titleCount < best.titleCount)
-      ? row
-      : best,
-  );
+  return rows.reduce((best, row) => (comparePauseCost(row, best) < 0 ? row : best));
 }
 
 export type CoverageFreshness =

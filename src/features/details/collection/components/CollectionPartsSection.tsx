@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { isApiError } from '@/api/errors';
 import { ErrorView } from '@/components/common/ErrorView';
@@ -16,6 +16,7 @@ import {
 } from '../utils/collection-part-items';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import { RailScrollView } from '@/features/navigation/RailList';
 
 interface CollectionPartsSectionProps {
   collection: CollectionSummary | null;
@@ -26,13 +27,14 @@ export function CollectionPartsSection({ collection }: CollectionPartsSectionPro
   const router = useRouter();
   const query = useCollectionDetail(collection?.tmdbId);
 
+  const parts = query.data?.parts;
   const items = useMemo((): RecommendationItem[] => {
-    if (!query.data?.parts.length) {
+    if (!parts?.length) {
       return [];
     }
 
-    return sortCollectionParts(query.data.parts).map(mapCollectionPartToRecommendationItem);
-  }, [query.data?.parts]);
+    return sortCollectionParts(parts).map(mapCollectionPartToRecommendationItem);
+  }, [parts]);
 
   const handleItemPress = useCallback(
     (item: RecommendationItem) => {
@@ -81,7 +83,7 @@ export function CollectionPartsSection({ collection }: CollectionPartsSectionPro
   return (
     <View style={styles.container} testID="collection-parts-section">
       <HomeSectionHeader title={sectionTitle} />
-      <ScrollView
+      <RailScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.listContent}
@@ -89,7 +91,7 @@ export function CollectionPartsSection({ collection }: CollectionPartsSectionPro
         {items.map((item) => (
           <RecommendationCard key={item.id} item={item} onPress={handleItemPress} />
         ))}
-      </ScrollView>
+      </RailScrollView>
     </View>
   );
 }

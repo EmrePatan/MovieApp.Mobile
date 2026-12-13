@@ -12,6 +12,7 @@ import { isApiError } from '@/api/errors';
 import { ErrorView } from '@/components/common/ErrorView';
 import { HomeEmptyState } from '@/features/home/components/HomeEmptyState';
 import { HomeListHeader } from '@/features/home/components/HomeListHeader';
+import { HomeGoalPrompt } from '@/features/watch-goals/components/HomeGoalPrompt';
 import { HomeLoadingState } from '@/features/home/components/HomeLoadingState';
 import { HomeComingUpSection } from '@/features/home/components/HomeComingUpSection';
 import { HomePersonalizedLoadingSlot } from '@/features/home/components/HomePersonalizedLoadingSlot';
@@ -337,6 +338,7 @@ export default function HomeScreen() {
       <>
         {androidPullToRefresh.RefreshHeader}
         {listHeader}
+        <HomeGoalPrompt />
       </>
     ),
     [androidPullToRefresh.RefreshHeader, listHeader],

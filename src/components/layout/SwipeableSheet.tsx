@@ -2,6 +2,7 @@ import { createContext, useContext, type ReactNode } from 'react';
 import { Animated, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { premiumSheetChrome } from '@/theme/premium-sheet';
+import { useDesktopSheetStyle } from './desktop-sheet';
 import { useSheetSwipeDismiss } from './useSheetSwipeDismiss';
 
 type DragHandlers = ReturnType<typeof useSheetSwipeDismiss>['dragHandlers'];
@@ -26,6 +27,7 @@ interface SwipeSheetProps {
 export function SwipeSheet({ onClose, style, bottomInset = false, testID, children }: SwipeSheetProps) {
   const swipe = useSheetSwipeDismiss(onClose);
   const insets = useSafeAreaInsets();
+  const desktopStyle = useDesktopSheetStyle();
   const flat = StyleSheet.flatten(style) ?? {};
   const basePadding = flat.paddingBottom ?? flat.paddingVertical ?? flat.padding ?? 0;
   const insetStyle =
@@ -35,7 +37,7 @@ export function SwipeSheet({ onClose, style, bottomInset = false, testID, childr
 
   return (
     <DragContext.Provider value={swipe.dragHandlers}>
-      <Animated.View style={[style, insetStyle, swipe.sheetStyle]} testID={testID}>
+      <Animated.View style={[style, insetStyle, desktopStyle, swipe.sheetStyle]} testID={testID}>
         {children}
       </Animated.View>
     </DragContext.Provider>

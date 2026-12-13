@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { PlatformRefreshFlatList } from '@/components/refresh/PlatformRefreshFlatList';
 import { StackListScreen } from '@/components/layout/StackListScreen';
+import { DesktopColumn } from '@/components/layout/DesktopColumn';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useAuth } from '@/auth/useAuth';
 import { AppButton } from '@/components/buttons/AppButton';
@@ -239,6 +240,7 @@ export default function UpcomingScreen() {
 
   return (
     <StackListScreen>
+      <DesktopColumn>
       <View style={styles.listHost}>
       <PlatformRefreshFlatList
         ref={listRef}
@@ -275,6 +277,7 @@ export default function UpcomingScreen() {
       />
       <ScrollToTopFab visible={fabVisible} onPress={scrollToTop} />
       </View>
+      </DesktopColumn>
     </StackListScreen>
   );
 }

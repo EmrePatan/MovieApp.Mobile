@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { DesktopColumn } from '@/components/layout/DesktopColumn';
 import { AppText } from '@/components/common/AppText';
 import { SocialSubscreenHeader } from '@/features/social/components/SocialSubscreenHeader';
 import { SocialPersonCard } from '@/features/social/components/SocialPersonCard';
@@ -38,6 +39,7 @@ export default function SocialSearchScreen() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
+      <DesktopColumn>
       <SocialSubscreenHeader title={t('social.searchTitle')} onBack={() => router.back()} />
       <View style={styles.searchWrap}>
         <View style={styles.inputRow}>
@@ -104,6 +106,7 @@ export default function SocialSearchScreen() {
           ) : null
         }
       />
+      </DesktopColumn>
     </SafeAreaView>
   );
 }

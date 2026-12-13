@@ -153,6 +153,11 @@ export default function ProfileScreen() {
             subtitle={t('extras.watchHistorySubtitle')}
             onPress={() => router.push('/profile/history')}
           />
+          <ProfileMenuRow
+            label={t('watchGoals.profileRow')}
+            subtitle={t('watchGoals.profileRowSubtitle')}
+            onPress={() => router.push('/profile/watch-goal')}
+          />
         </ProfileSection>
 
         <ProfileSection title={t('inviteCodes.profileSection')}>

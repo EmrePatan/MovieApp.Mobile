@@ -9,6 +9,7 @@ export function socialContentTypeLabel(
 ): string {
   if (type === 'Movie') return t('social.contentType.movie');
   if (type === 'TvShow') return t('social.contentType.tvShow');
+  if (type === 'AwardEvent') return t('awardFeed.kicker');
   return t('social.contentType.episode');
 }
 

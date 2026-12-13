@@ -56,6 +56,7 @@ import { layout } from '@/theme/layout';
 import { commonStyles } from '@/theme/theme';
 import { ScrollToTopFab } from '@/features/navigation/ScrollToTopFab';
 import { useFlatListScrollToTopControl } from '@/features/navigation/useFlatListScrollToTopControl';
+import { useDesktopRowGrid } from '@/features/navigation/desktop-grid';
 
 interface StreamingPlatformScreenProps {
   discoverState: StreamingDiscoverState;
@@ -69,6 +70,7 @@ export function StreamingPlatformScreen({
   isRegionHydrated,
 }: StreamingPlatformScreenProps) {
   const { t } = useTranslation();
+  const { columns, renderCell } = useDesktopRowGrid();
   const router = useRouter();
   const queryClient = useQueryClient();
   const [filterSheetVisible, setFilterSheetVisible] = useState(false);
@@ -259,10 +261,10 @@ export function StreamingPlatformScreen({
   ) : null;
 
   const renderItem = useCallback(
-    ({ item }: { item: SearchResultItem }) => (
+    ({ item }: { item: SearchResultItem }) => renderCell(
       <SearchResultCard item={item} onPress={handleResultPress} />
     ),
-    [handleResultPress],
+    [handleResultPress, renderCell],
   );
 
   const handleLoadMore = useCallback(() => {
@@ -303,6 +305,8 @@ export function StreamingPlatformScreen({
     >
       <View style={styles.listHost}>
       <PlatformRefreshFlatList
+        key={`columns-${columns}`}
+        numColumns={columns}
         ref={listRef}
         testID="streaming-discover-list"
         refreshing={resultsQuery.isRefetching && !resultsQuery.isFetchingNextPage}

@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { DesktopColumn } from '@/components/layout/DesktopColumn';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useAuth } from '@/auth/useAuth';
 import { AppButton } from '@/components/buttons/AppButton';
@@ -70,6 +71,7 @@ export default function NotificationsScreen() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
+      <DesktopColumn>
       <View style={styles.header}>
         <DetailBackButton />
         <View style={styles.titleRow}>
@@ -132,6 +134,7 @@ export default function NotificationsScreen() {
           </View>
         </>
       )}
+      </DesktopColumn>
     </SafeAreaView>
   );
 }

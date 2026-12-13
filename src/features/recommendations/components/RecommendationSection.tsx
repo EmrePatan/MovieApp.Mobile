@@ -1,8 +1,9 @@
-import { FlatList, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import type { RecommendationSection as RecommendationSectionModel } from '../types';
 import { RecommendationCard } from './RecommendationCard';
 import { HomeSectionHeader } from '@/features/home/components/HomeSectionHeader';
 import { layout } from '@/theme/layout';
+import { RailList } from '@/features/navigation/RailList';
 
 interface RecommendationSectionProps {
   section: RecommendationSectionModel;
@@ -17,7 +18,7 @@ export function RecommendationSection({ section, onItemPress }: RecommendationSe
   return (
     <View style={styles.container}>
       <HomeSectionHeader title={section.title} />
-      <FlatList
+      <RailList
         horizontal
         data={section.items}
         keyExtractor={(item) => `${item.type}-${item.id}`}
