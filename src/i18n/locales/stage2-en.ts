@@ -1323,6 +1323,10 @@ export const stage2En = {
       activityWeeks: { name: 'Regular', goal: 'Be active 3+ days a week, {{count}} weeks in a row' },
       hours: { name: 'Marathoner', goal: 'Watch {{count}} hours in total' },
       tenure: { name: 'Loyalist', goal: '{{count}} days with Movie Cave' },
+      awardBallots: { name: 'Voter', goal: 'Fill in {{count}} full award ballots', goal_one: 'Fill in a full award ballot' },
+      awardWinners: { name: 'Oracle', goal: 'Call {{count}} award winners right', goal_one: 'Call an award winner right' },
+      awardTop: { name: 'Front Runner', goal: 'Finish in the top 10% at {{count}} ceremonies', goal_one: 'Finish in the top 10% at a ceremony' },
+      awardPerfect: { name: 'Clean Sweep', goal: 'Get every category of {{count}} ceremonies right', goal_one: 'Get every category of a ceremony right' },
     },
     tiers: {
       1: 'Bronze',

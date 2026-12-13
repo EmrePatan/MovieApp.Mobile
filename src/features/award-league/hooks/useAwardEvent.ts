@@ -52,6 +52,8 @@ export function useAwardEvent(slug: string, enabled: boolean) {
     },
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: awardLeagueKeys.events() });
+      // A pick can complete a ballot, which is an achievement.
+      void queryClient.invalidateQueries({ queryKey: ['insights'] });
     },
   });
 

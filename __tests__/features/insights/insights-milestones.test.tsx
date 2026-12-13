@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react-native';
+import { i18n } from '@/i18n';
 import { AchievementsShowcase } from '@/features/achievements/components/AchievementsShowcase';
 import {
+  FAMILY_ORDER,
   LEVEL_FLOORS,
   computeLevel,
   groupAchievements,
@@ -58,20 +60,20 @@ describe('achievement model', () => {
     const families = groupAchievements(list);
 
     expect(totalPoints(families)).toBe(1 + 2 + 3);
-    expect(computeLevel(8)).toMatchObject({ level: 2, pointsToNext: 11 });
-    expect(computeLevel(7).level).toBe(1);
+    expect(computeLevel(9)).toMatchObject({ level: 2, pointsToNext: 13 });
+    expect(computeLevel(8).level).toBe(1);
     expect(computeLevel(0).level).toBe(1);
-    expect(computeLevel(41)).toMatchObject({ level: 4, pointsToNext: 8 });
-    expect(computeLevel(143).level).toBe(10);
-    expect(computeLevel(152)).toMatchObject({ level: 10, ceiling: null, progress: 1 });
+    expect(computeLevel(41)).toMatchObject({ level: 4, pointsToNext: 14 });
+    expect(computeLevel(162).level).toBe(10);
+    expect(computeLevel(172)).toMatchObject({ level: 10, ceiling: null, progress: 1 });
   });
 
-  it('keeps every level reachable with the full set of tiers worth 152 points', () => {
-    expect(LEVEL_FLOORS[LEVEL_FLOORS.length - 1]).toBeLessThanOrEqual(152);
-    // Same shape as before the active-weeks family: level floors keep their share of the maximum.
+  it('keeps every level reachable with the full set of tiers worth 172 points', () => {
+    expect(LEVEL_FLOORS[LEVEL_FLOORS.length - 1]).toBeLessThanOrEqual(172);
+    // Same shape as before the active-weeks and award families: level floors keep their share of the maximum.
     LEVEL_FLOORS.forEach((floor, index) => {
       const oldFloor = [0, 7, 18, 31, 45, 62, 79, 97, 115, 133][index];
-      expect(Math.abs(floor / 152 - oldFloor / 141)).toBeLessThan(0.004);
+      expect(Math.abs(floor / 172 - oldFloor / 141)).toBeLessThan(0.004);
     });
   });
 
@@ -95,6 +97,35 @@ describe('achievement model', () => {
     ]);
 
     expect(families.map((family) => family.category)).toEqual(['dailyStreak', 'activityWeeks', 'hours']);
+  });
+
+  it('puts the award families last and scores the perfect ballot as platinum', () => {
+    const families = groupAchievements([
+      achievement('award-perfect-1', 'awardPerfect', 4, 1, 1),
+      achievement('award-top-1', 'awardTop', 1, 1, 1),
+      achievement('tenure-30', 'tenure', 1, 30, 30),
+      achievement('award-winners-5', 'awardWinners', 1, 5, 2),
+      achievement('award-ballots-1', 'awardBallots', 1, 1, 1),
+    ]);
+
+    expect(families.map((family) => family.category)).toEqual([
+      'tenure',
+      'awardBallots',
+      'awardWinners',
+      'awardTop',
+      'awardPerfect',
+    ]);
+    expect(families[4].topTier).toBe(4);
+    expect(totalPoints(families)).toBe(1 + 1 + 1 + 5);
+  });
+
+  it('has a name and a goal for every family in every language', () => {
+    for (const lng of ['en', 'tr', 'es', 'de', 'fr', 'it', 'pt']) {
+      for (const category of FAMILY_ORDER) {
+        expect(i18n.exists(`achievements.families.${category}.name`, { lng })).toBe(true);
+        expect(i18n.exists(`achievements.families.${category}.goal`, { lng })).toBe(true);
+      }
+    }
   });
 
   it('ranks next-up by closeness and lists recent unlocks newest first', () => {
