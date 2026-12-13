@@ -1342,6 +1342,10 @@ export const stage2Fr = {
       activityWeeks: { name: 'Régulier', goal: 'Soyez actif 3+ jours par semaine, {{count}} semaines de suite' },
       hours: { name: 'Marathonien', goal: 'Regardez {{count}} heures au total' },
       tenure: { name: 'Fidèle', goal: '{{count}} jours avec Movie Cave' },
+      awardBallots: { name: 'Juré', goal: 'Remplissez {{count}} bulletins complets', goal_one: 'Remplissez un bulletin complet' },
+      awardWinners: { name: 'Oracle', goal: 'Devinez {{count}} lauréats', goal_one: 'Devinez un lauréat' },
+      awardTop: { name: 'Favori', goal: 'Finissez dans le top 10 % lors de {{count}} cérémonies', goal_one: 'Finissez dans le top 10 % lors d’une cérémonie' },
+      awardPerfect: { name: 'Sans-faute', goal: 'Trouvez toutes les catégories de {{count}} cérémonies', goal_one: 'Trouvez toutes les catégories d’une cérémonie' },
     },
     tiers: {
       1: 'Bronze',

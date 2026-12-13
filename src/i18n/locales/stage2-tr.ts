@@ -1348,6 +1348,10 @@ export const stage2Tr = {
       activityWeeks: { name: 'Düzenli', goal: '{{count}} hafta üst üste haftada 3+ gün aktif ol' },
       hours: { name: 'Maratoncu', goal: 'Toplam {{count}} saat izle' },
       tenure: { name: 'Sadık', goal: '{{count}} gündür Movie Cave\'desin' },
+      awardBallots: { name: 'Jüri Üyesi', goal: '{{count}} törende tüm kategorilerde tahmin yap', goal_one: 'Bir törenin tüm kategorilerinde tahmin yap' },
+      awardWinners: { name: 'Kâhin', goal: '{{count}} ödül kazananını doğru bil', goal_one: 'Bir ödül kazananını doğru bil' },
+      awardTop: { name: 'Favori', goal: '{{count}} törende ilk %10’a gir', goal_one: 'Bir törende ilk %10’a gir' },
+      awardPerfect: { name: 'Tam İsabet', goal: '{{count}} törenin tüm kategorilerini doğru bil', goal_one: 'Bir törenin tüm kategorilerini doğru bil' },
     },
     tiers: {
       1: 'Bronz',
