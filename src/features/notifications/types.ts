@@ -4,7 +4,12 @@ export type NotificationType =
   | 'MovieReleased'
   | 'NewSeason'
   | 'NewEpisodes'
-  | 'WatchlistAvailable';
+  | 'WatchlistAvailable'
+  | 'MovieInTheaters'
+  | 'MovieDigital'
+  | 'ReleaseDateChanged'
+  | 'SeasonDateAnnounced'
+  | 'Trailer';
 
 export interface NotificationItem {
   id: string;

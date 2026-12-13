@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, Share, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, Share, StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
@@ -19,6 +19,15 @@ const SQUARE_COLORS = {
   unused: 'rgba(255,255,255,0.14)',
 } as const;
 
+const SCENE_URI_PREFIX = 'data:image/jpeg;base64,';
+const PLAIN_BACKGROUND = ['#1b1424', '#120e16', '#0a0a0f'] as const;
+// See-through enough to show the scene, dark enough to keep the text readable over a bright one.
+const BACKDROP_SHADE = [
+  'rgba(27,20,36,0.72)',
+  'rgba(18,14,22,0.55)',
+  'rgba(10,10,15,0.85)',
+] as const;
+
 interface Props {
   visible: boolean;
   onClose: () => void;
@@ -32,7 +41,8 @@ interface Props {
 
 /**
  * A poster-sized result card. It carries the score, the coloured squares and a challenge to friends,
- * but never the film's title or artwork, so it is safe to post. The visible view is captured to a PNG for the share sheet;
+ * but never the film's title, so it is safe to post. The only artwork is the heavily blurred opening
+ * scene every player starts with. The visible view is captured to a PNG for the share sheet;
  * if the capture modules are missing (older dev client) the text result is shared instead.
  */
 export function DailyGuessShareSheet({ visible, onClose, state, stats, shareText, linkLabel }: Props) {
@@ -44,6 +54,9 @@ export function DailyGuessShareSheet({ visible, onClose, state, stats, shareText
 
   const won = state.status === 'won';
   const score = getShareScore(state);
+  // Stage 1 only: the later, clearer scene could give the answer away to whoever sees the post.
+  const scene = state.clues.find((clue) => clue.kind === 'scene' && clue.stage === 1)?.imageDataUri;
+  const backdrop = scene?.startsWith(SCENE_URI_PREFIX) ? scene : null;
 
   const shareAsText = useCallback(async () => {
     await Share.share({ message: shareText });
@@ -95,8 +108,17 @@ export function DailyGuessShareSheet({ visible, onClose, state, stats, shareText
     >
       <View style={styles.body}>
         <View ref={cardRef} collapsable={false} style={styles.card}>
+          {backdrop ? (
+            <Image
+              source={{ uri: backdrop }}
+              style={styles.backdrop}
+              resizeMode="cover"
+              fadeDuration={0}
+              testID="daily-guess-share-backdrop"
+            />
+          ) : null}
           <LinearGradient
-            colors={['#1b1424', '#120e16', '#0a0a0f']}
+            colors={backdrop ? BACKDROP_SHADE : PLAIN_BACKGROUND}
             style={StyleSheet.absoluteFill}
           />
           <View style={styles.top}>
@@ -191,6 +213,15 @@ const styles = StyleSheet.create({
     backgroundColor: '#120E16',
     borderWidth: 1,
     borderColor: 'rgba(236, 210, 150, 0.45)',
+  },
+  backdrop: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    width: '100%',
+    height: '100%',
   },
   top: {
     gap: spacing.sm,

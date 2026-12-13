@@ -1,6 +1,15 @@
 import type { TFunction } from 'i18next';
 import type { NotificationItem, NotificationType } from '../types';
 
+const serverLocalized: ReadonlySet<NotificationType> = new Set<NotificationType>([
+  'WatchlistAvailable',
+  'MovieInTheaters',
+  'MovieDigital',
+  'ReleaseDateChanged',
+  'SeasonDateAnnounced',
+  'Trailer',
+]);
+
 function parseEventCount(body: string): number {
   const match = /^(\d+)\b/.exec(body.trim());
   if (!match) {
@@ -27,8 +36,8 @@ function getBodyKey(type: NotificationType, count: number): string {
 }
 
 export function formatNotificationBody(item: NotificationItem, t: TFunction): string {
-  // Platform names are data, so the server sends this sentence already localized.
-  if (item.type === 'WatchlistAvailable') {
+  // These sentences carry data (platforms, dates) or have no count, so the server localizes them.
+  if (serverLocalized.has(item.type)) {
     return item.body;
   }
 

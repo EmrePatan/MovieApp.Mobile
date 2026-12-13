@@ -77,7 +77,9 @@ jest.mock('@/features/follows/components/MovieFollowButton', () => {
   const { Text } = require('react-native');
 
   return {
-    MovieFollowButton: () => <Text>MovieFollow</Text>,
+    // The real button renders nothing in this mode unless the user already follows.
+    MovieFollowButton: ({ onlyWhenFollowing }: { onlyWhenFollowing?: boolean }) =>
+      onlyWhenFollowing ? null : <Text>MovieFollow</Text>,
   };
 });
 

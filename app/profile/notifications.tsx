@@ -13,6 +13,15 @@ import { colors } from '@/theme/colors';
 import { glass } from '@/theme/glass';
 import { spacing } from '@/theme/spacing';
 
+const releaseTypes = [
+  ['episodePushEnabled', 'episode'],
+  ['seasonPushEnabled', 'season'],
+  ['movieReleasePushEnabled', 'movieRelease'],
+  ['digitalReleasePushEnabled', 'digital'],
+  ['trailerPushEnabled', 'trailer'],
+  ['dateChangePushEnabled', 'dateChange'],
+] as const;
+
 /** Push notification opt-outs, stored per account on the server. */
 export default function NotificationPreferencesScreen() {
   const { t } = useTranslation();
@@ -82,6 +91,17 @@ export default function NotificationPreferencesScreen() {
             t('extras.notificationPrefsReleases'),
             t('extras.notificationPrefsReleasesDescription'),
           )}
+          {settings.releasePushEnabled && settings.episodePushEnabled !== undefined ? (
+            <View style={styles.nested}>
+              {releaseTypes.map(([key, name]) =>
+                renderToggle(
+                  key,
+                  t(`releaseAlerts.${name}.title`),
+                  t(`releaseAlerts.${name}.description`),
+                ),
+              )}
+            </View>
+          ) : null}
           {renderToggle(
             'weeklyDigestPushEnabled',
             t('weeklyDigest.title'),
@@ -96,6 +116,7 @@ export default function NotificationPreferencesScreen() {
 const styles = StyleSheet.create({
   header: { gap: spacing.md, marginBottom: spacing.xl },
   list: { gap: spacing.sm },
+  nested: { gap: spacing.sm, paddingLeft: spacing.md },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
