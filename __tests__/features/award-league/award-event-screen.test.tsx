@@ -97,6 +97,23 @@ describe('award event screen', () => {
     expect(pick).toHaveBeenCalledWith('best-picture', 'b');
   });
 
+  it('offers to share my picks only once I have picked something and there is no result yet', () => {
+    (useAwardEvent as jest.Mock).mockReturnValue(game());
+    const { unmount } = render(<AwardEventScreen />);
+    expect(screen.queryByTestId('award-open-picks-share')).toBeNull();
+    unmount();
+
+    const picked = detail();
+    picked.categories[0] = { ...picked.categories[0], myNomineeId: 'a' };
+    (useAwardEvent as jest.Mock).mockReturnValue(game({ detail: picked }));
+    render(<AwardEventScreen />);
+
+    expect(screen.getByTestId('award-open-picks-share')).toBeTruthy();
+    fireEvent.press(screen.getByTestId('award-open-picks-share'));
+    expect(screen.getByTestId('award-picks-row-best-picture')).toBeTruthy();
+    expect(screen.queryByTestId('award-picks-row-best-actor')).toBeNull();
+  });
+
   it('does not take picks once the lock time has passed, even if the status still says open', () => {
     const pick = jest.fn();
     (useAwardEvent as jest.Mock).mockReturnValue(game({ pick, detail: detail({ predictionsLockAtUtc: '2020-01-01T00:00:00Z' }) }));

@@ -16,20 +16,24 @@ export const FAMILY_ORDER = [
   'activityWeeks',
   'hours',
   'tenure',
+  'awardBallots',
+  'awardWinners',
+  'awardTop',
+  'awardPerfect',
 ] as const;
 
 /** Points per tier: bronze → legend. A level is just the running total. */
 export const TIER_POINTS = [1, 2, 3, 5, 8] as const;
 
 /**
- * Minimum points for levels 1..10 (Viewer … Masterpiece); the full set of tiers is worth 152.
+ * Minimum points for levels 1..10 (Viewer … Masterpiece); the full set of tiers is worth 172.
  * Early floors are steeper than before: back-filling ~50 past movies used to reach level 4 in half
  * an hour, now it lands around level 2-3 and the upper levels need time-based families.
  * Each time a family joined, every floor was scaled by new total / old total so each level still
- * sits at the same share of the maximum (daily-puzzle families: 119 → 141; active weeks, 11 points: 141 → 152).
- * A viewer who had 133 of 141 needs 143 of 152.
+ * sits at the same share of the maximum (daily-puzzle families: 119 → 141; active weeks, 11 points: 141 → 152; award league, 20 points: 152 → 172).
+ * A viewer who had 143 of 152 needs 162 of 172.
  */
-export const LEVEL_FLOORS = [0, 8, 19, 33, 49, 67, 85, 105, 124, 143] as const;
+export const LEVEL_FLOORS = [0, 9, 22, 38, 55, 76, 96, 119, 140, 162] as const;
 
 /** Each family owns a hue: light (glyph top) → base (accent) → deep (glyph bottom / disk tint). */
 export interface FamilyHue {
@@ -56,6 +60,10 @@ const FAMILY_ICONS: Record<string, IconName> = {
   activityWeeks: 'calendar-check',
   hours: 'clock-time-four',
   tenure: 'heart',
+  awardBallots: 'vote',
+  awardWinners: 'trophy',
+  awardTop: 'podium-gold',
+  awardPerfect: 'trophy-award',
 };
 
 export function getFamilyIcon(category: string): IconName {

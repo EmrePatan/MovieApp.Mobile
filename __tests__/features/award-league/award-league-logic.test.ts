@@ -3,6 +3,7 @@ import { i18n } from '@/i18n';
 import {
   awardCategoryLabel,
   ballotProgress,
+  buildPickRows,
   canPick,
   describeAwardError,
   pickOutcome,
@@ -17,8 +18,46 @@ const t = i18n.t.bind(i18n);
 describe('award league logic', () => {
   it('translates known category keys and falls back to the server name', () => {
     expect(awardCategoryLabel(t, { key: 'best-picture', name: 'ignored' })).toBe('Best Picture');
-    expect(awardCategoryLabel(t, { key: 'cinematic-box-office-achievement', name: 'Cinematic and Box Office Achievement' }))
-      .toBe('Cinematic and Box Office Achievement');
+    expect(awardCategoryLabel(t, { key: 'some-new-category', name: 'Server Name' })).toBe('Server Name');
+  });
+
+  it('has an app translation for every Golden Globes 2027 category key', () => {
+    const keys = [
+      'best-motion-picture-drama', 'best-motion-picture-musical-comedy', 'best-director',
+      'best-actress-motion-picture-drama', 'best-actor-motion-picture-drama',
+      'best-actress-motion-picture-musical-comedy', 'best-actor-motion-picture-musical-comedy',
+      'best-supporting-actress-motion-picture', 'best-supporting-actor-motion-picture',
+      'best-motion-picture-animated', 'best-motion-picture-non-english', 'best-screenplay',
+      'best-original-score', 'best-original-song', 'cinematic-box-office-achievement',
+      'best-television-series-drama', 'best-television-series-musical-comedy', 'best-limited-series',
+      'best-actress-television-drama', 'best-actor-television-drama',
+      'best-actress-television-musical-comedy', 'best-actor-television-musical-comedy',
+      'best-actress-limited-series', 'best-actor-limited-series',
+      'best-supporting-actress-television', 'best-supporting-actor-television',
+      'best-stand-up-comedy', 'best-podcast',
+    ];
+    for (const key of keys) {
+      expect(awardCategoryLabel(t, { key, name: 'SERVER' })).not.toBe('SERVER');
+    }
+  });
+
+  it('builds pick rows from picked categories only and counts what does not fit', () => {
+    const categories = [
+      category('best-picture', [nominee('a', { displayName: 'Film A' })], { myNomineeId: 'a' }),
+      category('best-actor', [nominee('c', { displayName: 'Actor C', subtitle: 'Film A' })], { myNomineeId: 'c' }),
+      category('best-director', [nominee('e', { displayName: 'Dir E' })]),
+      category('best-actress', [nominee('f', { displayName: 'Actress F' })], { myNomineeId: 'f' }),
+    ];
+
+    const summary = buildPickRows(t, categories, 2);
+
+    expect(summary.total).toBe(3);
+    expect(summary.extra).toBe(1);
+    expect(summary.rows).toEqual([
+      { key: 'best-picture', label: 'Best Picture', pick: 'Film A', subtitle: null },
+      { key: 'best-actor', label: 'Best Actor', pick: 'Actor C', subtitle: 'Film A' },
+    ]);
+    expect(buildPickRows(t, [], 6)).toEqual({ rows: [], extra: 0, total: 0 });
   });
 
   it('counts picked categories', () => {
