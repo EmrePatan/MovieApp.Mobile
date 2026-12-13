@@ -19,6 +19,7 @@ import {
 } from '@/features/award-league/award-league-logic';
 import { AwardCategoryCard } from '@/features/award-league/components/AwardCategoryCard';
 import { AwardLeaderboardPanel } from '@/features/award-league/components/AwardLeaderboardPanel';
+import { AwardPicksShareSheet } from '@/features/award-league/components/AwardPicksShareSheet';
 import { AwardResultShareSheet } from '@/features/award-league/components/AwardResultShareSheet';
 import { useAwardEvent } from '@/features/award-league/hooks/useAwardEvent';
 import type { AwardCategory } from '@/features/award-league/types';
@@ -39,6 +40,7 @@ export default function AwardEventScreen() {
   const { detail } = game;
   const [tab, setTab] = useState<Tab>('ballot');
   const [shareOpen, setShareOpen] = useState(false);
+  const [picksShareOpen, setPicksShareOpen] = useState(false);
 
   const scored = detail?.status === 'scored';
   const editable = detail ? canPick(detail) : false;
@@ -108,6 +110,21 @@ export default function AwardEventScreen() {
             {progress.complete ? t('awardLeague.ballotComplete') : t('awardLeague.picked', progress)}
           </AppText>
         </View>
+      ) : null}
+
+      {detail && !detail.myResult && progress.picked > 0 ? (
+        <Pressable
+          onPress={() => setPicksShareOpen(true)}
+          accessibilityRole="button"
+          accessibilityLabel={t('awardLeague.share.picksTitle')}
+          style={styles.picksShare}
+          testID="award-open-picks-share"
+        >
+          <Ionicons name="share-outline" size={18} color={colors.accent} />
+          <AppText variant="bodySmall" style={styles.picksShareText}>
+            {t('awardLeague.share.picksTitle')}
+          </AppText>
+        </Pressable>
       ) : null}
 
       {detail?.myResult ? (
@@ -206,6 +223,15 @@ export default function AwardEventScreen() {
         />
       )}
 
+      {!detail.myResult && progress.picked > 0 ? (
+        <AwardPicksShareSheet
+          visible={picksShareOpen}
+          onClose={() => setPicksShareOpen(false)}
+          eventName={detail.name}
+          categories={detail.categories}
+        />
+      ) : null}
+
       {detail.myResult ? (
         <AwardResultShareSheet
           visible={shareOpen}
@@ -262,6 +288,20 @@ const styles = StyleSheet.create({
     backgroundColor: glass.panel,
     borderWidth: 1,
     borderColor: colors.borderAccent,
+  },
+  picksShare: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.md,
+    minHeight: 40,
+    borderRadius: borderRadius.full,
+    backgroundColor: colors.accentTint12,
+  },
+  picksShareText: {
+    color: colors.accent,
+    fontWeight: '600',
   },
   resultText: {
     flex: 1,
