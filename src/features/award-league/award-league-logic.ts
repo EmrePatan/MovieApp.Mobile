@@ -127,3 +127,26 @@ export function buildResultShareText(
     url,
   });
 }
+
+/** Picks the feed card names; the server uses the same number. */
+export const FEED_PICK_LIMIT = 6;
+
+/** What the feed post will show, built from the ballot on screen. */
+export function buildFeedPreview(detail: AwardEventDetail) {
+  const picks = detail.categories.flatMap((category) => {
+    const nominee = category.nominees.find((item) => item.id === category.myNomineeId);
+    return nominee
+      ? [
+          {
+            categoryKey: category.key,
+            categoryName: category.name,
+            nomineeName: nominee.displayName,
+            subtitle: nominee.subtitle,
+            posterPath: nominee.posterPath,
+            profilePath: nominee.profilePath,
+          },
+        ]
+      : [];
+  });
+  return { eventName: detail.name, totalPicks: picks.length, picks: picks.slice(0, FEED_PICK_LIMIT) };
+}

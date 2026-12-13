@@ -18,6 +18,7 @@ import {
   topPercent,
 } from '@/features/award-league/award-league-logic';
 import { AwardCategoryCard } from '@/features/award-league/components/AwardCategoryCard';
+import { AwardFeedShare } from '@/features/award-league/components/AwardFeedShare';
 import { AwardLeaderboardPanel } from '@/features/award-league/components/AwardLeaderboardPanel';
 import { AwardResultShareSheet } from '@/features/award-league/components/AwardResultShareSheet';
 import { useAwardEvent } from '@/features/award-league/hooks/useAwardEvent';
@@ -109,6 +110,8 @@ export default function AwardEventScreen() {
           </AppText>
         </View>
       ) : null}
+
+      {detail ? <AwardFeedShare key={detail.slug} detail={detail} /> : null}
 
       {detail?.myResult ? (
         <View style={styles.result} testID="award-my-result">

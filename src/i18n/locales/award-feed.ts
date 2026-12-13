@@ -1,0 +1,130 @@
+/** Award predictions shared to the social feed. */
+const en = {
+  kicker: 'Award picks',
+  headline: '{{name}}’s picks',
+  more: '+{{count}} more picks',
+  share: 'Share to feed',
+  confirmTitle: 'Share to your feed?',
+  confirmMessage: 'People who follow you will see these picks. Sharing again updates the same post.',
+  confirm: 'Share',
+  view: 'View post',
+  pickYours: 'Make your picks',
+  deletePost: 'Delete post',
+  deleteTitle: 'Delete this post?',
+  deleteMessage: 'It leaves the feed. You can share your picks again later.',
+  actionFailed: 'That did not work. Try again.',
+  noPicks: 'Make at least one pick first.',
+  shareFailed: 'Could not share. Try again.',
+};
+
+type AwardFeedStrings = typeof en;
+
+const tr: AwardFeedStrings = {
+  kicker: 'Ödül tahminleri',
+  headline: '{{name}} kişisinin tahminleri',
+  more: '+{{count}} tahmin daha',
+  share: 'Akışta paylaş',
+  confirmTitle: 'Akışında paylaşılsın mı?',
+  confirmMessage: 'Seni takip edenler bu tahminleri görür. Yeniden paylaşırsan aynı gönderi güncellenir.',
+  confirm: 'Paylaş',
+  view: 'Gönderiyi gör',
+  pickYours: 'Sen de tahmin et',
+  deletePost: 'Gönderiyi sil',
+  deleteTitle: 'Gönderi silinsin mi?',
+  deleteMessage: 'Akıştan kalkar. Tahminlerini sonra yeniden paylaşabilirsin.',
+  actionFailed: 'İşlem yapılamadı. Yeniden dene.',
+  noPicks: 'Önce en az bir tahmin yap.',
+  shareFailed: 'Paylaşılamadı. Yeniden dene.',
+};
+
+const es: AwardFeedStrings = {
+  kicker: 'Pronósticos de premios',
+  headline: 'Los pronósticos de {{name}}',
+  more: '+{{count}} pronósticos más',
+  share: 'Compartir en el feed',
+  confirmTitle: '¿Compartir en tu feed?',
+  confirmMessage: 'Quienes te siguen verán estos pronósticos. Si vuelves a compartir, se actualiza la misma publicación.',
+  confirm: 'Compartir',
+  view: 'Ver publicación',
+  pickYours: 'Haz tus pronósticos',
+  deletePost: 'Eliminar publicación',
+  deleteTitle: '¿Eliminar esta publicación?',
+  deleteMessage: 'Desaparece del feed. Puedes volver a compartir tus pronósticos más tarde.',
+  actionFailed: 'No ha funcionado. Inténtalo de nuevo.',
+  noPicks: 'Primero haz al menos un pronóstico.',
+  shareFailed: 'No se pudo compartir. Inténtalo de nuevo.',
+};
+
+const de: AwardFeedStrings = {
+  kicker: 'Award-Tipps',
+  headline: 'Die Tipps von {{name}}',
+  more: '+{{count}} weitere Tipps',
+  share: 'Im Feed teilen',
+  confirmTitle: 'In deinem Feed teilen?',
+  confirmMessage: 'Deine Follower sehen diese Tipps. Erneutes Teilen aktualisiert denselben Beitrag.',
+  confirm: 'Teilen',
+  view: 'Beitrag ansehen',
+  pickYours: 'Gib deine Tipps ab',
+  deletePost: 'Beitrag löschen',
+  deleteTitle: 'Diesen Beitrag löschen?',
+  deleteMessage: 'Er verschwindet aus dem Feed. Du kannst deine Tipps später erneut teilen.',
+  actionFailed: 'Das hat nicht geklappt. Versuch es noch einmal.',
+  noPicks: 'Gib zuerst mindestens einen Tipp ab.',
+  shareFailed: 'Teilen fehlgeschlagen. Versuch es noch einmal.',
+};
+
+const fr: AwardFeedStrings = {
+  kicker: 'Pronostics des prix',
+  headline: 'Les pronostics de {{name}}',
+  more: '+{{count}} autres pronostics',
+  share: 'Partager dans le fil',
+  confirmTitle: 'Partager dans votre fil ?',
+  confirmMessage: 'Les personnes qui vous suivent verront ces pronostics. Un nouveau partage met à jour la même publication.',
+  confirm: 'Partager',
+  view: 'Voir la publication',
+  pickYours: 'Faites vos pronostics',
+  deletePost: 'Supprimer la publication',
+  deleteTitle: 'Supprimer cette publication ?',
+  deleteMessage: 'Elle disparaît du fil. Vous pourrez repartager vos pronostics plus tard.',
+  actionFailed: 'Cela n’a pas fonctionné. Réessayez.',
+  noPicks: 'Faites d’abord au moins un pronostic.',
+  shareFailed: 'Partage impossible. Réessayez.',
+};
+
+const itStrings: AwardFeedStrings = {
+  kicker: 'Pronostici sui premi',
+  headline: 'I pronostici di {{name}}',
+  more: '+{{count}} altri pronostici',
+  share: 'Condividi nel feed',
+  confirmTitle: 'Condividere nel tuo feed?',
+  confirmMessage: 'Chi ti segue vedrà questi pronostici. Condividendo di nuovo si aggiorna lo stesso post.',
+  confirm: 'Condividi',
+  view: 'Vedi post',
+  pickYours: 'Fai i tuoi pronostici',
+  deletePost: 'Elimina post',
+  deleteTitle: 'Eliminare questo post?',
+  deleteMessage: 'Sparisce dal feed. Potrai condividere di nuovo i tuoi pronostici.',
+  actionFailed: 'Non ha funzionato. Riprova.',
+  noPicks: 'Fai prima almeno un pronostico.',
+  shareFailed: 'Condivisione non riuscita. Riprova.',
+};
+
+const pt: AwardFeedStrings = {
+  kicker: 'Palpites de prêmios',
+  headline: 'Os palpites de {{name}}',
+  more: '+{{count}} palpites',
+  share: 'Compartilhar no feed',
+  confirmTitle: 'Compartilhar no seu feed?',
+  confirmMessage: 'Quem segue você vai ver estes palpites. Compartilhar de novo atualiza a mesma publicação.',
+  confirm: 'Compartilhar',
+  view: 'Ver publicação',
+  pickYours: 'Faça seus palpites',
+  deletePost: 'Excluir publicação',
+  deleteTitle: 'Excluir esta publicação?',
+  deleteMessage: 'Ela sai do feed. Você pode compartilhar seus palpites de novo depois.',
+  actionFailed: 'Não deu certo. Tente de novo.',
+  noPicks: 'Faça pelo menos um palpite antes.',
+  shareFailed: 'Não foi possível compartilhar. Tente de novo.',
+};
+
+export const awardFeedStrings = { en, tr, es, de, fr, it: itStrings, pt };

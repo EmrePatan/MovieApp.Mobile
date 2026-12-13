@@ -30,3 +30,12 @@ export function getAwardLeaderboard(slug: string, scope: AwardLeaderboardScope, 
     { signal },
   );
 }
+
+/** Posts my current picks to the feed, or refreshes that post. */
+export function shareAwardPicksToFeed(slug: string) {
+  return api.post<{ activityId: string }>(`${BASE_PATH}/${encodeURIComponent(slug)}/feed-post`);
+}
+
+export function deleteAwardFeedPost(activityId: string) {
+  return api.delete<void>(`${BASE_PATH}/feed-posts/${encodeURIComponent(activityId)}`);
+}

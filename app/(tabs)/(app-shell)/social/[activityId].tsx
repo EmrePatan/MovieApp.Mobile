@@ -29,7 +29,8 @@ import {
 import type { SocialComment } from '@/features/social/types';
 import { buildSocialCommentBody } from '@/features/social/utils/social-comment-media';
 import { PickedTogetherCard } from '@/features/social/components/PickedTogetherCard';
-import { isPickedTogetherActivity } from '@/features/social/utils/social-feed-visibility';
+import { AwardPicksCard } from '@/features/social/components/AwardPicksCard';
+import { isAwardPicksActivity, isPickedTogetherActivity } from '@/features/social/utils/social-feed-visibility';
 import { SocialActivityContextStrip } from '@/features/social/components/SocialActivityContextStrip';
 import { SocialCommentContent } from '@/features/social/components/SocialCommentContent';
 import { SocialCommentThreadRow } from '@/features/social/components/SocialCommentThreadRow';
@@ -216,7 +217,9 @@ export default function SocialCommentsScreen() {
               ? `${activity.displayName} · ${
                 isPickedTogetherActivity(activity)
                   ? t('pickedTogether.kicker')
-                  : activity.targetTitle || t('social.contentFallback')
+                  : isAwardPicksActivity(activity)
+                    ? t('awardFeed.kicker')
+                    : activity.targetTitle || t('social.contentFallback')
               }`
               : undefined
           }
@@ -267,7 +270,16 @@ export default function SocialCommentsScreen() {
             onEndReachedThreshold={0.4}
             ListHeaderComponent={
               <View style={styles.listHeader}>
-                {activity && isPickedTogetherActivity(activity) ? (
+                {activity && isAwardPicksActivity(activity) ? (
+                  <View style={styles.sharedRoom}>
+                    <AwardPicksCard
+                      item={activity}
+                      currentUserId={user?.id}
+                      onReport={() => openActivityReport(activity)}
+                      onGone={() => router.back()}
+                    />
+                  </View>
+                ) : activity && isPickedTogetherActivity(activity) ? (
                   <View style={styles.sharedRoom}>
                     <PickedTogetherCard
                       item={activity}
