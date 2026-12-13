@@ -70,7 +70,7 @@ export interface SocialFeedItem {
   activityType: string;
   createdAt: string;
   targetContentId: string;
-  targetContentType: 'Movie' | 'TvShow' | 'Episode';
+  targetContentType: 'Movie' | 'TvShow' | 'Episode' | 'AwardEvent';
   targetTitle: string;
   targetOriginalTitle?: string | null;
   targetSubtitle: string | null;
@@ -93,6 +93,26 @@ export interface SocialFeedItem {
   highlightCommentAuthorRatingScore?: number | null;
   /** Set for a shared "Pick together" result. */
   watchTogether?: SocialWatchTogether | null;
+  /** Set for shared award predictions. */
+  awardPicks?: SocialAwardPicks | null;
+}
+
+export interface SocialAwardPick {
+  categoryKey: string;
+  categoryName: string;
+  nomineeName: string;
+  subtitle: string | null;
+  posterPath: string | null;
+  profilePath: string | null;
+}
+
+export interface SocialAwardPicks {
+  eventSlug: string;
+  eventName: string;
+  totalPicks: number;
+  categoryCount: number;
+  /** The first few picks; `totalPicks` counts them all. */
+  picks: SocialAwardPick[];
 }
 
 export interface SocialWatchTogether {

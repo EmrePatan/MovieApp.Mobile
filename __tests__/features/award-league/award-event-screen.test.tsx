@@ -16,6 +16,8 @@ jest.mock('expo-router', () => ({
 }));
 
 jest.mock('@/auth/useAuth', () => ({ useAuth: () => mockUseAuth() }));
+// Covered in social/award-picks-post.test.tsx; it needs a query client.
+jest.mock('@/features/award-league/components/AwardFeedShare', () => ({ AwardFeedShare: () => null }));
 
 jest.mock('@/features/award-league/hooks/useAwardEvent', () => ({ useAwardEvent: jest.fn() }));
 jest.mock('@/features/award-league/hooks/useAwardLeaderboard', () => ({ useAwardLeaderboard: jest.fn() }));
