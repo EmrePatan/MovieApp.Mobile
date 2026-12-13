@@ -112,6 +112,39 @@ export function formatAwardDateTime(iso: string, localeTag: string): string {
 }
 
 /** Text shared with the result card. Counts only; no names of other players. */
+export interface AwardPickRow {
+  key: string;
+  label: string;
+  pick: string;
+  subtitle: string | null;
+}
+
+/** My picks as card rows: the first `limit` picked categories, plus how many did not fit. */
+export function buildPickRows(
+  t: TFunction,
+  categories: readonly AwardCategory[],
+  limit: number,
+): { rows: AwardPickRow[]; extra: number; total: number } {
+  const rows: AwardPickRow[] = [];
+  for (const category of categories) {
+    const mine = category.nominees.find((nominee) => nominee.id === category.myNomineeId);
+    if (mine) {
+      rows.push({
+        key: category.key,
+        label: awardCategoryLabel(t, category),
+        pick: mine.displayName,
+        subtitle: mine.subtitle,
+      });
+    }
+  }
+
+  return { rows: rows.slice(0, limit), extra: Math.max(0, rows.length - limit), total: rows.length };
+}
+
+export function buildPicksShareText(t: TFunction, eventName: string, url: string): string {
+  return t('awardLeague.share.picksMessage', { event: eventName, url });
+}
+
 export function buildResultShareText(
   t: TFunction,
   eventName: string,
