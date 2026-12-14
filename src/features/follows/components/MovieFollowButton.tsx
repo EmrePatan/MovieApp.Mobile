@@ -17,9 +17,11 @@ import {
 
 interface MovieFollowButtonProps {
   movieId: string;
+  /** For released movies: no new alerts, but a follow still waiting for digital can be turned off. */
+  onlyWhenFollowing?: boolean;
 }
 
-export function MovieFollowButton({ movieId }: MovieFollowButtonProps) {
+export function MovieFollowButton({ movieId, onlyWhenFollowing = false }: MovieFollowButtonProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { isAuthenticated, requireAuth } = useRequireAuth();
@@ -86,6 +88,10 @@ export function MovieFollowButton({ movieId }: MovieFollowButtonProps) {
     ? t('details.actions.releaseAlertOn')
     : t('details.actions.notifyWhenReleased');
   const label = isFollowing ? t('details.actions.alertOn') : t('details.actions.notifyLabel');
+
+  if (onlyWhenFollowing && !(isAuthenticated && isFollowing)) {
+    return null;
+  }
 
   return (
     <>

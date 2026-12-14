@@ -53,8 +53,8 @@ export function DetailActionBar({
           />
         ) : null}
         {contentType === 'tv' && showFollow ? <FollowButton tvShowId={contentId} /> : null}
-        {contentType === 'movie' && showReleaseAlert ? (
-          <MovieFollowButton movieId={contentId} />
+        {contentType === 'movie' ? (
+          <MovieFollowButton movieId={contentId} onlyWhenFollowing={!showReleaseAlert} />
         ) : null}
       </View>
       {showPersonalRatingRow ? (

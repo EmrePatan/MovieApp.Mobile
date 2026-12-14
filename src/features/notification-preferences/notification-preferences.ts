@@ -5,6 +5,13 @@ export interface NotificationPreferences {
   messagePushEnabled: boolean;
   releasePushEnabled: boolean;
   weeklyDigestPushEnabled: boolean;
+  // Absent from a server that predates the per-type switches.
+  episodePushEnabled?: boolean;
+  seasonPushEnabled?: boolean;
+  movieReleasePushEnabled?: boolean;
+  digitalReleasePushEnabled?: boolean;
+  trailerPushEnabled?: boolean;
+  dateChangePushEnabled?: boolean;
 }
 
 const PATH = '/api/notification-preferences';

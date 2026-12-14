@@ -109,6 +109,18 @@ describe('MovieFollowButton', () => {
     expect(screen.getByLabelText('Release alert on').props.accessibilityState?.selected).toBe(true);
   });
 
+  it('on a released movie shows only for an existing follow, so it can be turned off', () => {
+    renderButton(<MovieFollowButton movieId={movieId} onlyWhenFollowing />);
+    expect(screen.queryByLabelText('Notify me when released')).toBeNull();
+
+    (useMovieFollowStatus as jest.Mock).mockReturnValue({
+      data: { isFollowing: true },
+      isLoading: false,
+    });
+    renderButton(<MovieFollowButton movieId={movieId} onlyWhenFollowing />);
+    expect(screen.getByLabelText('Release alert on')).toBeTruthy();
+  });
+
   describe('detail optimistic UX', () => {
     it('keeps release alert action idle while initial status is loading', () => {
       (useMovieFollowStatus as jest.Mock).mockReturnValue({
